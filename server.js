@@ -996,21 +996,6 @@ api['POST /api/admin/releases/update'] = requireAdmin(async (req, res) => {
     db.write('releases', releases);
     return json(res, 200, { ok: true });
   }
-  const prevStatus = r.status;
-  if (['submitted', 'review', 'approved', 'delivered', 'released', 'rejected'].includes(status)) {
-    r.status = status;
-  }
-  if (typeof adminNote === 'string') r.adminNote = adminNote.slice(0, 1000);
-  if (status && status !== prevStatus) {
-    const owner = r.userId ? db.read('users', []).find(u => u.id === r.userId) : null;
-    const recipient = (r.email || r.contactEmail || (owner && owner.email) || '').trim();
-    if (recipient) {
-      const subject = `Release Status Update: ${r.title || 'Your Release'} — ${String(r.status).toUpperCase()}`;
-      const noteLine = r.adminNote ? `\n\nAdmin Note:\n${r.adminNote}` : '';
-      const text = `Hello ${r.artist || 'Artist'},\n\nThe status of your release "${r.title || 'Untitled'}" has been updated to: ${String(r.status).toUpperCase()}.${noteLine}\n\n— Two-Twenty Volt Records`;
-      sendEmail(recipient, subject, text).catch(err => console.error('Status email error:', err.message));
-    }
-  }
   db.write('releases', releases);
   json(res, 200, { ok: true });
 });
