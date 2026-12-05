@@ -2592,6 +2592,27 @@
     renderDraftVideos();
   });
 
+  async function compressImageFile(file, maxW = 1920, quality = 0.82) {
+    if (!file || !file.type.startsWith('image/') || file.size < 350 * 1024) return file;
+    return new Promise(resolve => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const scale = Math.min(1, maxW / img.width);
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(blob => {
+          resolve(blob ? new File([blob], file.name.replace(/\.\w+$/, '.jpg'), { type: 'image/jpeg' }) : file);
+        }, 'image/jpeg', quality);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  }
+
   document.getElementById('cmsAppearanceForm').addEventListener('submit', async e => {
     e.preventDefault();
     const alertEl = document.getElementById('cmsAppAlert');
@@ -2599,6 +2620,18 @@
     btn.disabled = true;
     try {
       const fd = new FormData(e.target);
+      const heroInp = e.target.querySelector('input[name="heroImage"]');
+      if (heroInp && heroInp.files && heroInp.files[0]) {
+        fd.delete('heroImage');
+        fd.append('heroImage', await compressImageFile(heroInp.files[0]));
+      }
+      const slideInp = e.target.querySelector('input[name="heroSlideFiles"]');
+      if (slideInp && slideInp.files && slideInp.files.length) {
+        fd.delete('heroSlideFiles');
+        for (const f of slideInp.files) {
+          fd.append('heroSlideFiles', await compressImageFile(f));
+        }
+      }
       fd.append('tickerSlidesJson', JSON.stringify(draftSlides));
       fd.append('musicVideosJson', JSON.stringify(draftVideos));
       document.querySelectorAll('[data-slide-file]').forEach(inp => {
