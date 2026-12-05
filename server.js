@@ -111,11 +111,9 @@ const SUPA_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const SUPA_ON = Boolean(SUPA_URL && SUPA_KEY);
 
 function supaHeaders(extra = {}) {
-  return {
-    'apikey': SUPA_KEY,
-    'Authorization': `Bearer ${SUPA_KEY}`,
-    ...extra,
-  };
+  const h = { 'apikey': SUPA_KEY, ...extra };
+  if (!SUPA_KEY.startsWith('sb_secret_')) h['Authorization'] = `Bearer ${SUPA_KEY}`;
+  return h;
 }
 
 function supaUpsert(key, data) {
