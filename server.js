@@ -125,6 +125,17 @@ function supaUpsert(key, data) {
   }).catch(err => console.error('Supabase upsert error:', err.message));
 }
 
+function supaUploadMedia(filename, data) {
+  if (!SUPA_ON || !filename || !data) return;
+  const ext = path.extname(filename).toLowerCase();
+  const ctype = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : ext === '.mp3' ? 'audio/mpeg' : ext === '.wav' ? 'audio/wav' : 'image/jpeg';
+  fetch(`${SUPA_URL}/storage/v1/object/media/${encodeURIComponent(filename)}`, {
+    method: 'POST',
+    headers: supaHeaders({ 'Content-Type': ctype, 'x-upsert': 'true' }),
+    body: data,
+  }).catch(err => console.error('Supabase storage upload error:', err.message));
+}
+
 async function supaSyncOnBoot() {
   if (!SUPA_ON) return;
   try {
@@ -1419,7 +1430,21 @@ api['POST /api/admin/site/appearance'] = requireAdmin(async (req, res) => {
     if (!isImage(heroFile)) return json(res, 400, { error: 'Hero photo must be JPG, PNG, or WEBP.' });
     const hname = `hero_${Date.now()}${path.extname(heroFile.filename).toLowerCase()}`;
     fs.writeFileSync(path.join(CATALOG_UPLOAD_DIR, hname), heroFile.data);
+    supaUploadMedia(hname, heroFile.data);
     site.hero.image = `/catalog-media/${hname}`;
+  }
+  const slideList = f('heroSlides', 4000).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  let sIdx = 0;
+  for (const sf of files.filter(x => x.field === 'heroSlideFiles')) {
+    if (!isImage(sf)) return json(res, 400, { error: 'Slideshow photo must be JPG, PNG, or WEBP.' });
+    const sname = `hero_slide_${Date.now()}_${sIdx++}${path.extname(sf.filename).toLowerCase()}`;
+    fs.writeFileSync(path.join(CATALOG_UPLOAD_DIR, sname), sf.data);
+    supaUploadMedia(sname, sf.data);
+    slideList.push(`/catalog-media/${sname}`);
+  }
+  if (slideList.length > 0) {
+    site.hero.images = slideList;
+    if (!heroFile) site.hero.image = slideList[0];
   }
 
   if (!site.musicVideo) site.musicVideo = {};
