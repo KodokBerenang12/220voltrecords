@@ -1,0 +1,12 @@
+{
+  "name": "two-twenty-volt-records-website",
+  "version": "2.0.0",
+  "description": "Two-Twenty Volt Records & Haze Division • Official Music Label Website, CMS, Demo Submission & Artist Distribution Portal",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

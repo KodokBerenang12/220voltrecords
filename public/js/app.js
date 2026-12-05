@@ -1,0 +1,3076 @@
+/* ==========================================================================
+   TWO-TWENTY VOLT RECORDS & HAZE DIVISION • FRONTEND APPLICATION
+   Directional Motion-Blur Router, Hybrid Audio Player, DistroKid/Symphonic
+   Release Portal & Live Admin CMS
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  // ------------------------------------------------------------------ INITIAL FALLBACK SITE DATA
+  let SITE = {
+    releases: [
+      {
+        id: 'rel1', cat: 'TTVR-001', type: 'SINGLE', division: 'Two-Twenty Volt Records',
+        artistId: 'art1', artist: 'KAZE', title: 'OVERLOAD', date: '2026', featured: true,
+        producerCredit: 'Prod. VORTEX • Out Now on All Digital Platforms',
+        cover: '/assets/img/cover1.jpg', audioUrl: '', bpm: 142, rootHz: 55.0,
+        desc: 'Anthem Hip-Hop dan Trap berenergi tinggi dengan bassline 808 agresif serta rima tajam tentang ambisi skena bawah tanah.',
+        spotify: 'https://open.spotify.com', appleMusic: 'https://music.apple.com', youtube: 'https://music.youtube.com', downloadUrl: '',
+      },
+      {
+        id: 'rel2', cat: 'TTVR-002', type: 'EP', division: 'Haze Division',
+        artistId: 'art2', artist: 'NYX', title: 'VELVET SHADOWS EP', date: '2026', featured: false,
+        producerCredit: 'Haze Division • 4-Track Nocturnal R&B EP',
+        cover: '/assets/img/cover2.jpg', audioUrl: '', bpm: 96, rootHz: 65.41,
+        desc: '4-track Alternative R&B EP bernuansa nocturnal dari Haze Division dengan vokal berlapis dan produksi minimalis yang intim.',
+        spotify: 'https://open.spotify.com', appleMusic: 'https://music.apple.com', youtube: 'https://music.youtube.com', downloadUrl: '',
+      },
+      {
+        id: 'rel3', cat: 'TTVR-003', type: 'ALBUM', division: 'Haze Division',
+        artistId: 'art3', artist: 'VORTEX', title: 'CONCRETE ANALOG', date: '2026', featured: false,
+        producerCredit: 'Haze Division • Experimental Club LP',
+        cover: '/assets/img/cover3.jpg', audioUrl: '', bpm: 126, rootHz: 49.0,
+        desc: 'Album produser eksperimental yang memadukan tekstur vinyl analog, UK Garage, dan desain frekuensi bass klub malam.',
+        spotify: 'https://open.spotify.com', appleMusic: 'https://music.apple.com', youtube: 'https://music.youtube.com', downloadUrl: '',
+      },
+      {
+        id: 'rel4', cat: 'TTVR-004', type: 'SINGLE', division: 'Two-Twenty Volt Records',
+        artistId: 'art4', artist: 'RAKA & ZED', title: 'ROOFTOP CYPHER', date: '2026', featured: false,
+        producerCredit: 'Two-Twenty Volt Records • Boom-Bap Single',
+        cover: '/assets/img/cover4.jpg', audioUrl: '', bpm: 92, rootHz: 58.27,
+        desc: 'Single kolaborasi duo rapper dengan ketukan boom-bap modern, bar bergantian tanpa jeda, dan atmosfer jalanan malam.',
+        spotify: 'https://open.spotify.com', appleMusic: 'https://music.apple.com', youtube: 'https://music.youtube.com', downloadUrl: '',
+      },
+    ],
+    artists: [
+      {
+        id: 'art1', name: 'KAZE', division: 'Two-Twenty Volt Records', role: 'Rapper / Songwriter',
+        photo: '/assets/img/artist1.jpg', ig: '@kaze.official', spotify: 'https://open.spotify.com', audioUrl: '',
+        bio: 'Lahir dari skena klab bawah tanah, KAZE dikenal lewat flow presisi tinggi, diksi bilingual yang lugas, serta produksi trap tajam yang menjadi identitas utama Two-Twenty Volt Records.',
+        tracks: ['OVERLOAD', 'BLACKOUT MODE', 'NORTHSIDE SIGNAL'],
+      },
+      {
+        id: 'art2', name: 'NYX', division: 'Haze Division', role: 'R&B Vocalist / Producer',
+        photo: '/assets/img/artist2.jpg', ig: '@nyx.official', spotify: 'https://open.spotify.com', audioUrl: '',
+        bio: 'Vokalis dan penulis lagu R&B kontemporer di bawah naungan Haze Division dengan karakter suara smoky dan aransemen neo-soul gelap yang menjembatani musik elektronik malam.',
+        tracks: ['VELVET SHADOWS EP', '2AM TRANSIT', 'NOCTURNE PULSE'],
+      },
+      {
+        id: 'art3', name: 'VORTEX', division: 'Haze Division', role: 'Executive Producer / DJ',
+        photo: '/assets/img/artist3.jpg', ig: '@vortex.sound', spotify: 'https://open.spotify.com', audioUrl: '',
+        bio: 'Arsitek suara dan turntablist eksperimental di Haze Division yang menggabungkan sampling piringan hitam klasik dengan desain bass masa depan.',
+        tracks: ['CONCRETE ANALOG', 'STATIC PULSE', 'SUB ZERO DUB'],
+      },
+      {
+        id: 'art4', name: 'RAKA & ZED', division: 'Two-Twenty Volt Records', role: 'Hip-Hop Duo',
+        photo: '/assets/img/artist4.jpg', ig: '@rakazed.official', spotify: 'https://open.spotify.com', audioUrl: '',
+        bio: 'Duo hip-hop dengan chemistry panggung eksplosif di Two-Twenty Volt Records yang memadukan lirik realita urban, ketukan drum berat, dan kultur kolektif jalanan.',
+        tracks: ['ROOFTOP CYPHER', 'VOLTAGE RUNNERS', 'CONCRETE JUNGLE'],
+      },
+    ],
+    about: {
+      eyebrow: 'MANIFESTO // LABEL PROFILE',
+      title: 'ABOUT TWO-TWENTY VOLT RECORDS',
+      lead: 'Two-Twenty Volt Records adalah label rekaman independen dengan standar eksekusi major label yang didirikan untuk menyalurkan energi mentah musik Hip-Hop, R&B, Electronic, dan Urban ke pasar global.',
+      para1: 'Bersama divisi kreatif dan eksperimental kami, Haze Division, Two-Twenty Volt Records menangani pengembangan karakter artist (A&R), produksi eksekutif, distribusi DSP global (Spotify, Apple Music, YouTube Music, TikTok), hingga manajemen hak cipta dan publishing secara transparan.',
+      para2: 'Kami percaya bahwa musik terbaik lahir dari kebebasan kreatif yang didukung infrastruktur rilis yang presisi. Setiap katalog yang keluar di bawah bendera Two-Twenty Volt Records maupun Haze Division dikurasi ketat untuk meninggalkan jejak jangka panjang.',
+      stats: [
+        { num: '150+', label: 'GLOBAL DSP PLATFORMS' },
+        { num: '02', label: 'OFFICIAL LABEL DIVISIONS' },
+        { num: '24/7', label: 'A&R DEMO CURATION' },
+        { num: '100%', label: 'ARTIST-FIRST TRANSPARENCY' },
+      ],
+      hqTitle: 'HEADQUARTERS & BUSINESS INQUIRIES',
+      hqDesc: 'Booking, Brand Partnership, Sync Licensing & Press Media:',
+      hqContact: 'CONTACT@TWOTWENTYVOLTRECORDS.COM • @TWOTWENTYVOLTRECORDS',
+      instagram: 'https://instagram.com',
+      youtube: 'https://youtube.com',
+      spotify: 'https://open.spotify.com',
+      tiktok: 'https://tiktok.com',
+    },
+  };
+
+  // ------------------------------------------------------------------ BILINGUAL DICTIONARY
+  const I18N = {
+    id: {
+      nav_home: 'HOME',
+      nav_releases: 'RELEASES',
+      nav_artists: 'ARTISTS',
+      nav_about: 'ABOUT',
+      nav_contact: 'CONTACT',
+      nav_demo: 'SEND DEMO',
+      nav_catalog: 'CATALOG',
+      nav_release_form: 'RELEASE FORM',
+      nav_login: 'LOGIN',
+      btn_watch_youtube: 'TONTON DI YOUTUBE ↗',
+      mv_section_heading: 'VIDEO MUSIK',
+      mv_more_videos: 'VIDEO MUSIK LAINNYA',
+      contact_eyebrow: 'KONTAK RESMI // EMAIL LANGSUNG',
+      contact_title: 'HUBUNGI KAMI',
+      contact_kicker: 'TWO-TWENTY VOLT RECORDS',
+      contact_sub: 'Untuk keperluan A&R, Booking, Brand Partnership, Sync Licensing & Media Press',
+      contact_btn_send: 'KIRIM EMAIL ↗',
+      contact_btn_copy: 'SALIN EMAIL',
+      hero_title: 'PURE VOLTAGE.<br/><span class="stroke-text">NO COMPROMISE.</span>',
+      hero_sub: 'Rumah bagi generasi baru Hip-Hop, R&B, Drill, dan Electronic. Two-Twenty Volt Records bersama Haze Division membangun kultur, mendistribusikan karya ke seluruh dunia, dan mengangkat talenta orisinal ke panggung global.',
+      btn_send_demo_hero: 'SEND DEMO',
+      btn_explore_releases: 'LIHAT RILISAN',
+      btn_artist_portal: 'RELEASE FORM',
+      sec_latest_releases: 'RILISAN TERBARU',
+      btn_view_all_releases: 'SEMUA RILISAN ↗',
+      sec_roster: 'OFFICIAL ARTISTS',
+      btn_view_all_artists: 'SEMUA ARTIST ↗',
+      banner_demo_title: 'PUNYA KARYA TERBAIK? SEND YOUR DEMO.',
+      banner_demo_desc: 'Tim A&R Two-Twenty Volt Records dan Haze Division mendengarkan setiap kiriman demo secara langsung. Lengkapi profil singkat, kontak aktif, dan unggah file audio demo terbaikmu.',
+      cta_send_demo_now: 'KIRIM DEMO SEKARANG',
+      demo_page_title: 'KIRIM DEMO AUDIO',
+      demo_page_desc: 'Kirimkan rekaman demo terbaikmu langsung ke meja kurasi A&R Two-Twenty Volt Records dan Haze Division. Lengkapi nama artist, kontak aktif, dan unggah file audionya.',
+      ar_rules_title: 'KETENTUAN KURASI A&R',
+      ar_rules_list: '<li>01. Isi nama artist/proyek dan minimal <strong>satu kontak aktif</strong> (WhatsApp, Instagram, Discord, atau Email).</li><li>02. Pilih divisi tujuan antara <strong>Two-Twenty Volt Records</strong> atau <strong>Haze Division</strong> sesuai karakter musikmu.</li><li>03. Materi merupakan karya orisinal dan belum terikat kontrak eksklusif dengan label lain.</li><li>04. Format audio yang didukung: <strong>MP3, WAV, FLAC, M4A, AAC, OGG, AIFF</strong> (Maks. 80 MB).</li>',
+      demo_step1_title: 'PROFIL PENGIRIM & DIVISI TUJUAN',
+      demo_step1_sub: 'IDENTITAS ARTIST UNTUK TIM A&R',
+      demo_step2_title: 'KONTAK AKTIF (WHATSAPP / INSTAGRAM / DISCORD / EMAIL)',
+      demo_step2_sub: 'ISI MINIMAL SALAH SATU KONTAK AKTIF *',
+      demo_step3_title: 'DETAIL LAGU & FILE AUDIO DEMO',
+      demo_drop_title: 'Klik atau seret file audio demo ke sini',
+      demo_drop_sub: 'MP3 • WAV • FLAC • M4A • AAC • OGG • AIFF (MAKS. 80 MB)',
+      demo_submit_btn: 'SUBMIT DEMO KE TWO-TWENTY VOLT RECORDS',
+      demo_lbl_artist: 'NAMA ARTIST / STAGE NAME <span class="req">* WAJIB</span>',
+      demo_lbl_div: 'DIVISI LABEL TUJUAN',
+      demo_lbl_genre: 'GENRE MUSIK',
+      demo_lbl_bpm: 'TEMPO / BPM (OPSIONAL)',
+      demo_lbl_title: 'JUDUL AUDIO / LAGU DEMO <span class="req">* WAJIB</span>',
+      demo_lbl_portfolio: 'LINK PORTFOLIO / SPOTIFY / SOUNDCLOUD (OPSIONAL)',
+      demo_lbl_msg: 'CATATAN SINGKAT UNTUK A&R (OPSIONAL)',
+      rf_sub_new: '+ ISI FORM RILISAN',
+      rf_sub_mine: 'RIWAYAT RILISAN SAYA',
+      rf_sub_pw: 'PASSWORD AKUN',
+      rf_guide_title: 'STANDAR DISTRIBUSI GLOBAL',
+      rf_eyebrow: 'STANDAR DISTRIBUSI GLOBAL // TWO-TWENTY VOLT RECORDS',
+      rf_title: 'PORTAL PENGIRIMAN RILISAN',
+      rf_s1: 'INFORMASI UTAMA RILISAN',
+      rf_s2: 'JADWAL RILIS, PLATFORM DSP & HAK CIPTA',
+      rf_s3: 'COVER ARTWORK (1:1 PERSEGI • OPSIONAL)',
+      rf_s4: 'DAFTAR TRACK, MASTER AUDIO & KREDIT',
+      rf_s5: 'PROFIL ARTIST DSP & KONFIRMASI',
+      rf_guide_list: '<li><strong>01. Lead Time Editorial:</strong> Disarankan submit minimal 14–21 hari sebelum tanggal rilis untuk kurasi editorial Spotify &amp; Apple Music. <strong>Sangat disarankan rilis di hari Jumat</strong> agar sesuai standar perilisan dunia.</li><li><strong>02. Spesifikasi Artwork:</strong> Rasio wajib 1:1 persegi (3000×3000 px RGB, JPG/PNG). Tanpa logo store, URL, harga, atau gambar buram. Jika belum punya cover art, Anda bisa request desain ke tim Admin / A&amp;R di bawah.</li><li><strong>03. Master Audio Lossless:</strong> Gunakan WAV (16-bit min, maks 96-bit, 44.1 kHz – 192 kHz) tanpa clipping di atas -0.3 dBTP.</li><li><strong>04. Kredit Legal:</strong> Kolom Songwriter / Composer &amp; Lyricist wajib menggunakan nama lengkap asli sesuai identitas.</li><li><strong>05. TikTok &amp; Content ID:</strong> Tentukan detik mulai preview viral (TikTok/Reels) di setiap track dan pilih opsi monetisasi UGC dengan tepat.</li>',
+      rf_submit_btn: 'KIRIM FORM RILISAN KE TWO-TWENTY VOLT RECORDS',
+      adm_sub: 'KELOLA DEMO, SUBMIT MUSIC, KATALOG RELEASES, ROSTER ARTISTS, ABOUT & AKUN',
+      adm_refresh: 'REFRESH SEMUA DATA',
+      adm_kpi_new_demos: 'DEMO BARU',
+      adm_kpi_demos: 'TOTAL SUBMIT DEMO',
+      adm_kpi_releases: 'SUBMIT MUSIC / RILISAN',
+      adm_kpi_cat_rel: 'KATALOG RELEASES',
+      adm_kpi_cat_art: 'ROSTER ARTISTS',
+      adm_kpi_artists: 'AKUN ARTIST AKTIF',
+      adm_tab_demos: 'INBOX SUBMIT DEMO',
+      adm_tab_subs: 'INBOX SUBMIT MUSIC',
+      adm_tab_rel: 'EDIT TAB RELEASES',
+      adm_tab_art: 'EDIT TAB ARTISTS',
+      adm_tab_about: 'EDIT TAB ABOUT',
+      adm_tab_app: 'EDIT HOME, MV & BANNER',
+      adm_tab_users: 'AKUN ARTIST & ADMIN',
+      login_modal_desc: 'Masuk menggunakan akun Artist.',
+      login_modal_title: 'MASUK AKUN',
+      adm_u_name: 'NAMA ARTIST / ADMIN *',
+      adm_u_role: 'TIPE AKSES',
+      adm_u_div: 'DIVISI AKUN (MENENTUKAN P-LINE & C-LINE)',
+    },
+    en: {
+      nav_home: 'HOME',
+      nav_releases: 'RELEASES',
+      nav_artists: 'ARTISTS',
+      nav_about: 'ABOUT',
+      nav_contact: 'CONTACT',
+      nav_demo: 'SEND DEMO',
+      nav_catalog: 'CATALOG',
+      nav_release_form: 'RELEASE FORM',
+      nav_login: 'LOGIN',
+      btn_watch_youtube: 'WATCH ON YOUTUBE ↗',
+      mv_section_heading: 'MUSIC VIDEO',
+      mv_more_videos: 'MORE MUSIC VIDEOS',
+      contact_eyebrow: 'OFFICIAL INQUIRIES // DIRECT EMAIL',
+      contact_title: 'CONTACT US',
+      contact_kicker: 'TWO-TWENTY VOLT RECORDS',
+      contact_sub: 'For A&R, Booking, Brand Partnerships, Sync Licensing & Press Inquiries',
+      contact_btn_send: 'SEND EMAIL ↗',
+      contact_btn_copy: 'COPY EMAIL',
+      hero_title: 'PURE VOLTAGE.<br/><span class="stroke-text">NO COMPROMISE.</span>',
+      hero_sub: 'Home to the next wave of Hip-Hop, R&B, Drill, and Electronic music. Two-Twenty Volt Records and Haze Division champion creative freedom, global DSP distribution, and underground authenticity.',
+      btn_send_demo_hero: 'SEND DEMO',
+      btn_explore_releases: 'EXPLORE RELEASES',
+      btn_artist_portal: 'RELEASE FORM',
+      sec_latest_releases: 'FRESH RELEASES',
+      btn_view_all_releases: 'VIEW ALL RELEASES ↗',
+      sec_roster: 'OFFICIAL ARTISTS',
+      btn_view_all_artists: 'FULL ROSTER ↗',
+      banner_demo_title: 'GOT THE VOLTAGE? SEND YOUR DEMO.',
+      banner_demo_desc: 'Our A&R team at Two-Twenty Volt Records and Haze Division reviews every submission directly. Share your artist profile, active contact, and best unreleased track.',
+      cta_send_demo_now: 'SEND DEMO NOW',
+      demo_page_title: 'SEND YOUR DEMO',
+      demo_page_desc: 'Submit your best unreleased track straight to Two-Twenty Volt Records and Haze Division A&R. Provide your artist name, active contact, and audio file.',
+      ar_rules_title: 'A&R CURATION GUIDELINES',
+      ar_rules_list: '<li>01. Provide your artist/project name and at least <strong>one active contact</strong> (WhatsApp, Instagram, Discord, or Email).</li><li>02. Select your target division between <strong>Two-Twenty Volt Records</strong> or <strong>Haze Division</strong> based on your sound.</li><li>03. Submissions must be original works and not bound by an exclusive contract with another label.</li><li>04. Supported audio formats: <strong>MP3, WAV, FLAC, M4A, AAC, OGG, AIFF</strong> (Max. 80 MB).</li>',
+      demo_step1_title: 'ARTIST PROFILE & TARGET DIVISION',
+      demo_step1_sub: 'ARTIST IDENTITY FOR A&R TEAM',
+      demo_step2_title: 'ACTIVE CONTACT (WHATSAPP / INSTAGRAM / DISCORD / EMAIL)',
+      demo_step2_sub: 'PROVIDE AT LEAST ONE ACTIVE CONTACT *',
+      demo_step3_title: 'TRACK DETAILS & DEMO AUDIO FILE',
+      demo_drop_title: 'Click or drag & drop demo audio file here',
+      demo_drop_sub: 'MP3 • WAV • FLAC • M4A • AAC • OGG • AIFF (MAX. 80 MB)',
+      demo_submit_btn: 'SUBMIT DEMO TO TWO-TWENTY VOLT RECORDS',
+      demo_lbl_artist: 'ARTIST / STAGE NAME <span class="req">* REQUIRED</span>',
+      demo_lbl_div: 'TARGET LABEL DIVISION',
+      demo_lbl_genre: 'MUSIC GENRE',
+      demo_lbl_bpm: 'TEMPO / BPM (OPTIONAL)',
+      demo_lbl_title: 'TRACK / DEMO TITLE <span class="req">* REQUIRED</span>',
+      demo_lbl_portfolio: 'PORTFOLIO / SPOTIFY / SOUNDCLOUD LINK (OPTIONAL)',
+      demo_lbl_msg: 'SHORT NOTE FOR A&R (OPTIONAL)',
+      rf_sub_new: '+ SUBMIT NEW RELEASE',
+      rf_sub_mine: 'MY RELEASES & STATUS',
+      rf_sub_pw: 'ACCOUNT PASSWORD',
+      rf_guide_title: 'GLOBAL DISTRIBUTION STANDARDS',
+      rf_eyebrow: 'DISTROKID & SYMPHONIC STANDARD // GLOBAL DISTRIBUTION',
+      rf_title: 'RELEASE SUBMISSION PORTAL',
+      rf_s1: 'CORE RELEASE INFORMATION',
+      rf_s2: 'RELEASE SCHEDULE, DSP STORES & RIGHTS',
+      rf_s3: 'COVER ARTWORK (1:1 SQUARE • OPTIONAL)',
+      rf_s4: 'TRACKLIST, AUDIO MASTERS & CREDITS',
+      rf_s5: 'DSP ARTIST PROFILES & CONFIRMATION',
+      rf_guide_list: '<li><strong>01. Editorial Lead Time:</strong> Submit at least 14 to 21 days before your release date for Spotify for Artists &amp; Apple Music editorial pitching. <strong>Friday releases are strongly recommended</strong> to align with the global music release standard.</li><li><strong>02. Artwork Specs:</strong> 1:1 square ratio (3000×3000 px RGB, JPG/PNG). No store logos, URLs, pricing, or blurry/upscaled images. If you don\'t have cover art yet, you can request our Admin / A&amp;R team to design it below.</li><li><strong>03. Lossless Audio Master:</strong> Upload WAV (16-bit min, up to 96-bit, 44.1 kHz to 192 kHz) without clipping above -0.3 dBTP.</li><li><strong>04. Legal Credits:</strong> Songwriter / Composer &amp; Lyricist fields must use full legal names (not stage names) for DSP publishing verification.</li><li><strong>05. TikTok &amp; Content ID:</strong> Set the viral preview start timestamp (TikTok/Reels) for each track and select UGC monetization options accurately.</li>',
+      rf_submit_btn: 'SUBMIT RELEASE TO TWO-TWENTY VOLT RECORDS',
+      adm_sub: 'MANAGE DEMOS, MUSIC SUBMISSIONS, RELEASES CATALOG, ROSTER ARTISTS, ABOUT & ACCOUNTS',
+      adm_refresh: 'REFRESH ALL DATA',
+      adm_kpi_new_demos: 'NEW DEMOS',
+      adm_kpi_demos: 'TOTAL DEMOS',
+      adm_kpi_releases: 'MUSIC SUBMISSIONS',
+      adm_kpi_cat_rel: 'RELEASES CATALOG',
+      adm_kpi_cat_art: 'ROSTER ARTISTS',
+      adm_kpi_artists: 'ACTIVE ARTIST ACCOUNTS',
+      adm_tab_demos: 'DEMO INBOX',
+      adm_tab_subs: 'MUSIC SUBMISSIONS',
+      adm_tab_rel: 'EDIT RELEASES TAB',
+      adm_tab_art: 'EDIT ARTISTS TAB',
+      adm_tab_about: 'EDIT ABOUT TAB',
+      adm_tab_app: 'EDIT HOME, MV & BANNER',
+      adm_tab_users: 'ARTIST & ADMIN ACCOUNTS',
+      login_modal_desc: 'Sign in using your Artist account.',
+      login_modal_title: 'SIGN IN',
+      adm_u_name: 'ARTIST / ADMIN NAME *',
+      adm_u_role: 'ACCESS ROLE',
+      adm_u_div: 'ACCOUNT DIVISION (SETS P-LINE & C-LINE)',
+    },
+  };
+
+  let currentLang = localStorage.getItem('ttvr_lang') || 'en';
+  let currentUser = null;
+  let currentTab = 'home';
+  let activeReleaseFilter = 'ALL';
+  let activeDivisionFilter = 'ALL';
+  let pendingAdminRedirect = false;
+
+  // Admin cached lists for instant search/filter
+  let adminDemosCache = [];
+  let adminReleasesCache = [];
+  let activeDemoStatusFilter = 'ALL';
+  let activeSubStatusFilter = 'ALL';
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtBytes = b => b > 1048576 ? (b / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round((b || 0) / 1024)) + ' KB';
+  const fmtTime = sec => {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  };
+  const fmtDate = iso => {
+    if (!iso) return '-';
+    try { return new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }); }
+    catch { return iso; }
+  };
+
+  async function apiJson(url, body) {
+    const r = await fetch(url, {
+      method: body !== undefined ? 'POST' : 'GET',
+      headers: body !== undefined ? { 'Content-Type': 'application/json' } : {},
+      credentials: 'same-origin',
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || `Permintaan gagal (HTTP ${r.status})`);
+    return d;
+  }
+
+  function measureAudioDuration(file) {
+    return new Promise(resolve => {
+      if (!file) return resolve(0);
+      const a = document.createElement('audio');
+      const u = URL.createObjectURL(file);
+      const done = val => { URL.revokeObjectURL(u); resolve(Math.round(val || 0)); };
+      a.preload = 'metadata';
+      a.onloadedmetadata = () => done(isFinite(a.duration) ? a.duration : 0);
+      a.onerror = () => done(0);
+      setTimeout(() => done(0), 3000);
+      a.src = u;
+    });
+  }
+
+  // ------------------------------------------------------------------ DIRECTIONAL MOTION-BLUR ROUTER
+  const TAB_ORDER = ['home', 'releases', 'artists', 'about', 'contact', 'demo', 'catalog', 'release-form', 'admin'];
+  const PATH_TO_TAB = {
+    '/': 'home',
+    '/releases': 'releases',
+    '/artists': 'artists',
+    '/about': 'about',
+    '/contact': 'contact',
+    '/demo': 'demo',
+    '/catalog': 'catalog',
+    '/releaseform': 'release-form',
+    '/release-form': 'release-form',
+    '/artist': 'release-form',
+    '/artist/release': 'release-form',
+    '/login': 'home',
+    '/admin': 'admin',
+  };
+  const TAB_TO_PATH = {
+    'home': '/',
+    'releases': '/releases',
+    'artists': '/artists',
+    'about': '/about',
+    'contact': '/contact',
+    'demo': '/demo',
+    'catalog': '/catalog',
+    'release-form': '/release-form',
+    'admin': '/admin',
+  };
+
+  let gliderTimer = null;
+  function syncNavGlider() {
+    const glider = document.getElementById('navGlider');
+    const activeBtn = document.querySelector(`.nav-tab[data-tab="${currentTab}"]`);
+    if (!glider || !activeBtn || activeBtn.style.display === 'none' || window.innerWidth <= 960) {
+      if (glider) glider.style.opacity = '0';
+      return;
+    }
+    glider.style.opacity = '1';
+    glider.style.width = `${Math.max(20, activeBtn.offsetWidth - 26)}px`;
+    glider.style.transform = `translate3d(${activeBtn.offsetLeft + 13}px, 0, 0)`;
+  }
+  window.addEventListener('resize', syncNavGlider, { passive: true });
+  function syncFloatingMvMiniPlayer() {
+    const slot = document.getElementById('mvPlayerSlot');
+    const sec = document.getElementById('mvSpotlightSection');
+    const homePanel = document.getElementById('panel-home');
+    if (!slot || !sec || !homePanel) return;
+    if (!mvIsUnmuted || sec.style.display === 'none') {
+      slot.classList.remove('is-floating-mini');
+      homePanel.classList.remove('has-bg-mini');
+      slot.style.left = '';
+      slot.style.top = '';
+      slot.style.bottom = '';
+      slot.style.right = '';
+      return;
+    }
+    const onOtherTab = currentTab !== 'home';
+    homePanel.classList.toggle('has-bg-mini', onOtherTab);
+    const rect = sec.getBoundingClientRect();
+    const shouldFloat = onOtherTab || rect.bottom < 120;
+    slot.classList.toggle('is-floating-mini', shouldFloat);
+    if (!shouldFloat) {
+      slot.style.left = '';
+      slot.style.top = '';
+      slot.style.bottom = '';
+      slot.style.right = '';
+    }
+  }
+
+  window.addEventListener('scroll', () => {
+    document.body.classList.toggle('is-scrolled', window.scrollY > 40);
+    syncFloatingMvMiniPlayer();
+  }, { passive: true });
+
+  function animateElementHorizontal(el, direction) {
+    if (!el) return;
+    el.classList.remove('motion-slide-right', 'motion-slide-left');
+    void el.offsetWidth;
+    const cls = direction >= 0 ? 'motion-slide-right' : 'motion-slide-left';
+    el.classList.add(cls);
+    const cleanup = () => el.classList.remove('motion-slide-right', 'motion-slide-left');
+    el.addEventListener('animationend', cleanup, { once: true });
+    setTimeout(cleanup, 420);
+  }
+
+  let transitionCleanupTimer = null;
+  function switchTab(tabName, pushUrl = true, animate = true) {
+    if (!TAB_TO_PATH[tabName]) tabName = 'home';
+
+    // Guard admin tab for non-admins
+    if (tabName === 'admin' && (!currentUser || currentUser.role !== 'admin')) {
+      pendingAdminRedirect = true;
+      openLoginModal();
+      return;
+    }
+
+    const prevTab = currentTab;
+    const prevIdx = TAB_ORDER.indexOf(prevTab);
+    const nextIdx = TAB_ORDER.indexOf(tabName);
+    const dir = nextIdx >= prevIdx ? 1 : -1;
+    currentTab = tabName;
+
+    const prevPanel = document.getElementById('panel-' + prevTab);
+    const nextPanel = document.getElementById('panel-' + tabName);
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    document.getElementById('mainNavTabs').classList.remove('open');
+    syncNavGlider();
+    syncFloatingMvMiniPlayer();
+
+    clearTimeout(transitionCleanupTimer);
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      if (p !== nextPanel) p.classList.remove('active', 'enter-from-right', 'enter-from-left');
+    });
+    if (nextPanel) {
+      nextPanel.classList.remove('enter-from-right', 'enter-from-left');
+      nextPanel.classList.add('active');
+      if (animate && prevPanel !== nextPanel) {
+        void nextPanel.offsetWidth;
+        nextPanel.classList.add(dir >= 0 ? 'enter-from-right' : 'enter-from-left');
+        transitionCleanupTimer = setTimeout(() => {
+          nextPanel.classList.remove('enter-from-right', 'enter-from-left');
+        }, 380);
+      }
+    }
+
+    if (pushUrl && window.location.protocol !== 'file:') {
+      const targetPath = TAB_TO_PATH[tabName];
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({ tab: tabName }, '', targetPath);
+      }
+    }
+    window.scrollTo(0, 0);
+
+    if (tabName === 'home' && ytPlayerInstance && typeof ytPlayerInstance.playVideo === 'function') {
+      setTimeout(() => { try { ytPlayerInstance.playVideo(); } catch {} }, 120);
+    }
+    if (tabName === 'catalog' && currentUser) {
+      loadMyCatalog();
+    }
+    if (tabName === 'release-form' && currentUser) {
+      loadMyReleases();
+    }
+    if (tabName === 'admin' && currentUser && currentUser.role === 'admin') {
+      loadAdminAll();
+    }
+  }
+
+  // Global Event Delegation
+  document.addEventListener('click', e => {
+    const tabBtn = e.target.closest('[data-tab]');
+    if (tabBtn) {
+      e.preventDefault();
+      switchTab(tabBtn.dataset.tab);
+      return;
+    }
+    const gotoBtn = e.target.closest('[data-goto]');
+    if (gotoBtn) {
+      e.preventDefault();
+      switchTab(gotoBtn.dataset.goto);
+      return;
+    }
+    const playBtn = e.target.closest('[data-play-release]');
+    if (playBtn) {
+      e.preventDefault();
+      toggleReleasePreview(playBtn.dataset.playRelease);
+      return;
+    }
+    const playTrBtn = e.target.closest('[data-play-rel-track]');
+    if (playTrBtn) {
+      e.preventDefault();
+      const [rid, tidx] = playTrBtn.dataset.playRelTrack.split(':');
+      const r = SITE.releases.find(x => x.id === rid);
+      const tr = r && Array.isArray(r.tracks) ? r.tracks[Number(tidx)] : null;
+      if (r && tr && tr.audioUrl) {
+        startPlaybackItem({
+          id: `${r.id}_tr_${tidx}`,
+          releaseRefId: r.id,
+          artist: r.artist,
+          cat: r.cat,
+          title: tr.title,
+          cover: r.cover,
+          audioUrl: tr.audioUrl,
+        });
+      }
+      return;
+    }
+    const playArtBtn = e.target.closest('[data-play-artist]');
+    if (playArtBtn) {
+      e.preventDefault();
+      playArtistAudioSample(playArtBtn.dataset.playArtist);
+      return;
+    }
+    const streamBtn = e.target.closest('[data-stream-release]');
+    if (streamBtn) {
+      e.preventDefault();
+      openStreamModal(streamBtn.dataset.streamRelease);
+      return;
+    }
+    const artistTrigger = e.target.closest('[data-open-artist]');
+    if (artistTrigger) {
+      e.preventDefault();
+      openArtistModal(artistTrigger.dataset.openArtist);
+    }
+  });
+
+  window.addEventListener('popstate', () => {
+    const t = PATH_TO_TAB[window.location.pathname] || 'home';
+    switchTab(t, false, true);
+  });
+
+  document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+    document.getElementById('mainNavTabs').classList.toggle('open');
+  });
+
+  // ------------------------------------------------------------------ COMPACT LANGUAGE SWITCHER
+  function applyLang() {
+    const dict = I18N[currentLang] || I18N.id;
+    document.documentElement.lang = currentLang;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.dataset.i18n;
+      if (dict[k]) el.textContent = dict[k];
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => {
+      const k = el.dataset.i18nHtml;
+      if (dict[k]) el.innerHTML = dict[k];
+    });
+    document.querySelectorAll('[data-lang-ind]').forEach(el => {
+      el.classList.toggle('active', el.dataset.langInd === currentLang);
+    });
+    requestAnimationFrame(syncNavGlider);
+  }
+  document.getElementById('langToggle').addEventListener('click', () => {
+    currentLang = currentLang === 'id' ? 'en' : 'id';
+    localStorage.setItem('ttvr_lang', currentLang);
+    applyLang();
+  });
+  const portalLangBtn = document.getElementById('portalLangBtn');
+  if (portalLangBtn) {
+    portalLangBtn.addEventListener('click', () => document.getElementById('langToggle').click());
+  }
+
+  // ------------------------------------------------------------------ RENDER SITE CATALOG, ROSTER & ABOUT
+  function releaseCardHtml(r) {
+    const isPlaying = playerState.currentId === r.id && playerState.playing;
+    return `
+      <article class="release-card ${isPlaying ? 'playing' : ''}" data-release-card="${esc(r.id)}">
+        <div class="release-card-top mono">
+          <span>${esc(r.cat)}</span>
+          <span>${esc(r.type)}</span>
+        </div>
+        <div class="release-art">
+          <img src="${esc(r.cover)}" alt="${esc(r.artist)} • ${esc(r.title)}" loading="lazy" decoding="async" />
+          <div class="play-overlay">
+            <button type="button" class="play-circle" data-play-release="${esc(r.id)}" aria-label="Play Preview">
+              ${isPlaying ? '❚❚' : '▶'}
+            </button>
+          </div>
+        </div>
+        <div class="release-division-badge">${esc(r.division || 'Two-Twenty Volt Records')}</div>
+        <div class="release-artist">${esc(r.artist)}</div>
+        <h3 class="release-name">${esc(r.title)}</h3>
+        <div class="release-links">
+          <button type="button" class="primary-link" data-stream-release="${esc(r.id)}">STREAM / DL</button>
+          <button type="button" class="secondary-link" data-open-artist="${esc(r.artistId)}">VIEW ARTIST</button>
+        </div>
+      </article>
+    `;
+  }
+
+  function artistCardHtml(a) {
+    return `
+      <article class="artist-card" data-open-artist="${esc(a.id)}">
+        <span class="artist-division-tag">${esc(a.division || 'Two-Twenty Volt Records')}</span>
+        <div class="artist-photo">
+          <img src="${esc(a.photo)}" alt="${esc(a.name)}" loading="lazy" decoding="async" />
+        </div>
+        <div class="artist-info">
+          <h3 class="artist-name">${esc(a.name)}</h3>
+          <div class="artist-role">
+            <span>${esc(a.role)}</span>
+            <span class="mono">PROFILE ↗</span>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderHeroSpotlight() {
+    const box = document.getElementById('heroSpotlightBox');
+    if (!box) return;
+    const feat = SITE.releases.find(r => r.featured) || SITE.releases[0];
+    if (!feat) {
+      box.innerHTML = '';
+      return;
+    }
+    const isPlaying = playerState.currentId === feat.id && playerState.playing;
+    if (window.innerWidth > 768 && box.parentElement !== document.body) document.body.appendChild(box);
+    box.innerHTML = `
+      <div class="spotlight-head">
+        <span class="mono">FEATURED ROTATION // ${esc(feat.cat)}</span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="mono">${esc(feat.type)}</span>
+          <button type="button" class="spotlight-close" id="spotlightCloseBtn" aria-label="Close">×</button>
+        </div>
+      </div>
+      <div class="spotlight-body">
+        <div class="spotlight-cover">
+          <img src="${esc(feat.cover)}" alt="${esc(feat.artist)} • ${esc(feat.title)}" decoding="async" />
+        </div>
+        <div class="spotlight-meta">
+          <div class="mono" style="color:var(--gray-400)">${esc(feat.artist)} • ${esc(feat.division || 'Two-Twenty Volt Records')}</div>
+          <h3>${esc(feat.title)}</h3>
+          <p>${esc(feat.producerCredit || feat.desc || 'Out Now on All Digital Platforms')}</p>
+          <div class="spotlight-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="heroPlayBtn" data-play-release="${esc(feat.id)}">${isPlaying ? '❚❚ PAUSE' : '▶ PREVIEW'}</button>
+            <button type="button" class="btn btn-outline btn-sm" data-stream-release="${esc(feat.id)}">STREAM / DL ↗</button>
+          </div>
+        </div>
+      </div>
+    `;
+    const closeBtn = document.getElementById('spotlightCloseBtn');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        box.style.setProperty('display', 'none', 'important');
+      });
+    }
+  }
+
+  function renderAboutSection() {
+    const ab = SITE.about || {};
+    document.getElementById('aboutEyebrow').textContent = ab.eyebrow || 'MANIFESTO // LABEL PROFILE';
+    document.getElementById('aboutTitle').textContent = ab.title || 'ABOUT TWO-TWENTY VOLT RECORDS';
+    document.getElementById('aboutLead').textContent = ab.lead || '';
+    document.getElementById('aboutPara1').textContent = ab.para1 || '';
+    document.getElementById('aboutPara2').textContent = ab.para2 || '';
+    document.getElementById('aboutHqTitle').textContent = ab.hqTitle || 'HEADQUARTERS & BUSINESS INQUIRIES';
+    document.getElementById('aboutHqDesc').textContent = ab.hqDesc || '';
+    document.getElementById('aboutHqContact').textContent = ab.hqContact || '';
+
+    const stats = Array.isArray(ab.stats) ? ab.stats : [];
+    document.getElementById('aboutStatsGrid').innerHTML = stats.map(s => `
+      <div class="stat-box">
+        <div class="stat-num">${esc(s.num)}</div>
+        <div class="stat-label">${esc(s.label)}</div>
+      </div>
+    `).join('');
+
+    if (ab.instagram) document.getElementById('ftLinkIg').href = ab.instagram;
+    if (ab.youtube) document.getElementById('ftLinkYt').href = ab.youtube;
+    if (ab.spotify) document.getElementById('ftLinkSp').href = ab.spotify;
+    if (ab.tiktok) document.getElementById('ftLinkTt').href = ab.tiktok;
+  }
+
+  function renderCatalogs() {
+    renderHeroSpotlight();
+    document.getElementById('homeReleasesGrid').innerHTML = SITE.releases.slice(0, 4).map(releaseCardHtml).join('');
+
+    const filteredRel = activeReleaseFilter === 'ALL'
+      ? SITE.releases
+      : SITE.releases.filter(r => String(r.type || '').toUpperCase() === activeReleaseFilter);
+    document.getElementById('catalogReleasesGrid').innerHTML = filteredRel.length
+      ? filteredRel.map(releaseCardHtml).join('')
+      : '<div style="padding:36px;grid-column:1/-1;color:var(--gray-400)" class="mono">BELUM ADA RILISAN PADA KATEGORI INI.</div>';
+
+    document.getElementById('homeArtistsGrid').innerHTML = SITE.artists.slice(0, 4).map(artistCardHtml).join('');
+
+    const filteredArt = activeDivisionFilter === 'ALL'
+      ? SITE.artists
+      : SITE.artists.filter(a => (a.division || 'Two-Twenty Volt Records') === activeDivisionFilter);
+    document.getElementById('fullArtistsGrid').innerHTML = filteredArt.length
+      ? filteredArt.map(artistCardHtml).join('')
+      : '<div style="padding:36px;grid-column:1/-1;color:var(--gray-400)" class="mono">BELUM ADA ARTIST PADA DIVISI INI.</div>';
+
+    renderAboutSection();
+    renderHomeVisuals();
+  }
+
+  // ------------------------------------------------------------------ HOME VISUALS: HERO, ROTATING SPOTLIGHT, MV & CONTACT
+  let rotatingTimer = null;
+  let rotatingIdx = 0;
+
+  function extractYoutubeId(url) {
+    const m = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,15})/.exec(String(url || ''));
+    return m ? m[1] : '';
+  }
+
+  let heroSlideTimer = null;
+  function renderHomeVisuals() {
+    const heroImg = document.getElementById('heroBgImg');
+    const heroSlides = Array.isArray(SITE.hero && SITE.hero.images) && SITE.hero.images.length
+      ? SITE.hero.images
+      : (SITE.hero && SITE.hero.image ? [SITE.hero.image] : []);
+    if (heroImg && heroSlides.length) {
+      heroImg.src = heroSlides[0];
+      if (heroSlideTimer) { clearInterval(heroSlideTimer); heroSlideTimer = null; }
+      if (heroSlides.length > 1) {
+        let hIdx = 0;
+        heroSlideTimer = setInterval(() => {
+          hIdx = (hIdx + 1) % heroSlides.length;
+          heroImg.style.opacity = '0';
+          setTimeout(() => {
+            heroImg.onload = () => {
+              heroImg.style.opacity = '1';
+              heroImg.onload = null;
+            };
+            heroImg.src = heroSlides[hIdx];
+            if (heroImg.complete) heroImg.style.opacity = '1';
+          }, 900);
+        }, 6000);
+      }
+    }
+
+    const ticker = SITE.ticker || {};
+    const pngEl = document.getElementById('rotatingSpotlightPng');
+    const txtEl = document.getElementById('rotatingSpotlightText');
+    const slides = Array.isArray(ticker.slides) && ticker.slides.length
+      ? ticker.slides
+      : (Array.isArray(ticker.items) && ticker.items.length
+          ? ticker.items.map(t => ({ text: t, pngUrl: ticker.pngUrl || '' }))
+          : [
+              { text: 'TWO-TWENTY VOLT RECORDS • OFFICIAL MUSIC LABEL', pngUrl: '' },
+              { text: 'HAZE DIVISION • EXPERIMENTAL SOUND', pngUrl: '' },
+            ]);
+
+    const applySlide = s => {
+      if (txtEl) txtEl.textContent = (s && s.text) || '';
+      if (pngEl) {
+        if (s && s.pngUrl) {
+          pngEl.src = s.pngUrl;
+          pngEl.style.display = 'block';
+        } else {
+          pngEl.style.display = 'none';
+        }
+      }
+    };
+
+    rotatingIdx = 0;
+    applySlide(slides[0]);
+    clearInterval(rotatingTimer);
+    if (slides.length > 1 && txtEl) {
+      rotatingTimer = setInterval(() => {
+        txtEl.classList.add('is-switching');
+        if (pngEl) pngEl.style.opacity = '0';
+        setTimeout(() => {
+          rotatingIdx = (rotatingIdx + 1) % slides.length;
+          applySlide(slides[rotatingIdx]);
+          txtEl.classList.remove('is-switching');
+          if (pngEl) pngEl.style.opacity = '1';
+        }, 300);
+      }, 3800);
+    }
+
+    const mv = SITE.musicVideo || {};
+    const mvSec = document.getElementById('mvSpotlightSection');
+    const mvWrap = document.getElementById('mvEmbedWrap');
+    const mvHeader = document.getElementById('mvFrameHeader');
+    const ytId = extractYoutubeId(mv.youtubeUrl);
+    if (mvSec && mv.enabled && ytId) {
+      mvSec.style.display = 'block';
+      document.getElementById('mvSpotlightTitle').textContent = mv.title || 'MUSIC VIDEO';
+      document.getElementById('mvSpotlightArtist').textContent = mv.artist || '';
+      const wn = document.getElementById('mvWatchNowBtn');
+      if (wn) wn.href = mv.youtubeUrl || '#';
+      if (mvWrap.dataset.ytId !== ytId) {
+        if (mvHeader) mvHeader.classList.remove('is-hidden');
+        mountYoutubeSpotlight(ytId, mv.title || 'Music Video', true);
+      }
+      const gallery = Array.isArray(SITE.musicVideos) ? SITE.musicVideos : [];
+      const galWrap = document.getElementById('mvGalleryWrap');
+      const galGrid = document.getElementById('mvGalleryGrid');
+      if (galWrap && galGrid && gallery.length) {
+        galWrap.style.display = 'block';
+        galGrid.innerHTML = gallery.map(v => {
+          const vidId = extractYoutubeId(v.youtubeUrl);
+          if (!vidId) return '';
+          return `
+            <button type="button" class="mv-card" data-play-mv="${esc(v.id)}">
+              <div class="mv-thumb">
+                <img src="https://img.youtube.com/vi/${esc(vidId)}/hqdefault.jpg" alt="${esc(v.title)}" loading="lazy" />
+                <div class="mv-card-inframe">
+                  <div style="min-width:0">
+                    <div class="mono" style="color:var(--gray-300);font-size:0.56rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(v.artist || 'TTVR')}</div>
+                    <div style="font-weight:700;font-size:0.74rem;line-height:1.15;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(v.title)}</div>
+                  </div>
+                  <span class="mv-play-badge">▶</span>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      } else if (galWrap) {
+        galWrap.style.display = 'none';
+      }
+    } else if (mvSec) {
+      mvSec.style.display = 'none';
+    }
+
+    const ct = SITE.contact || {};
+    const email = ct.email || '220voltrecords@gmail.com';
+    const sub = ct.subtitle || 'For A&R, Booking, Brand Partnerships, Sync Licensing & Press Inquiries';
+    document.getElementById('contactEmailDisplay').textContent = email;
+    document.getElementById('contactSubtitleDisplay').textContent = sub;
+    document.getElementById('contactMailtoBtn').href = 'mailto:' + email;
+  }
+
+  let ytPlayerInstance = null;
+  let mvIsUnmuted = false;
+  function mountYoutubeSpotlight(ytId, title, startMuted = true) {
+    const mvWrap = document.getElementById('mvEmbedWrap');
+    const mvHeader = document.getElementById('mvFrameHeader');
+    const scrim = document.getElementById('mvCinemaScrim');
+    const dock = document.getElementById('mvGalleryWrap');
+    const slot = document.getElementById('mvPlayerSlot');
+    if (!mvWrap || !slot) return;
+    mvWrap.dataset.ytId = ytId;
+    mvIsUnmuted = !startMuted;
+    if (!startMuted) {
+      stopAllAudio();
+      playerState.currentId = null;
+      playerState.meta = null;
+      document.getElementById('playerBar').classList.remove('active');
+      document.body.classList.remove('has-player');
+    }
+    if (mvHeader) mvHeader.classList.toggle('is-hidden', !startMuted);
+    if (scrim) scrim.classList.toggle('is-bright', !startMuted);
+    if (dock) dock.classList.toggle('is-compact', !startMuted);
+
+    // Recreate ytSpotlightPlayerEl inside mvPlayerSlot while keeping mvMiniControls
+    const oldEl = document.getElementById('ytSpotlightPlayerEl');
+    if (oldEl) oldEl.remove();
+    const playerDiv = document.createElement('div');
+    playerDiv.id = 'ytSpotlightPlayerEl';
+    playerDiv.style.cssText = 'width:100%;height:100%';
+    slot.appendChild(playerDiv);
+    const initPlayer = () => {
+      if (ytPlayerInstance && typeof ytPlayerInstance.destroy === 'function') {
+        try { ytPlayerInstance.destroy(); } catch {}
+      }
+      ytPlayerInstance = new window.YT.Player('ytSpotlightPlayerEl', {
+        videoId: ytId,
+        playerVars: { autoplay: 1, mute: startMuted ? 1 : 0, loop: 1, playlist: ytId, controls: 0, rel: 0, modestbranding: 1, playsinline: 1, cc_load_policy: 0, iv_load_policy: 3 },
+        events: {
+          onStateChange: ev => {
+            if (!mvHeader) return;
+            if (ev.data === 2 || ev.data === 0) {
+              mvHeader.classList.remove('is-hidden');
+            } else if (ev.data === 1 && mvIsUnmuted) {
+              mvHeader.classList.add('is-hidden');
+            }
+          },
+        },
+      });
+    };
+
+    if (window.YT && window.YT.Player) {
+      initPlayer();
+    } else {
+      window.onYouTubeIframeAPIReady = initPlayer;
+      if (!document.getElementById('ytIframeApiScript')) {
+        const s = document.createElement('script');
+        s.id = 'ytIframeApiScript';
+        s.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(s);
+      }
+    }
+  }
+
+  function toggleMvCinemaSound(forceMute = null) {
+    const mvHeader = document.getElementById('mvFrameHeader');
+    const scrim = document.getElementById('mvCinemaScrim');
+    const dock = document.getElementById('mvGalleryWrap');
+    const slot = document.getElementById('mvPlayerSlot');
+    mvIsUnmuted = forceMute !== null ? !forceMute : !mvIsUnmuted;
+    if (mvIsUnmuted) {
+      // Stop & hide sticky audio player so audio never overlaps
+      stopAllAudio();
+      playerState.currentId = null;
+      playerState.meta = null;
+      document.getElementById('playerBar').classList.remove('active');
+      document.body.classList.remove('has-player');
+      try { if (ytPlayerInstance) { ytPlayerInstance.unMute(); ytPlayerInstance.setVolume(100); ytPlayerInstance.playVideo(); } } catch {}
+      if (mvHeader) mvHeader.classList.add('is-hidden');
+      if (scrim) scrim.classList.add('is-bright');
+      if (dock) dock.classList.add('is-compact');
+    } else {
+      try { if (ytPlayerInstance) ytPlayerInstance.mute(); } catch {}
+      if (mvHeader) mvHeader.classList.remove('is-hidden');
+      if (scrim) scrim.classList.remove('is-bright');
+      if (dock) dock.classList.remove('is-compact');
+      const homePanel = document.getElementById('panel-home');
+      if (homePanel) homePanel.classList.remove('has-bg-mini');
+      if (slot) {
+        slot.classList.remove('is-floating-mini');
+        slot.style.left = '';
+        slot.style.top = '';
+        slot.style.bottom = '';
+        slot.style.right = '';
+      }
+    }
+  }
+  document.getElementById('mvCinemaScrim').addEventListener('click', () => toggleMvCinemaSound());
+  document.getElementById('mvWatchNowBtn').addEventListener('click', e => {
+    e.stopPropagation();
+  });
+  document.getElementById('mvMiniCloseBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    toggleMvCinemaSound(true);
+  });
+
+  // Draggable Floating Mini Player
+  (function initMiniDrag() {
+    const dragBar = document.getElementById('mvMiniDragBar');
+    const slot = document.getElementById('mvPlayerSlot');
+    if (!dragBar || !slot) return;
+    let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+    dragBar.addEventListener('pointerdown', e => {
+      if (!slot.classList.contains('is-floating-mini')) return;
+      dragging = true;
+      const rect = slot.getBoundingClientRect();
+      origLeft = rect.left;
+      origTop = rect.top;
+      startX = e.clientX;
+      startY = e.clientY;
+      slot.style.bottom = 'auto';
+      slot.style.right = 'auto';
+      slot.style.left = origLeft + 'px';
+      slot.style.top = origTop + 'px';
+      dragBar.setPointerCapture(e.pointerId);
+    });
+    dragBar.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const nx = Math.max(8, Math.min(window.innerWidth - 296, origLeft + (e.clientX - startX)));
+      const ny = Math.max(70, Math.min(window.innerHeight - 170, origTop + (e.clientY - startY)));
+      slot.style.left = nx + 'px';
+      slot.style.top = ny + 'px';
+    });
+    const stopDrag = () => { dragging = false; };
+    dragBar.addEventListener('pointerup', stopDrag);
+    dragBar.addEventListener('pointercancel', stopDrag);
+  })();
+
+  document.getElementById('mvGalleryGrid').addEventListener('click', e => {
+    const card = e.target.closest('[data-play-mv]');
+    if (!card) return;
+    const gallery = Array.isArray(SITE.musicVideos) ? SITE.musicVideos : [];
+    const idx = gallery.findIndex(x => x.id === card.dataset.playMv);
+    if (idx < 0) return;
+    const clicked = gallery[idx];
+    const prevSpot = {
+      id: 'spot_' + Date.now(),
+      title: (SITE.musicVideo && SITE.musicVideo.title) || 'MUSIC VIDEO',
+      artist: (SITE.musicVideo && SITE.musicVideo.artist) || '',
+      youtubeUrl: (SITE.musicVideo && SITE.musicVideo.youtubeUrl) || '',
+    };
+    if (!SITE.musicVideo) SITE.musicVideo = { enabled: true };
+    SITE.musicVideo.title = clicked.title;
+    SITE.musicVideo.artist = clicked.artist;
+    SITE.musicVideo.youtubeUrl = clicked.youtubeUrl;
+    if (prevSpot.youtubeUrl) {
+      gallery[idx] = prevSpot;
+    }
+    const ytId = extractYoutubeId(clicked.youtubeUrl);
+    if (!ytId) return;
+    document.getElementById('mvSpotlightTitle').textContent = clicked.title;
+    document.getElementById('mvSpotlightArtist').textContent = clicked.artist || '';
+    const wn = document.getElementById('mvWatchNowBtn');
+    if (wn) wn.href = clicked.youtubeUrl || '#';
+    renderHomeVisuals();
+    mountYoutubeSpotlight(ytId, clicked.title, false);
+    document.getElementById('mvSpotlightSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  document.getElementById('copyContactEmailBtn').addEventListener('click', () => {
+    const email = document.getElementById('contactEmailDisplay').textContent.trim();
+    navigator.clipboard.writeText(email);
+    const btn = document.getElementById('copyContactEmailBtn');
+    const prev = btn.textContent;
+    btn.textContent = currentLang === 'en' ? '✓ COPIED' : '✓ TERSALIN';
+    setTimeout(() => { btn.textContent = prev; }, 1600);
+  });
+
+  // Lightweight in-place playing state toggle (avoids DOM rebuilds during playback!)
+  function syncPlayingCardStates() {
+    document.querySelectorAll('[data-release-card]').forEach(card => {
+      const id = card.dataset.releaseCard;
+      const on = playerState.currentId === id && playerState.playing;
+      card.classList.toggle('playing', on);
+      const btn = card.querySelector('.play-circle');
+      if (btn) btn.textContent = on ? '❚❚' : '▶';
+    });
+    const heroBtn = document.getElementById('heroPlayBtn');
+    if (heroBtn) {
+      const on = playerState.currentId === heroBtn.dataset.playRelease && playerState.playing;
+      heroBtn.textContent = on ? '❚❚ PAUSE' : '▶ PREVIEW';
+    }
+  }
+
+  async function loadSiteData() {
+    try {
+      const data = await apiJson('/api/site');
+      if (data && Array.isArray(data.releases) && Array.isArray(data.artists)) {
+        SITE = data;
+      }
+    } catch {}
+    renderCatalogs();
+  }
+
+  // Filter Bars with Directional Motion Blur
+  const REL_TYPES_ORDER = ['ALL', 'SINGLE', 'EP', 'ALBUM'];
+  document.getElementById('releaseTypeFilter').addEventListener('click', e => {
+    const chip = e.target.closest('[data-rtype]');
+    if (!chip || chip.dataset.rtype === activeReleaseFilter) return;
+    const prevIdx = REL_TYPES_ORDER.indexOf(activeReleaseFilter);
+    const nextIdx = REL_TYPES_ORDER.indexOf(chip.dataset.rtype);
+    activeReleaseFilter = chip.dataset.rtype;
+    document.querySelectorAll('#releaseTypeFilter .filter-chip').forEach(c => c.classList.toggle('active', c === chip));
+    renderCatalogs();
+    animateElementHorizontal(document.getElementById('catalogReleasesGrid'), nextIdx >= prevIdx ? 1 : -1);
+  });
+
+  const DIV_ORDER = ['ALL', 'Two-Twenty Volt Records', 'Haze Division'];
+  document.getElementById('artistDivisionFilter').addEventListener('click', e => {
+    const chip = e.target.closest('[data-division]');
+    if (!chip || chip.dataset.division === activeDivisionFilter) return;
+    const prevIdx = DIV_ORDER.indexOf(activeDivisionFilter);
+    const nextIdx = DIV_ORDER.indexOf(chip.dataset.division);
+    activeDivisionFilter = chip.dataset.division;
+    document.querySelectorAll('#artistDivisionFilter .filter-chip').forEach(c => c.classList.toggle('active', c === chip));
+    renderCatalogs();
+    animateElementHorizontal(document.getElementById('fullArtistsGrid'), nextIdx >= prevIdx ? 1 : -1);
+  });
+
+  // ------------------------------------------------------------------ MODALS (STREAM SMART-LINKS, ARTIST PROFILE & LOGIN)
+  const infoModal = document.getElementById('infoModal');
+  const modalBody = document.getElementById('modalBody');
+  function openModal(html) {
+    modalBody.innerHTML = html;
+    infoModal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    infoModal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+  infoModal.addEventListener('click', e => { if (e.target === infoModal) closeModal(); });
+
+  const loginModal = document.getElementById('loginModal');
+  function openLoginModal() {
+    document.getElementById('loginAlert').className = 'alert-box';
+    loginModal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => document.getElementById('loginEmail').focus(), 60);
+  }
+  function closeLoginModal() {
+    loginModal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('loginModalCloseBtn').addEventListener('click', closeLoginModal);
+  const gBtn = document.getElementById('gateOpenLoginBtn');
+  if (gBtn) gBtn.addEventListener('click', openLoginModal);
+  document.getElementById('footerLoginBtn').addEventListener('click', openLoginModal);
+
+  function openStreamModal(relId) {
+    const r = SITE.releases.find(x => x.id === relId) || SITE.releases[0];
+    if (!r) return;
+    if (r.smartLinkUrl && !(Array.isArray(r.tracks) && r.tracks.length)) {
+      openModal(`
+        <div style="padding-top:26px;overflow:hidden;border-radius:8px;background:#000">
+          <iframe src="${esc(r.smartLinkUrl)}" title="${esc(r.title)}" style="width:100%;height:74vh;min-height:460px;border:0;display:block"></iframe>
+        </div>
+      `);
+      return;
+    }
+    const tracks = Array.isArray(r.tracks) ? r.tracks : [];
+    openModal(`
+      <div class="mono" style="color:var(--gray-400);margin-bottom:10px">${esc(r.cat)} // ${esc(r.division || 'Two-Twenty Volt Records')}</div>
+      <div style="display:grid;grid-template-columns:126px 1fr;gap:20px;align-items:center;padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid var(--line)">
+        <img src="${esc(r.cover)}" alt="${esc(r.title)}" style="width:126px;height:126px;object-fit:cover;border:1px solid var(--line)" />
+        <div>
+          <div class="mono" style="color:var(--gray-300)">${esc(r.artist)} • ${esc(r.date || '2026')}</div>
+          <h2 class="section-title" style="font-size:2.5rem;margin:4px 0 8px">${esc(r.title)}</h2>
+          <p style="font-size:0.86rem;color:var(--gray-300)">${esc(r.desc)}</p>
+        </div>
+      </div>
+      ${tracks.length ? `
+        <div class="mono" style="color:var(--white);margin-bottom:8px">TRACKLIST (${tracks.length} TRACKS)</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:18px">
+          ${tracks.map((tr, i) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);background:var(--surface)">
+              <div style="font-size:0.88rem;font-weight:600"><span class="mono" style="color:var(--gray-400);margin-right:8px">${String(i + 1).padStart(2, '0')}</span>${esc(tr.title)}</div>
+              ${tr.audioUrl ? `<button type="button" class="btn btn-primary btn-sm" data-play-rel-track="${esc(r.id)}:${i}" onclick="document.getElementById('infoModal').classList.remove('open')">▶ PLAY</button>` : '<span class="mono" style="color:var(--gray-500);font-size:0.62rem">NO AUDIO</span>'}
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${r.audioUrl && !tracks.length ? `<button type="button" class="btn btn-primary" data-play-release="${esc(r.id)}" onclick="document.getElementById('infoModal').classList.remove('open')">▶ PLAY OFFICIAL AUDIO PREVIEW</button>` : ''}
+        ${r.smartLinkUrl ? `
+          <div style="border:1px solid var(--line-strong);background:#000;overflow:hidden;border-radius:10px">
+            <iframe src="${esc(r.smartLinkUrl)}" title="${esc(r.title)}" style="width:100%;height:420px;border:0;display:block" loading="lazy"></iframe>
+          </div>
+          <a href="${esc(r.smartLinkUrl)}" target="_blank" rel="noreferrer" class="btn btn-outline btn-sm" style="justify-content:space-between"><span>OPEN IN NEW TAB</span><span>220LINK.MY.ID ↗</span></a>
+        ` : `
+          ${r.spotify ? `<a href="${esc(r.spotify)}" target="_blank" rel="noreferrer" class="btn btn-outline" style="justify-content:space-between"><span>SPOTIFY</span><span>LISTEN ↗</span></a>` : ''}
+          ${r.appleMusic ? `<a href="${esc(r.appleMusic)}" target="_blank" rel="noreferrer" class="btn btn-outline" style="justify-content:space-between"><span>APPLE MUSIC</span><span>LISTEN ↗</span></a>` : ''}
+          ${r.youtube ? `<a href="${esc(r.youtube)}" target="_blank" rel="noreferrer" class="btn btn-outline" style="justify-content:space-between"><span>YOUTUBE MUSIC</span><span>WATCH / LISTEN ↗</span></a>` : ''}
+        `}
+        ${r.downloadUrl ? `<a href="${esc(r.downloadUrl)}" target="_blank" rel="noreferrer" class="btn btn-outline" style="justify-content:space-between"><span>DIRECT DOWNLOAD</span><span>OPEN ↗</span></a>` : ''}
+      </div>
+    `);
+  }
+
+  function openArtistModal(artId) {
+    const a = SITE.artists.find(x => x.id === artId) || SITE.artists[0];
+    if (!a) return;
+    const rel = SITE.releases.find(r => r.artistId === a.id || r.artist.toLowerCase() === a.name.toLowerCase());
+    openModal(`
+      <div class="mono" style="color:var(--gray-400);margin-bottom:12px">OFFICIAL ROSTER // ${esc(a.division || 'Two-Twenty Volt Records')}</div>
+      <div style="display:grid;grid-template-columns:176px 1fr;gap:24px;align-items:start">
+        <img src="${esc(a.photo)}" alt="${esc(a.name)}" style="width:100%;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--line)" />
+        <div>
+          <h2 class="section-title" style="font-size:3rem;margin-bottom:4px">${esc(a.name)}</h2>
+          <div class="mono" style="color:var(--gray-400);margin-bottom:14px">${esc(a.role)}${a.ig ? ' • ' + esc(a.ig) : ''}</div>
+          <p style="font-size:0.91rem;color:var(--gray-300);margin-bottom:18px">${esc(a.bio)}</p>
+          ${Array.isArray(a.tracks) && a.tracks.length ? `
+            <div class="mono" style="color:var(--white);margin-bottom:8px">KEY CATALOG TRACKS</div>
+            <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;margin-bottom:18px">
+              ${a.tracks.map((t, i) => `<li class="mono" style="color:var(--gray-300)">${String(i + 1).padStart(2, '0')} • ${esc(t)}</li>`).join('')}
+            </ul>
+          ` : ''}
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            ${a.audioUrl ? `<button type="button" class="btn btn-primary btn-sm" data-play-artist="${esc(a.id)}" onclick="document.getElementById('infoModal').classList.remove('open')">▶ PLAY ARTIST AUDIO</button>` : (rel ? `<button type="button" class="btn btn-primary btn-sm" data-play-release="${esc(rel.id)}" onclick="document.getElementById('infoModal').classList.remove('open')">▶ PLAY LATEST RELEASE</button>` : '')}
+            ${a.spotify ? `<a href="${esc(a.spotify)}" target="_blank" rel="noreferrer" class="btn btn-outline btn-sm">SPOTIFY PROFILE ↗</a>` : ''}
+          </div>
+        </div>
+      </div>
+    `);
+  }
+
+  // ------------------------------------------------------------------ HYBRID AUDIO ENGINE (HTML5 STREAMING + PRE-ALLOCATED SYNTH)
+  const globalAudio = document.getElementById('globalAudioEl');
+  const playerSeek = document.getElementById('playerSeek');
+  const playerVolume = document.getElementById('playerVolume');
+  window.addEventListener('scroll', () => {
+    document.body.classList.toggle('scrolled', window.scrollY > 120);
+  }, { passive: true });
+  if (playerVolume) {
+    playerVolume.addEventListener('input', e => {
+      const audioEl = document.getElementById('globalAudioEl');
+      if (audioEl) audioEl.volume = Number(e.target.value);
+    });
+  }
+  const playerState = {
+    mode: 'none', // 'file' | 'synth'
+    playing: false,
+    currentId: null,
+    meta: null,
+  };
+
+  function stopAllAudio() {
+    globalAudio.pause();
+    playerState.playing = false;
+    updatePlayerUI();
+    syncPlayingCardStates();
+  }
+
+  function startPlaybackItem(item) {
+    globalAudio.pause();
+    if (!item.audioUrl) {
+      openStreamModal(item.releaseRefId || item.id);
+      return;
+    }
+    if (mvIsUnmuted) {
+      toggleMvCinemaSound(true);
+    }
+    playerState.currentId = item.id;
+    playerState.meta = item;
+    playerState.playing = true;
+    playerState.mode = 'file';
+    if (globalAudio.dataset.loadedUrl !== item.audioUrl) {
+      globalAudio.src = item.audioUrl;
+      globalAudio.dataset.loadedUrl = item.audioUrl;
+    }
+    globalAudio.play().catch(() => {
+      playerState.playing = false;
+      updatePlayerUI();
+      syncPlayingCardStates();
+    });
+    updatePlayerUI();
+    syncPlayingCardStates();
+  }
+
+  function toggleReleasePreview(relId) {
+    const rel = SITE.releases.find(r => r.id === relId) || SITE.releases[0];
+    if (!rel) return;
+    if (playerState.currentId === rel.id) {
+      if (playerState.playing) {
+        stopAllAudio();
+      } else if (playerState.mode === 'file' && rel.audioUrl) {
+        playerState.playing = true;
+        globalAudio.play().catch(() => {});
+        updatePlayerUI();
+        syncPlayingCardStates();
+      } else {
+        startPlaybackItem(rel);
+      }
+    } else {
+      startPlaybackItem(rel);
+    }
+  }
+
+  function playArtistAudioSample(artId) {
+    const a = SITE.artists.find(x => x.id === artId);
+    if (!a || !a.audioUrl) return;
+    const item = {
+      id: 'artist_sample_' + a.id,
+      artist: a.name,
+      cat: a.division || 'Two-Twenty Volt Records',
+      title: a.name + ' • Audio Preview',
+      cover: a.photo,
+      audioUrl: a.audioUrl,
+      releaseRefId: (SITE.releases.find(r => r.artistId === a.id) || SITE.releases[0] || {}).id,
+    };
+    startPlaybackItem(item);
+  }
+
+  function updatePlayerUI() {
+    const bar = document.getElementById('playerBar');
+    const meta = playerState.meta;
+    if (!meta) return;
+    if (playerState.currentId) {
+      bar.classList.add('active');
+      document.body.classList.add('has-player');
+    }
+    document.getElementById('playerCover').src = meta.cover || '/assets/img/cover1.jpg';
+    document.getElementById('playerArtist').textContent = `${meta.artist} // ${meta.cat || meta.division || 'TTVR'}`;
+    document.getElementById('playerTitle').textContent = meta.title;
+    document.getElementById('playerVinyl').classList.toggle('spinning', playerState.playing);
+    document.getElementById('playerEq').classList.toggle('playing', playerState.playing);
+    document.getElementById('playerToggleBtn').textContent = playerState.playing ? '❚❚ PAUSE' : '▶ PLAY';
+
+    const scrubWrap = document.getElementById('playerScrubberWrap');
+    const statusTxt = document.getElementById('playerStatusText');
+    if (playerState.mode === 'file') {
+      scrubWrap.style.display = 'flex';
+      statusTxt.style.display = 'none';
+    } else {
+      scrubWrap.style.display = 'none';
+      statusTxt.style.display = 'inline';
+      statusTxt.textContent = 'TWO-TWENTY VOLT STUDIO PREVIEW';
+    }
+
+    document.getElementById('playerStreamBtn').onclick = () => {
+      openStreamModal(meta.releaseRefId || meta.id);
+    };
+  }
+
+  globalAudio.addEventListener('timeupdate', () => {
+    if (playerState.mode !== 'file') return;
+    const dur = globalAudio.duration || 0;
+    const cur = globalAudio.currentTime || 0;
+    document.getElementById('playerCurTime').textContent = fmtTime(cur);
+    document.getElementById('playerDurTime').textContent = fmtTime(dur);
+    if (dur > 0) playerSeek.value = String(Math.round((cur / dur) * 1000));
+  });
+  globalAudio.addEventListener('play', () => {
+    playerState.playing = true;
+    updatePlayerUI();
+    syncPlayingCardStates();
+  });
+  globalAudio.addEventListener('pause', () => {
+    playerState.playing = false;
+    updatePlayerUI();
+    syncPlayingCardStates();
+  });
+  globalAudio.addEventListener('error', () => {
+    playerState.playing = false;
+    updatePlayerUI();
+    syncPlayingCardStates();
+  });
+  globalAudio.addEventListener('ended', () => {
+    playerState.playing = false;
+    updatePlayerUI();
+    syncPlayingCardStates();
+  });
+  playerSeek.addEventListener('input', () => {
+    if (playerState.mode === 'file' && globalAudio.duration > 0) {
+      globalAudio.currentTime = (Number(playerSeek.value) / 1000) * globalAudio.duration;
+    }
+  });
+
+  document.getElementById('playerToggleBtn').addEventListener('click', () => {
+    if (!playerState.meta) return;
+    if (playerState.meta.id && String(playerState.meta.id).startsWith('artist_sample_')) {
+      if (playerState.playing) stopAllAudio();
+      else { playerState.playing = true; globalAudio.play().catch(() => {}); updatePlayerUI(); }
+    } else if (playerState.currentId) {
+      toggleReleasePreview(playerState.currentId);
+    }
+  });
+  document.getElementById('playerCloseBtn').addEventListener('click', () => {
+    stopAllAudio();
+    playerState.currentId = null;
+    playerState.meta = null;
+    document.getElementById('playerBar').classList.remove('active');
+    document.body.classList.remove('has-player');
+  });
+
+  // ------------------------------------------------------------------ UPLOAD HELPER & ALERTS
+  function uploadFormWithProgress(url, formData, onProgress) {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', url, true);
+      xhr.withCredentials = true;
+      xhr.upload.onprogress = e => {
+        if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100));
+      };
+      xhr.onload = () => {
+        let data = {};
+        try { data = JSON.parse(xhr.responseText || '{}'); } catch {}
+        if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+        else reject(new Error(data.error || `Gagal mengirim data (HTTP ${xhr.status})`));
+      };
+      xhr.onerror = () => reject(new Error('Tidak dapat terhubung ke server Two-Twenty Volt Records. Pastikan server sudah aktif.'));
+      xhr.send(formData);
+    });
+  }
+
+  function showAlert(el, type, msg) {
+    el.className = `alert-box show ${type}`;
+    el.innerHTML = msg;
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ------------------------------------------------------------------ SEND DEMO FORM
+  const demoForm = document.getElementById('demoForm');
+  const demoAudioInput = document.getElementById('demoAudio');
+  const demoDropzone = document.getElementById('demoDropzone');
+  const demoFilePreview = document.getElementById('demoFilePreview');
+  const demoAudioPreview = document.getElementById('demoAudioPreview');
+
+  ['dragenter', 'dragover'].forEach(ev => demoDropzone.addEventListener(ev, e => {
+    e.preventDefault(); demoDropzone.classList.add('dragover');
+  }));
+  ['dragleave', 'drop'].forEach(ev => demoDropzone.addEventListener(ev, () => {
+    demoDropzone.classList.remove('dragover');
+  }));
+
+  demoAudioInput.addEventListener('change', async () => {
+    const file = demoAudioInput.files[0];
+    if (!file) {
+      demoFilePreview.classList.remove('show');
+      demoAudioPreview.removeAttribute('src');
+      document.getElementById('demoDurationSec').value = '0';
+      return;
+    }
+    document.getElementById('demoFileName').textContent = file.name;
+    document.getElementById('demoFileSize').textContent = fmtBytes(file.size);
+    demoAudioPreview.src = URL.createObjectURL(file);
+    demoFilePreview.classList.add('show');
+    const dur = await measureAudioDuration(file);
+    document.getElementById('demoDurationSec').value = String(dur);
+  });
+
+  demoForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const alertEl = document.getElementById('demoAlert');
+    alertEl.className = 'alert-box';
+
+    const artistName = demoForm.artistName.value.trim();
+    const wa = demoForm.whatsapp.value.trim();
+    const ig = demoForm.instagram.value.trim();
+    const dc = demoForm.discord.value.trim();
+    const em = demoForm.email.value.trim();
+    const title = demoForm.title.value.trim();
+    const file = demoAudioInput.files[0];
+
+    if (!artistName) {
+      return showAlert(alertEl, 'error', 'Harap isi <strong>Nama Artist / Stage Name</strong> Anda.');
+    }
+    if (!wa && !ig && !dc && !em) {
+      return showAlert(alertEl, 'error', 'Harap isi minimal <strong>satu kontak aktif</strong> (WhatsApp, Instagram, Discord, atau Email).');
+    }
+    if (!title) {
+      return showAlert(alertEl, 'error', 'Harap masukkan <strong>Judul Audio</strong> demo Anda.');
+    }
+    if (!file) {
+      return showAlert(alertEl, 'error', 'Harap unggah <strong>File Audio Demo</strong> Anda.');
+    }
+    if (file.size > 80 * 1024 * 1024) {
+      return showAlert(alertEl, 'error', 'Ukuran file audio melebihi batas maksimum 80 MB.');
+    }
+
+    const btn = document.getElementById('demoSubmitBtn');
+    const progWrap = document.getElementById('demoProgressWrap');
+    const progFill = document.getElementById('demoProgressFill');
+    const progPct = document.getElementById('demoProgressPct');
+
+    btn.disabled = true;
+    progWrap.classList.add('show');
+    progFill.style.width = '0%';
+    progPct.textContent = '0%';
+
+    try {
+      const fd = new FormData(demoForm);
+      const res = await uploadFormWithProgress('/api/demo', fd, pct => {
+        progFill.style.width = pct + '%';
+        progPct.textContent = pct + '%';
+      });
+      demoForm.reset();
+      demoFilePreview.classList.remove('show');
+      demoAudioPreview.removeAttribute('src');
+      showAlert(
+        alertEl,
+        'success',
+        `✓ DEMO BERHASIL DIKIRIM! Kode Referensi A&amp;R: <span class="mono">${esc(res.id)}</span>.<br/>Tim A&amp;R Two-Twenty Volt Records akan meninjau karya Anda dan menghubungi melalui kontak yang dicantumkan.`
+      );
+    } catch (err) {
+      showAlert(alertEl, 'error', esc(err.message));
+    } finally {
+      btn.disabled = false;
+      setTimeout(() => progWrap.classList.remove('show'), 800);
+    }
+  });
+
+  // ------------------------------------------------------------------ AUTHENTICATION & ROLE-BASED HEADER UI
+  function syncAuthUI() {
+    const navReleaseTab = document.getElementById('navReleaseTab');
+    const navAdminTab = document.getElementById('navAdminTab');
+    const heroPortalBtn = document.getElementById('heroArtistPortalBtn');
+    const navUserArea = document.getElementById('navUserArea');
+    const gateView = document.getElementById('releaseGateView');
+    const portalView = document.getElementById('releasePortalView');
+    const ftRelease = document.getElementById('footerReleaseLi');
+    const ftAdmin = document.getElementById('footerAdminLi');
+    const ftLogin = document.getElementById('footerLoginLi');
+
+    const isArtist = Boolean(currentUser && currentUser.role === 'artist');
+    const isAdmin = Boolean(currentUser && currentUser.role === 'admin');
+    const navCatalogTab = document.getElementById('navCatalogTab');
+    if (navCatalogTab) navCatalogTab.style.display = isArtist ? 'inline-flex' : 'none';
+
+    // Strictly hide Release Form tab in top bar unless logged into Artist account
+    if (navReleaseTab) navReleaseTab.style.display = isArtist ? 'inline-flex' : 'none';
+    heroPortalBtn.style.display = isArtist ? 'inline-flex' : 'none';
+    ftRelease.style.display = isArtist ? 'list-item' : 'none';
+
+    // Strictly hide Label Admin Console from public/artist tabs, show ONLY for Admin
+    navAdminTab.style.display = isAdmin ? 'inline-flex' : 'none';
+    ftAdmin.style.display = isAdmin ? 'list-item' : 'none';
+    ftLogin.style.display = currentUser ? 'none' : 'list-item';
+
+    if (currentUser) {
+      navUserArea.innerHTML = `
+        <div class="account-menu-wrap" style="position:relative">
+          <button type="button" class="btn btn-outline btn-sm" id="accountProfileBtn" title="${esc(currentUser.name)}" style="padding:7px 10px;display:inline-flex;align-items:center;justify-content:center">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </button>
+          <div id="accountDropdown" style="display:none;position:absolute;right:0;top:calc(100% + 8px);min-width:220px;background:#0d0d0d;border:1px solid var(--line-strong);border-radius:12px;padding:14px;z-index:200;box-shadow:0 12px 32px rgba(0,0,0,0.65)">
+            <div style="font-weight:700;font-size:0.86rem;color:var(--white);margin-bottom:2px">${esc(currentUser.name)}</div>
+            <div class="mono" style="font-size:0.68rem;color:var(--gray-400);margin-bottom:8px;word-break:break-all">${esc(currentUser.email || currentUser.username)}</div>
+            <div class="mono" style="font-size:0.62rem;color:var(--gray-300);padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)">${esc((currentUser.role || '').toUpperCase())} • ${esc(currentUser.division || 'Two-Twenty Volt Records')}</div>
+            <button type="button" class="btn btn-outline btn-sm" id="topLogoutBtn" style="width:100%">LOGOUT</button>
+          </div>
+        </div>
+      `;
+      const profBtn = document.getElementById('accountProfileBtn');
+      const profDrop = document.getElementById('accountDropdown');
+      profBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        profDrop.style.display = profDrop.style.display === 'none' ? 'block' : 'none';
+      });
+      document.addEventListener('click', e => {
+        if (profDrop && !profDrop.contains(e.target) && e.target !== profBtn) {
+          profDrop.style.display = 'none';
+        }
+      });
+      document.getElementById('topLogoutBtn').addEventListener('click', performLogout);
+    } else {
+      navUserArea.innerHTML = `<button type="button" class="top-chip account-login-chip" id="openLoginModalBtn">${esc((I18N[currentLang] || I18N.id).nav_login)}</button>`;
+      document.getElementById('openLoginModalBtn').addEventListener('click', openLoginModal);
+    }
+
+    if (currentUser && (isArtist || isAdmin)) {
+      gateView.style.display = 'none';
+      portalView.style.display = 'block';
+      document.getElementById('portalWelcomeText').textContent =
+        `SIGNED IN: ${currentUser.name.toUpperCase()} (@${currentUser.username}) // ${currentUser.division || 'Two-Twenty Volt Records'}`;
+      const paInput = document.getElementById('relPrimaryArtist');
+      if (paInput && !paInput.value && isArtist) paInput.value = currentUser.name;
+      applyDivisionLock();
+      if (document.getElementById('tracksContainer').children.length === 0) addTrackItem();
+    } else {
+      gateView.style.display = 'block';
+      portalView.style.display = 'none';
+    }
+
+    requestAnimationFrame(syncNavGlider);
+  }
+
+  // Locked P-Line / C-Line based on account division (only admin can change division)
+  function applyDivisionLock() {
+    const sel = document.getElementById('relDivisionSelect');
+    if (!sel || !currentUser) return;
+    const isAdmin = currentUser.role === 'admin';
+    if (!isAdmin) sel.value = currentUser.division || 'Two-Twenty Volt Records';
+    else if (!sel.dataset.touched) sel.value = currentUser.division || 'Two-Twenty Volt Records';
+    sel.disabled = !isAdmin;
+    document.getElementById('pLineDisplay').value = sel.value;
+    document.getElementById('cLineDisplay').value = sel.value;
+    const yr = String(new Date().getFullYear());
+    const py = document.getElementById('pYearInput');
+    const cy = document.getElementById('cYearInput');
+    if (py && !py.value) py.value = yr;
+    if (cy && !cy.value) cy.value = yr;
+  }
+  document.getElementById('relDivisionSelect').addEventListener('change', e => {
+    e.target.dataset.touched = '1';
+    applyDivisionLock();
+  });
+
+  async function performLogout() {
+    try { await apiJson('/api/logout', {}); } catch {}
+    currentUser = null;
+    syncAuthUI();
+    if (currentTab === 'admin' || currentTab === 'release-form') {
+      switchTab('home');
+    }
+  }
+
+  async function checkSession() {
+    try {
+      const data = await apiJson('/api/me');
+      currentUser = data.user || null;
+    } catch {
+      currentUser = null;
+    }
+    syncAuthUI();
+  }
+
+  document.getElementById('artistLoginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const alertEl = document.getElementById('loginAlert');
+    alertEl.className = 'alert-box';
+    const btn = document.getElementById('loginSubmitBtn');
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+
+    if (!email || !password) {
+      return showAlert(alertEl, 'error', 'Please enter your email and password.');
+    }
+
+    btn.disabled = true;
+    try {
+      const data = await apiJson('/api/login', { email, password });
+      currentUser = data.user;
+      document.getElementById('artistLoginForm').reset();
+      closeLoginModal();
+      syncAuthUI();
+
+      if (currentUser.role === 'admin') {
+        pendingAdminRedirect = false;
+        switchTab('admin');
+      } else if (currentUser.role === 'artist') {
+        window.location.href = '/artist-hub';
+      }
+    } catch (err) {
+      showAlert(alertEl, 'error', esc(err.message));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  function setLoginMode(mode) {
+    const loginForm = document.getElementById('artistLoginForm');
+    const forgotForm = document.getElementById('forgotPasswordForm');
+    const resetForm = document.getElementById('resetPasswordForm');
+    const alertEl = document.getElementById('loginAlert');
+    alertEl.className = 'alert-box';
+    loginForm.style.display = mode === 'login' ? '' : 'none';
+    forgotForm.style.display = mode === 'forgot' ? '' : 'none';
+    resetForm.style.display = mode === 'reset' ? '' : 'none';
+  }
+  document.getElementById('showForgotBtn').addEventListener('click', () => setLoginMode('forgot'));
+  document.getElementById('backToLoginBtn').addEventListener('click', () => setLoginMode('login'));
+
+  document.getElementById('forgotPasswordForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const alertEl = document.getElementById('loginAlert');
+    const email = document.getElementById('forgotEmail').value.trim();
+    if (!email) return showAlert(alertEl, 'error', 'Please enter your email address.');
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    try {
+      await apiJson('/api/forgot-password', { email });
+      showAlert(alertEl, 'success', 'If that email is registered, a password reset link has been sent.');
+      e.target.reset();
+    } catch (err) {
+      showAlert(alertEl, 'error', esc(err.message));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  let pendingResetToken = new URLSearchParams(window.location.search).get('reset') || '';
+  if (pendingResetToken) {
+    setLoginMode('reset');
+    openLoginModal();
+  }
+
+  document.getElementById('resetPasswordForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const alertEl = document.getElementById('loginAlert');
+    const pw = document.getElementById('resetNewPassword').value;
+    const confirm = document.getElementById('resetConfirmPassword').value;
+    if (pw.length < 6) return showAlert(alertEl, 'error', 'Password must be at least 6 characters.');
+    if (pw !== confirm) return showAlert(alertEl, 'error', 'Passwords do not match.');
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    try {
+      await apiJson('/api/reset-password', { token: pendingResetToken, password: pw });
+      pendingResetToken = '';
+      window.history.replaceState({}, '', window.location.pathname);
+      e.target.reset();
+      setLoginMode('login');
+      showAlert(alertEl, 'success', 'Password updated. You can now sign in.');
+    } catch (err) {
+      showAlert(alertEl, 'error', esc(err.message));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ------------------------------------------------------------------ DISTROKID / SYMPHONIC RELEASE PORTAL
+  const RSUB_ORDER = ['new', 'mine', 'pw'];
+  let activeReleaseSub = 'new';
+  document.querySelectorAll('[data-rsub]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.rsub;
+      if (target === activeReleaseSub) return;
+      const dir = RSUB_ORDER.indexOf(target) >= RSUB_ORDER.indexOf(activeReleaseSub) ? 1 : -1;
+      activeReleaseSub = target;
+      document.querySelectorAll('[data-rsub]').forEach(b => b.classList.toggle('active', b === btn));
+      const map = { new: 'subviewNewRelease', mine: 'subviewMyReleases', pw: 'subviewArtistPw' };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        el.classList.toggle('active', k === target);
+        if (k === target) animateElementHorizontal(el, dir);
+      });
+      if (target === 'mine') loadMyReleases();
+    });
+  });
+
+  // Conditional Fields in DistroKid/Symphonic Form
+  document.getElementById('prevReleasedSelect').addEventListener('change', e => {
+    const yes = e.target.value === 'yes';
+    document.getElementById('origReleaseDateInput').disabled = !yes;
+    document.getElementById('origReleaseDateWrap').style.opacity = yes ? '1' : '0.5';
+  });
+  document.getElementById('preOrderSelect').addEventListener('change', e => {
+    const yes = e.target.value === 'yes';
+    document.getElementById('preOrderDateInput').disabled = !yes;
+    document.getElementById('preOrderDateWrap').style.opacity = yes ? '1' : '0.5';
+  });
+  document.getElementById('territoriesSelect').addEventListener('change', e => {
+    document.getElementById('territoryNotesWrap').style.display = e.target.value === 'Custom' ? 'flex' : 'none';
+  });
+  document.getElementById('toggleAllStoresBtn').addEventListener('click', () => {
+    const boxes = Array.from(document.querySelectorAll('#dspStoresGrid input[type="checkbox"]'));
+    const allChecked = boxes.every(b => b.checked);
+    boxes.forEach(b => { b.checked = !allChecked; });
+  });
+
+  // Artist Password Update
+  document.getElementById('artistPwForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = e.target;
+    const msg = document.getElementById('pwMsg');
+    msg.textContent = 'Menyimpan...';
+    try {
+      await apiJson('/api/account/password', { current: form.current.value, next: form.next.value });
+      form.reset();
+      msg.textContent = '✓ Password akun berhasil diperbarui.';
+    } catch (err) {
+      msg.textContent = '✕ ' + err.message;
+    }
+  });
+
+  // Open native calendar picker whenever any date input is clicked
+  document.addEventListener('click', e => {
+    const dt = e.target.closest('input[type="date"]');
+    if (dt && !dt.disabled && typeof dt.showPicker === 'function') {
+      try { dt.showPicker(); } catch {}
+    }
+  });
+
+  // Cover Art Design Request toggle
+  const coverReqCheck = document.getElementById('coverDesignRequestCheck');
+  if (coverReqCheck) {
+    coverReqCheck.addEventListener('change', () => {
+      document.getElementById('coverDesignNotesWrap').style.display = coverReqCheck.checked ? 'flex' : 'none';
+    });
+  }
+
+  // Primary Artist (Max 3, 4+ -> Various Artists) & Dynamic Per-Artist Spotify/Apple Profiles
+  function renderArtistProfileInputs() {
+    const box = document.getElementById('artistProfilesContainer');
+    if (!box) return;
+    const rawPrim = (document.getElementById('relPrimaryArtist').value || '').split(',').map(s => s.trim()).filter(Boolean);
+    const rawFeat = (document.getElementById('relFeaturingArtist').value || '').split(',').map(s => s.trim()).filter(Boolean);
+    const hint = document.getElementById('primaryArtistHint');
+    if (rawPrim.length >= 4) {
+      document.getElementById('relPrimaryArtist').value = 'Various Artists';
+      if (hint) hint.textContent = '4+ primary artists detected -> automatically set to Various Artists.';
+    } else if (hint) {
+      hint.textContent = 'Up to 3 primary artists. Adding 4+ automatically sets Various Artists.';
+    }
+    const allArtists = [
+      ...rawPrim.slice(0, 3).map(n => ({ name: n, role: 'Primary Artist' })),
+      ...rawFeat.map(n => ({ name: n, role: 'Featuring Artist' })),
+    ];
+    if (!allArtists.length) allArtists.push({ name: 'Primary Artist', role: 'Primary Artist' });
+    box.innerHTML = allArtists.map((a, idx) => `
+      <div class="admin-card" style="padding:14px 16px;margin-bottom:0">
+        <div class="mono" style="color:var(--white);font-size:0.68rem;margin-bottom:10px">${esc(a.name)} (${esc(a.role)})</div>
+        <div class="field-grid">
+          <div class="field" style="margin:0">
+            <label>SPOTIFY PROFILE LINK</label>
+            <input type="url" class="input" data-aprofile-sp="${idx}" data-aname="${esc(a.name)}" placeholder="https://open.spotify.com/artist/... (leave blank if new)" />
+          </div>
+          <div class="field" style="margin:0">
+            <label>APPLE MUSIC PROFILE LINK</label>
+            <input type="url" class="input" data-aprofile-ap="${idx}" data-aname="${esc(a.name)}" placeholder="https://music.apple.com/artist/... (leave blank if new)" />
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+  const relPrimInp = document.getElementById('relPrimaryArtist');
+  const relFeatInp = document.getElementById('relFeaturingArtist');
+  if (relPrimInp) relPrimInp.addEventListener('blur', renderArtistProfileInputs);
+  if (relFeatInp) relFeatInp.addEventListener('blur', renderArtistProfileInputs);
+  renderArtistProfileInputs();
+  // Cover Artwork Preview & 1:1 Validation
+  document.getElementById('releaseCoverInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    const box = document.getElementById('coverPreviewBox');
+    const info = document.getElementById('coverMetaInfo');
+    const dimInput = document.getElementById('coverDimensionsInput');
+    if (!file) {
+      box.innerHTML = '<span>PREVIEW<br/>1:1 ARTWORK</span>';
+      info.textContent = '';
+      dimInput.value = '';
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const ratioOk = Math.abs(img.width - img.height) <= 24;
+      const hiRes = img.width >= 1400 && img.height >= 1400;
+      dimInput.value = `${img.width}x${img.height}`;
+      info.textContent = `${file.name} • ${img.width}×${img.height}px (${fmtBytes(file.size)}) ${ratioOk ? '✓ RASIO 1:1 OK' : '⚠ WAJIB PERSEGI 1:1'} ${hiRes ? '• RESOLUSI DSP OK' : '• DISARANKAN 3000×3000 PX'}`;
+    };
+    img.src = url;
+    box.innerHTML = `<img src="${url}" alt="Artwork Preview" />`;
+  });
+
+  // Dynamic Multi-Track Builder (DistroKid / Symphonic Track Metadata)
+  const tracksContainer = document.getElementById('tracksContainer');
+  function reindexTracks() {
+    const items = Array.from(tracksContainer.querySelectorAll('.track-item'));
+    document.getElementById('trackCountInput').value = String(items.length);
+    items.forEach((item, idx) => {
+      item.querySelector('.track-no-label').textContent = `TRACK #${String(idx + 1).padStart(2, '0')}`;
+      item.querySelector('.remove-track-btn').style.display = items.length > 1 ? 'inline-flex' : 'none';
+      item.querySelectorAll('[data-tfield]').forEach(inp => {
+        inp.name = `track_${idx}_${inp.dataset.tfield}`;
+      });
+    });
+  }
+
+  function addTrackItem() {
+    const div = document.createElement('div');
+    div.className = 'track-item';
+    div.innerHTML = `
+      <div class="track-item-head">
+        <span class="mono track-no-label" style="color:var(--white);font-weight:700">TRACK #01</span>
+        <button type="button" class="btn btn-outline btn-sm remove-track-btn">REMOVE TRACK</button>
+      </div>
+      <input type="hidden" data-tfield="durationSec" value="0" />
+
+      <div class="field-grid">
+        <div class="field">
+          <label>TRACK TITLE <span class="req">* REQUIRED</span></label>
+          <input type="text" class="input" data-tfield="title" placeholder="Track title (without feat.)" required />
+        </div>
+        <div class="field">
+          <label>TRACK VERSION / MIX (OPTIONAL)</label>
+          <input type="text" class="input" data-tfield="version" placeholder="Original Mix / Radio Edit / Sped Up" />
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label>FEATURING ARTIST(S) (OPTIONAL)</label>
+          <input type="text" class="input" data-tfield="featuring" placeholder="Separate with commas if multiple" />
+        </div>
+        <div class="field">
+          <label>REMIXER (OPTIONAL)</label>
+          <input type="text" class="input" data-tfield="remixer" placeholder="Leave blank if none" />
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label>EXPLICIT &amp; VOCALS</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <select class="select" data-tfield="explicit">
+              <option value="no">Clean</option>
+              <option value="yes">Explicit</option>
+              <option value="clean_edit">Radio Edit</option>
+            </select>
+            <select class="select track-vocal-sel" data-tfield="isInstrumental">
+              <option value="no">Contains Vocals</option>
+              <option value="yes">Instrumental</option>
+            </select>
+          </div>
+        </div>
+        <div class="field track-lang-wrap">
+          <label>TRACK LANGUAGE (TYPE OR SELECT) <span class="req">*</span></label>
+          <input type="text" class="input" data-tfield="language" list="trackLanguagesList" placeholder="Type or select language (e.g. English, Indonesian, Japanese...)" />
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label>TIKTOK / REELS PREVIEW START (MM:SS)</label>
+          <input type="text" class="input" data-tfield="previewStart" value="00:30" placeholder="e.g. 00:45" />
+        </div>
+        <div class="field">
+          <label>ISRC CODE (LEAVE BLANK FOR AUTO-ISRC)</label>
+          <input type="text" class="input" data-tfield="isrc" placeholder="Optional" />
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label>SONGWRITER / COMPOSER (FULL LEGAL NAME) <span class="req">* REQUIRED</span></label>
+          <input type="text" class="input" data-tfield="composer" placeholder="Full legal name" required />
+        </div>
+        <div class="field">
+          <label>LYRICIST (FULL LEGAL NAME) <span class="req">* REQUIRED</span></label>
+          <input type="text" class="input" data-tfield="lyricist" placeholder="Full legal name" required />
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label>PRODUCER(S) (OPTIONAL)</label>
+          <input type="text" class="input" data-tfield="producer" placeholder="Producer / beatmaker name" />
+        </div>
+        <div class="field">
+          <label>MIXING &amp; MASTERING ENGINEER (OPTIONAL)</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <input type="text" class="input" data-tfield="mixEngineer" placeholder="Mixing Eng. (Optional)" />
+            <input type="text" class="input" data-tfield="masterEngineer" placeholder="Mastering Eng. (Optional)" />
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>ADDITIONAL PERFORMERS / SESSION CREDITS (OPTIONAL)</label>
+        <input type="text" class="input" data-tfield="contributors" placeholder="e.g. Guitar by Alfredo Antolin, Backing Vocals by D4NI5" />
+      </div>
+
+      <div class="field">
+        <label>AUDIO MASTER FILE (WAV REQUIRED: 16-BIT MIN, UP TO 96-BIT, 44.1 kHz – 192 kHz) <span class="req">* REQUIRED</span></label>
+        <input type="file" class="input track-audio-file" data-tfield="audio" accept=".wav,audio/wav" required />
+        <audio class="admin-audio track-local-preview" controls preload="metadata" style="display:none"></audio>
+      </div>
+
+      <div class="field" style="margin-top:8px">
+        <label>Lyrics (Optional)</label>
+        <textarea class="textarea" data-tfield="lyrics" style="min-height:68px"></textarea>
+      </div>
+    `;
+
+    const vocalSel = div.querySelector('.track-vocal-sel');
+    const langWrap = div.querySelector('.track-lang-wrap');
+    vocalSel.addEventListener('change', () => {
+      langWrap.style.display = vocalSel.value === 'yes' ? 'none' : 'flex';
+    });
+
+    const fileInp = div.querySelector('.track-audio-file');
+    const audPrev = div.querySelector('.track-local-preview');
+    const durInp = div.querySelector('[data-tfield="durationSec"]');
+    fileInp.addEventListener('change', async () => {
+      const f = fileInp.files[0];
+      if (!f) {
+        audPrev.style.display = 'none';
+        audPrev.removeAttribute('src');
+        durInp.value = '0';
+        return;
+      }
+      audPrev.src = URL.createObjectURL(f);
+      audPrev.style.display = 'block';
+      durInp.value = String(await measureAudioDuration(f));
+    });
+
+    div.querySelector('.remove-track-btn').addEventListener('click', () => {
+      div.remove();
+      reindexTracks();
+    });
+    tracksContainer.appendChild(div);
+    reindexTracks();
+    animateElementHorizontal(div, 1);
+  }
+
+  document.getElementById('addTrackBtn').addEventListener('click', addTrackItem);
+
+  // Submit DistroKid/Symphonic Release Form
+  document.getElementById('releaseForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = e.target;
+    const alertEl = document.getElementById('releaseAlert');
+    alertEl.className = 'alert-box';
+
+    if (!currentUser) {
+      return showAlert(alertEl, 'error', 'Sesi login telah berakhir. Silakan login kembali.');
+    }
+    if (!document.getElementById('rightsConfirmedCheck').checked) {
+      return showAlert(alertEl, 'error', 'Harap centang pernyataan kepemilikan lisensi master audio &amp; artwork terlebih dahulu.');
+    }
+
+    const stores = Array.from(document.querySelectorAll('#dspStoresGrid input:checked')).map(c => c.value);
+    const monet = Array.from(document.querySelectorAll('#monetizationGrid input:checked')).map(c => c.value);
+    document.getElementById('storesHiddenInput').value = stores.join(', ');
+    document.getElementById('monetizationHiddenInput').value = monet.join(', ');
+
+    const profiles = [];
+    document.querySelectorAll('[data-aprofile-sp]').forEach(spInp => {
+      const idx = spInp.dataset.aprofileSp;
+      const apInp = document.querySelector(`[data-aprofile-ap="${idx}"]`);
+      profiles.push({ name: spInp.dataset.aname, spotify: spInp.value.trim(), appleMusic: apInp ? apInp.value.trim() : '' });
+    });
+    document.getElementById('artistProfilesJsonInput').value = JSON.stringify(profiles);
+
+    const btn = document.getElementById('releaseSubmitBtn');
+    const progWrap = document.getElementById('releaseProgressWrap');
+    const progFill = document.getElementById('releaseProgressFill');
+    const progPct = document.getElementById('releaseProgressPct');
+
+    reindexTracks();
+    const divSel = document.getElementById('relDivisionSelect');
+    const divWasDisabled = divSel.disabled;
+    divSel.disabled = false;
+    btn.disabled = true;
+    progWrap.classList.add('show');
+    progFill.style.width = '0%';
+    progPct.textContent = '0%';
+
+    try {
+      const fd = new FormData(form);
+      divSel.disabled = divWasDisabled;
+      const res = await uploadFormWithProgress('/api/release', fd, pct => {
+        progFill.style.width = pct + '%';
+        progPct.textContent = pct + '%';
+      });
+      form.reset();
+      if (currentUser.role === 'artist') {
+        document.getElementById('relPrimaryArtist').value = currentUser.name;
+      }
+      delete divSel.dataset.touched;
+      applyDivisionLock();
+      document.getElementById('coverPreviewBox').innerHTML = '<span>PREVIEW<br/>1:1 ARTWORK</span>';
+      document.getElementById('coverMetaInfo').textContent = '';
+      tracksContainer.innerHTML = '';
+      addTrackItem();
+      showAlert(
+        alertEl,
+        'success',
+        `✓ RELEASE BERHASIL DISUBMIT! Kode Distribusi: <span class="mono">${esc(res.code)}</span>.<br/>Tim distribusi Two-Twenty Volt Records akan memverifikasi master audio, kredit, dan artwork Anda. Pantau statusnya pada menu <strong>My Releases &amp; Status</strong>.`
+      );
+      loadMyReleases();
+    } catch (err) {
+      showAlert(alertEl, 'error', esc(err.message));
+    } finally {
+      btn.disabled = false;
+      setTimeout(() => progWrap.classList.remove('show'), 900);
+    }
+  });
+
+  async function loadMyReleases() {
+    const box = document.getElementById('myReleasesList');
+    if (!currentUser || !box) return;
+    box.innerHTML = '<div class="mono" style="color:var(--gray-400)">MEMUAT RIWAYAT RILISAN...</div>';
+    try {
+      const d = await apiJson('/api/my-releases');
+      const list = d.releases || [];
+      if (!list.length) {
+        box.innerHTML = `
+          <div style="border:1px solid var(--line);background:var(--obsidian);padding:40px;text-align:center">
+            <div class="mono" style="color:var(--gray-400);margin-bottom:10px">BELUM ADA RILISAN TERDAFTAR</div>
+            <p style="color:var(--gray-300);font-size:0.9rem">Anda belum mengirimkan Form Rilisan. Klik <strong>+ SUBMIT NEW RELEASE</strong> untuk mendistribusikan karya baru.</p>
+          </div>
+        `;
+        return;
+      }
+      box.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:14px">
+          ${list.map(item => `
+            <div style="border:1px solid var(--line-strong);background:var(--obsidian);padding:20px;display:grid;grid-template-columns:84px 1fr auto;gap:20px;align-items:center">
+              <img src="/files/${esc(item.cover)}" alt="${esc(item.releaseTitle)}" style="width:84px;height:84px;object-fit:cover;border:1px solid var(--line)" />
+              <div>
+                <div class="mono" style="color:var(--gray-400);font-size:0.66rem">${esc(item.code)} • ${esc(item.division || 'Two-Twenty Volt Records')} • ${esc(item.releaseType)} (${item.tracks} TRACK) • RILIS: ${esc(item.releaseDate)}</div>
+                <div style="font-family:var(--font-display);font-size:2rem;line-height:1;margin:4px 0">${esc(item.primaryArtist)} : ${esc(item.releaseTitle)}${item.releaseVersion ? ' (' + esc(item.releaseVersion) + ')' : ''}</div>
+                ${item.adminNote ? `<div style="margin-top:8px;padding:8px 12px;border-left:2px solid var(--white);background:var(--surface);font-size:0.84rem;color:var(--gray-300)"><strong>Catatan Distribusi:</strong> ${esc(item.adminNote)}</div>` : ''}
+              </div>
+              <div style="text-align:right">
+                <span class="status-pill ${esc(item.status)}">${esc(item.status)}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } catch {
+      box.innerHTML = '<div class="mono">Gagal memuat riwayat rilisan.</div>';
+    }
+  }
+
+  // ==================================================================
+  // LABEL ADMIN CONSOLE (INBOX DEMO, SUBMIT MUSIC, CMS RELEASES/ARTISTS/ABOUT & USERS)
+  // ==================================================================
+  const ADMIN_SUB_ORDER = ['demos', 'submissions', 'cms-releases', 'cms-artists', 'cms-about', 'cms-appearance', 'users'];
+  let activeAdminSub = 'demos';
+
+  document.getElementById('adminSubTabs').addEventListener('click', e => {
+    const btn = e.target.closest('[data-atab]');
+    if (!btn) return;
+    const target = btn.dataset.atab;
+    if (target === activeAdminSub) return;
+    const dir = ADMIN_SUB_ORDER.indexOf(target) >= ADMIN_SUB_ORDER.indexOf(activeAdminSub) ? 1 : -1;
+    activeAdminSub = target;
+    document.querySelectorAll('#adminSubTabs .filter-chip').forEach(b => b.classList.toggle('active', b === btn));
+    ADMIN_SUB_ORDER.forEach(k => {
+      const panel = document.getElementById('atab-' + k);
+      panel.classList.toggle('active', k === target);
+      if (k === target) animateElementHorizontal(panel, dir);
+    });
+  });
+
+  document.getElementById('adminRefreshAllBtn').addEventListener('click', () => loadAdminAll());
+
+  async function loadAdminStats() {
+    const s = await apiJson('/api/admin/stats');
+    document.getElementById('stNewDemos').textContent = s.newDemos ?? 0;
+    document.getElementById('stDemos').textContent = s.demos ?? 0;
+    document.getElementById('stReleases').textContent = s.releases ?? 0;
+    document.getElementById('stCatalogReleases').textContent = s.catalogReleases ?? SITE.releases.length;
+    document.getElementById('stCatalogArtists').textContent = s.catalogArtists ?? SITE.artists.length;
+    document.getElementById('stArtists').textContent = s.activeArtists ?? s.artists ?? 0;
+  }
+
+  // -------------------- 1. DETAILED DEMO SUBMISSIONS INBOX
+  function renderAdminDemos() {
+    const box = document.getElementById('adminDemosList');
+    const q = (document.getElementById('demoSearchInput').value || '').trim().toLowerCase();
+    const list = adminDemosCache.filter(d => {
+      if (activeDemoStatusFilter !== 'ALL' && d.status !== activeDemoStatusFilter) return false;
+      if (!q) return true;
+      const c = d.contact || {};
+      const hay = [d.code, d.artistName, d.division, d.genre, d.title, d.message, c.whatsapp, c.instagram, c.discord, c.email].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (!list.length) {
+      box.innerHTML = '<div class="admin-card mono" style="color:var(--gray-400)">TIDAK ADA DATA SUBMIT DEMO YANG SESUAI FILTER.</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(d => {
+      const c = d.contact || {};
+      const waNum = (c.whatsapp || '').replace(/[^\d]/g, '').replace(/^0/, '62');
+      const igHandle = (c.instagram || '').replace(/^@/, '');
+      const code = d.code || ('TTVR-DM-' + String(d.id || '').slice(0, 6).toUpperCase());
+      return `
+        <div class="admin-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px">
+            <div>
+              <div class="mono" style="color:var(--gray-400)">
+                ${esc(code)} • DIKIRIM: ${fmtDate(d.createdAt)} • DIVISI TUJUAN: <strong style="color:var(--white)">${esc(d.division || 'Two-Twenty Volt Records')}</strong>
+              </div>
+              <h3 style="font-family:var(--font-display);font-size:2.3rem;line-height:1;margin:6px 0">
+                ${esc(d.artistName || 'Submitter')} : ${esc(d.title)}
+              </h3>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <span class="status-pill ${esc(d.status)}">${esc(d.status)}</span>
+              <a href="/files/${esc(d.file)}?download=1" class="btn btn-outline btn-sm">DOWNLOAD AUDIO</a>
+              <button type="button" class="btn btn-outline btn-sm" data-demo-del="${esc(d.id)}">HAPUS</button>
+            </div>
+          </div>
+
+          <div class="detail-meta-grid">
+            <div class="meta-kv"><span class="k">NAMA PENGIRIM / ARTIST</span><span class="v">${esc(d.artistName || '-')}</span></div>
+            <div class="meta-kv"><span class="k">DIVISI TUJUAN</span><span class="v">${esc(d.division || 'Two-Twenty Volt Records')}</span></div>
+            <div class="meta-kv"><span class="k">GENRE &amp; TEMPO</span><span class="v">${esc(d.genre || '-')}${d.bpm ? ' • ' + esc(d.bpm) : ''}</span></div>
+            <div class="meta-kv"><span class="k">FILE AUDIO ASLI</span><span class="v">${esc(d.originalName)} (${esc(d.format || 'AUDIO')} • ${fmtBytes(d.size)}${d.durationSec ? ' • ' + fmtTime(d.durationSec) : ''})</span></div>
+            <div class="meta-kv"><span class="k">PORTFOLIO / DSP LINK</span><span class="v">${d.portfolioLink ? `<a href="${esc(d.portfolioLink)}" target="_blank" rel="noreferrer" style="text-decoration:underline">Buka Link Portfolio ↗</a>` : '-'}</span></div>
+            <div class="meta-kv"><span class="k">INFO AKUN / PERANGKAT</span><span class="v">${d.submittedAccount ? '@' + esc(d.submittedAccount.username) : 'Public Visitor'}${d.userAgent ? ' • ' + esc(String(d.userAgent).slice(0, 48)) : ''}</span></div>
+          </div>
+
+          <div style="margin:10px 0">
+            ${c.whatsapp ? `<a class="contact-chip" href="https://wa.me/${esc(waNum)}" target="_blank" rel="noreferrer">WHATSAPP: ${esc(c.whatsapp)} ↗</a>` : ''}
+            ${c.instagram ? `<a class="contact-chip" href="https://instagram.com/${esc(igHandle)}" target="_blank" rel="noreferrer">INSTAGRAM: @${esc(igHandle)} ↗</a>` : ''}
+            ${c.discord ? `<span class="contact-chip">DISCORD: ${esc(c.discord)}</span>` : ''}
+            ${c.email ? `<a class="contact-chip" href="mailto:${esc(c.email)}">EMAIL: ${esc(c.email)} ↗</a>` : ''}
+          </div>
+
+          ${d.message ? `<div style="padding:12px 14px;border-left:2px solid var(--white);background:var(--surface);font-size:0.86rem;color:var(--gray-300);margin-bottom:12px"><strong>Pesan Pengirim:</strong> ${esc(d.message)}</div>` : ''}
+
+          <audio class="admin-audio" controls preload="none" src="/files/${esc(d.file)}" style="max-width:520px;margin-bottom:14px"></audio>
+
+          <div style="display:grid;grid-template-columns:190px 1fr auto;gap:10px;align-items:center;padding-top:12px;border-top:1px solid var(--line)">
+            <select class="select" id="dstat-${esc(d.id)}">
+              ${['new', 'listened', 'shortlist', 'signed', 'rejected'].map(s => `<option value="${s}" ${d.status === s ? 'selected' : ''}>STATUS: ${s.toUpperCase()}</option>`).join('')}
+            </select>
+            <input type="text" class="input" id="dnote-${esc(d.id)}" value="${esc(d.adminNote || '')}" placeholder="Catatan kurasi internal A&amp;R untuk demo ini..." />
+            <button type="button" class="btn btn-primary btn-sm" data-demo-save="${esc(d.id)}">SIMPAN</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('demoSearchInput').addEventListener('input', renderAdminDemos);
+  document.getElementById('demoStatusFilterBar').addEventListener('click', e => {
+    const chip = e.target.closest('[data-dstatus]');
+    if (!chip) return;
+    activeDemoStatusFilter = chip.dataset.dstatus;
+    document.querySelectorAll('#demoStatusFilterBar .filter-chip').forEach(c => c.classList.toggle('active', c === chip));
+    renderAdminDemos();
+    animateElementHorizontal(document.getElementById('adminDemosList'), 1);
+  });
+
+  document.getElementById('adminDemosList').addEventListener('click', async e => {
+    const save = e.target.closest('[data-demo-save]');
+    if (save) {
+      const id = save.dataset.demoSave;
+      const status = document.getElementById('dstat-' + id).value;
+      const adminNote = document.getElementById('dnote-' + id).value;
+      await apiJson('/api/admin/demos/update', { id, status, adminNote });
+      const found = adminDemosCache.find(x => x.id === id);
+      if (found) { found.status = status; found.adminNote = adminNote; }
+      save.textContent = '✓ TERSIMPAN';
+      setTimeout(() => { save.textContent = 'SIMPAN'; }, 1400);
+      loadAdminStats();
+      return;
+    }
+    const del = e.target.closest('[data-demo-del]');
+    if (del) {
+      if (!confirm('Hapus kiriman demo ini beserta file audionya?')) return;
+      await apiJson('/api/admin/demos/update', { id: del.dataset.demoDel, action: 'delete' });
+      await Promise.all([loadAdminDemos(), loadAdminStats()]);
+    }
+  });
+
+  async function loadAdminDemos() {
+    const d = await apiJson('/api/admin/demos');
+    adminDemosCache = d.demos || [];
+    renderAdminDemos();
+  }
+
+  // -------------------- 2. DETAILED MUSIC / RELEASE SUBMISSIONS INBOX
+  function renderAdminSubmissions() {
+    const box = document.getElementById('adminSubmissionsList');
+    const q = (document.getElementById('subSearchInput').value || '').trim().toLowerCase();
+    const list = adminReleasesCache.filter(r => {
+      if (activeSubStatusFilter !== 'ALL' && r.status !== activeSubStatusFilter) return false;
+      if (!q) return true;
+      const tNames = (r.tracks || []).map(t => `${t.title} ${t.composer} ${t.isrc}`).join(' ');
+      const hay = [r.code, r.primaryArtist, r.featuring, r.releaseTitle, r.username, r.accountName, r.upc, r.genre, r.division, tNames].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (!list.length) {
+      box.innerHTML = '<div class="admin-card mono" style="color:var(--gray-400)">BELUM ADA SUBMIT MUSIC / FORM RILISAN YANG SESUAI FILTER.</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(r => `
+      <div class="admin-card">
+        <div style="display:grid;grid-template-columns:144px 1fr;gap:22px;align-items:start">
+          <div>
+            <img src="/files/${esc(r.cover)}" alt="Cover" style="width:144px;height:144px;object-fit:cover;border:1px solid var(--line-strong);margin-bottom:8px" />
+            <div class="mono" style="font-size:0.62rem;color:var(--gray-400);margin-bottom:6px">
+              ${esc(r.coverDimensions || '1:1 ARTWORK')}${r.coverSize ? ' • ' + fmtBytes(r.coverSize) : ''}
+            </div>
+            <a href="/files/${esc(r.cover)}?download=1" class="btn btn-outline btn-sm" style="width:100%;padding:7px;margin-bottom:6px">DL COVER</a>
+            <button type="button" class="btn btn-primary btn-sm" data-rel-publish="${esc(r.id)}" style="width:100%;padding:7px" title="Tampilkan langsung ke Tab Releases di Website">+ PUBLISH KE WEB</button>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:6px">
+              <div>
+                <div class="mono" style="color:var(--gray-400)">
+                  ${esc(r.code || r.id)} • SUBMITTED BY: <strong style="color:var(--white)">${esc(r.accountName || r.username)} (@${esc(r.username)})</strong> • ${fmtDate(r.createdAt)}
+                </div>
+                <h3 style="font-family:var(--font-display);font-size:2.4rem;line-height:0.98;margin:4px 0">
+                  ${esc(r.primaryArtist)}${r.featuring ? ' feat. ' + esc(r.featuring) : ''} : ${esc(r.releaseTitle)}${r.releaseVersion ? ' (' + esc(r.releaseVersion) + ')' : ''}
+                </h3>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span class="status-pill ${esc(r.status)}">${esc(r.status)}</span>
+                <button type="button" class="btn btn-outline btn-sm" data-rel-del="${esc(r.id)}">HAPUS</button>
+              </div>
+            </div>
+
+            <!-- COMPLETE DISTROKID / SYMPHONIC METADATA SHEET -->
+            <div class="detail-meta-grid">
+              <div class="meta-kv"><span class="k">IMPRINT DIVISION</span><span class="v">${esc(r.division || 'Two-Twenty Volt Records')}</span></div>
+              <div class="meta-kv"><span class="k">FORMAT &amp; EXPLICIT</span><span class="v">${esc(r.releaseType)} • ${esc(String(r.explicit || 'no').toUpperCase())}</span></div>
+              <div class="meta-kv"><span class="k">GENRE / SUB-GENRE</span><span class="v">${esc(r.genre)}${r.subGenre ? ' / ' + esc(r.subGenre) : ''}</span></div>
+              <div class="meta-kv"><span class="k">BAHASA METADATA</span><span class="v">${esc(r.language || '-')}</span></div>
+              <div class="meta-kv"><span class="k">JADWAL RILIS &amp; SYNC</span><span class="v">${esc(r.releaseDate)} (${r.releaseTimeSync === 'global_wib' ? 'Global WIB' : '00:00 Local Time'})</span></div>
+              <div class="meta-kv"><span class="k">PRE-ORDER &amp; PRE-SAVE</span><span class="v">${r.preOrder ? 'Pre-Order: ' + esc(r.preOrderDate || 'Yes') : 'No Pre-Order'} • ${r.preSaveLink !== false ? 'Pre-Save ON' : 'Pre-Save OFF'}</span></div>
+              <div class="meta-kv"><span class="k">TERITORI &amp; PRICE TIER</span><span class="v">${esc(r.territories || 'Worldwide')}${r.territoryNotes ? ' (' + esc(r.territoryNotes) + ')' : ''} • ${esc(r.priceTier || 'Standard')}</span></div>
+              <div class="meta-kv"><span class="k">UPC &amp; CATALOG NO</span><span class="v">UPC: ${esc(r.upc || 'Auto-Assign')} • CAT: ${esc(r.catalogNumber || 'Auto')}</span></div>
+              <div class="meta-kv"><span class="k">℗ P-LINE &amp; © C-LINE</span><span class="v">℗ ${esc(r.pYear || '2026')} ${esc(r.pLine || r.copyright || 'Two-Twenty Volt Records')} | © ${esc(r.cYear || '2026')} ${esc(r.cLine || 'Two-Twenty Volt Records')}</span></div>
+              <div class="meta-kv"><span class="k">PREVIOUSLY RELEASED</span><span class="v">${r.previouslyReleased ? 'Ya (' + esc(r.originalReleaseDate || '-') + ')' : 'Brand New Release'}</span></div>
+              <div class="meta-kv"><span class="k">FOCUS TRACK &amp; HOMETOWN</span><span class="v">${esc(r.focusTrack || '-')} • ${esc(r.hometown || '-')}</span></div>
+              <div class="meta-kv"><span class="k">MOODS &amp; INSTRUMENTS</span><span class="v">${esc(r.moods || '-')} | ${esc(r.instruments || '-')}</span></div>
+            </div>
+
+            ${r.stores ? `<div style="font-size:0.8rem;color:var(--gray-300);margin-bottom:6px"><strong>Target DSP Stores:</strong> ${esc(r.stores)}</div>` : ''}
+            ${r.monetization ? `<div style="font-size:0.8rem;color:var(--gray-300);margin-bottom:10px"><strong>Monetization &amp; Content ID:</strong> ${esc(r.monetization)}</div>` : ''}
+
+            <div style="margin-bottom:12px">
+              ${r.spotify ? `<a class="contact-chip" href="${esc(r.spotify)}" target="_blank" rel="noreferrer">SPOTIFY (${esc(r.spotifyProfileMode || 'link')}) ↗</a>` : `<span class="contact-chip">SPOTIFY: ${esc(r.spotifyProfileMode || '-')}</span>`}
+              ${r.appleMusic ? `<a class="contact-chip" href="${esc(r.appleMusic)}" target="_blank" rel="noreferrer">APPLE MUSIC (${esc(r.appleProfileMode || 'link')}) ↗</a>` : `<span class="contact-chip">APPLE: ${esc(r.appleProfileMode || '-')}</span>`}
+              ${r.youtube ? `<span class="contact-chip">YOUTUBE: ${esc(r.youtube)}</span>` : ''}
+              ${r.instagram ? `<span class="contact-chip">IG: ${esc(r.instagram)}</span>` : ''}
+              ${r.tiktok ? `<span class="contact-chip">TIKTOK: ${esc(r.tiktok)}</span>` : ''}
+            </div>
+
+            ${r.description ? `<div style="padding:10px 14px;border-left:2px solid var(--white);background:var(--surface);font-size:0.84rem;color:var(--gray-300);margin-bottom:8px"><strong>DSP Editorial Pitch:</strong> ${esc(r.description)}</div>` : ''}
+            ${r.marketingDrivers ? `<div style="padding:10px 14px;border-left:2px solid var(--gray-500);background:var(--surface);font-size:0.83rem;color:var(--gray-300);margin-bottom:8px"><strong>Marketing Drivers:</strong> ${esc(r.marketingDrivers)}</div>` : ''}
+            ${r.notes ? `<div style="font-size:0.82rem;color:var(--gray-400);margin-bottom:12px"><strong>Catatan Artist:</strong> ${esc(r.notes)}</div>` : ''}
+
+            <div class="mono" style="margin:12px 0 8px;color:var(--white)">DETAIL MASTER TRACKLIST (${(r.tracks || []).length} TRACK)</div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
+              ${(r.tracks || []).map(t => `
+                <div style="border:1px solid var(--line);background:var(--black);padding:14px">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:8px">
+                    <div>
+                      <strong style="font-size:0.96rem">#${String(t.no).padStart(2, '0')} • ${esc(t.title)}${t.version ? ' (' + esc(t.version) + ')' : ''}</strong>
+                      ${t.featuring ? `<span style="color:var(--gray-400)"> feat. ${esc(t.featuring)}</span>` : ''}
+                      ${t.remixer ? `<span style="color:var(--gray-400)"> [Remix: ${esc(t.remixer)}]</span>` : ''}
+                      <span class="status-pill" style="margin-left:6px">${esc(t.originType || 'Original')}</span>
+                      <span class="status-pill">${t.isInstrumental ? 'INSTRUMENTAL' : 'VOCAL'}</span>
+                      <span class="status-pill">${esc(String(t.explicit || 'clean').toUpperCase())}</span>
+                      <div class="mono" style="color:var(--gray-300);font-size:0.65rem;margin-top:6px;line-height:1.5">
+                        COMPOSER: ${esc(t.composer || '-')} | LYRICIST: ${esc(t.lyricist || '-')} | PRODUCER: ${esc(t.producer || '-')}<br/>
+                        MIX: ${esc(t.mixEngineer || '-')} | MASTER: ${esc(t.masterEngineer || '-')} | PUBLISHER: ${esc(t.publisher || '-')}<br/>
+                        SPLITS: ${esc(t.royaltySplits || '-')} | ISRC: ${esc(t.isrc || 'Auto')} | BPM/KEY: ${esc(t.bpm || '-')} / ${esc(t.musicalKey || '-')} | TIKTOK START: ${esc(t.previewStart || '00:30')}
+                        ${t.contributors ? `<br/>CONTRIBUTORS: ${esc(t.contributors)}` : ''}
+                      </div>
+                    </div>
+                    <a href="/files/${esc(t.file)}?download=1" class="btn btn-outline btn-sm">DL MASTER (${esc(t.format || 'AUDIO')} • ${fmtBytes(t.size)}${t.durationSec ? ' • ' + fmtTime(t.durationSec) : ''})</a>
+                  </div>
+                  <audio class="admin-audio" controls preload="none" src="/files/${esc(t.file)}" style="max-width:500px"></audio>
+                  ${t.lyrics ? `<details style="margin-top:8px"><summary class="mono" style="cursor:pointer;color:var(--gray-400);font-size:0.66rem">LIHAT LIRIK LAGU</summary><pre style="margin-top:8px;padding:10px;background:var(--surface);font-family:var(--font-sans);font-size:0.82rem;white-space:pre-wrap;color:var(--gray-300)">${esc(t.lyrics)}</pre></details>` : ''}
+                </div>
+              `).join('')}
+            </div>
+
+            <div style="display:grid;grid-template-columns:190px 1fr auto;gap:10px;align-items:center;padding-top:12px;border-top:1px solid var(--line)">
+              <select class="select" id="rstat-${esc(r.id)}">
+                ${['submitted', 'review', 'approved', 'released', 'rejected'].map(s => `<option value="${s}" ${r.status === s ? 'selected' : ''}>${s.toUpperCase()}</option>`).join('')}
+              </select>
+              <input type="text" class="input" id="rnote-${esc(r.id)}" value="${esc(r.adminNote || '')}" placeholder="Catatan status distribusi / UPC / link untuk artist..." />
+              <button type="button" class="btn btn-primary btn-sm" data-rel-save="${esc(r.id)}">SIMPAN STATUS</button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(5,1fr) auto;gap:8px;align-items:end;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
+              <div class="field" style="margin:0"><label>STREAMS</label><input type="number" class="input" id="ran-streams-${esc(r.id)}" value="${(r.analytics && r.analytics.streams) || 0}" min="0" /></div>
+              <div class="field" style="margin:0"><label>LISTENERS</label><input type="number" class="input" id="ran-listeners-${esc(r.id)}" value="${(r.analytics && r.analytics.listeners) || 0}" min="0" /></div>
+              <div class="field" style="margin:0"><label>SAVES</label><input type="number" class="input" id="ran-saves-${esc(r.id)}" value="${(r.analytics && r.analytics.saves) || 0}" min="0" /></div>
+              <div class="field" style="margin:0"><label>PLAYLISTS</label><input type="number" class="input" id="ran-playlists-${esc(r.id)}" value="${(r.analytics && r.analytics.playlists) || 0}" min="0" /></div>
+              <div class="field" style="margin:0"><label>TOP DSP</label><input type="text" class="input" id="ran-top-${esc(r.id)}" value="${esc((r.analytics && r.analytics.topPlatform) || 'Spotify')}" /></div>
+              <button type="button" class="btn btn-outline btn-sm" data-rel-analytics="${esc(r.id)}">SAVE ANALYTICS</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('subSearchInput').addEventListener('input', renderAdminSubmissions);
+  document.getElementById('subStatusFilterBar').addEventListener('click', e => {
+    const chip = e.target.closest('[data-rstatus]');
+    if (!chip) return;
+    activeSubStatusFilter = chip.dataset.rstatus;
+    document.querySelectorAll('#subStatusFilterBar .filter-chip').forEach(c => c.classList.toggle('active', c === chip));
+    renderAdminSubmissions();
+    animateElementHorizontal(document.getElementById('adminSubmissionsList'), 1);
+  });
+
+  document.getElementById('adminSubmissionsList').addEventListener('click', async e => {
+    const save = e.target.closest('[data-rel-save]');
+    if (save) {
+      const id = save.dataset.relSave;
+      const status = document.getElementById('rstat-' + id).value;
+      const adminNote = document.getElementById('rnote-' + id).value;
+      await apiJson('/api/admin/releases/update', { id, status, adminNote });
+      const found = adminReleasesCache.find(x => x.id === id);
+      if (found) { found.status = status; found.adminNote = adminNote; }
+      save.textContent = '✓ TERSIMPAN';
+      setTimeout(() => { save.textContent = 'SIMPAN STATUS'; }, 1400);
+      loadAdminStats();
+      return;
+    }
+    const saveAn = e.target.closest('[data-rel-analytics]');
+    if (saveAn) {
+      const id = saveAn.dataset.relAnalytics;
+      const analytics = {
+        streams: Number(document.getElementById('ran-streams-' + id).value) || 0,
+        listeners: Number(document.getElementById('ran-listeners-' + id).value) || 0,
+        saves: Number(document.getElementById('ran-saves-' + id).value) || 0,
+        playlists: Number(document.getElementById('ran-playlists-' + id).value) || 0,
+        topPlatform: document.getElementById('ran-top-' + id).value.trim() || 'Spotify',
+      };
+      await apiJson('/api/admin/releases/update', { id, action: 'analytics', analytics });
+      const found = adminReleasesCache.find(x => x.id === id);
+      if (found) found.analytics = analytics;
+      saveAn.textContent = '✓ SAVED';
+      setTimeout(() => { saveAn.textContent = 'SAVE ANALYTICS'; }, 1400);
+      return;
+    }
+    const pub = e.target.closest('[data-rel-publish]');
+    if (pub) {
+      if (!confirm('Tampilkan rilisan ini beserta cover art & master audio Track #01 ke katalog publik Tab Releases?')) return;
+      pub.disabled = true;
+      try {
+        const res = await apiJson('/api/admin/releases/update', { id: pub.dataset.relPublish, action: 'publish_to_catalog' });
+        if (res.site) { SITE = res.site; renderCatalogs(); renderAdminCmsLists(); }
+        await Promise.all([loadAdminSubmissions(), loadAdminStats()]);
+        alert('✓ Berhasil dipublikasikan ke katalog Tab Releases!');
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        pub.disabled = false;
+      }
+      return;
+    }
+    const del = e.target.closest('[data-rel-del]');
+    if (del) {
+      if (!confirm('Hapus data rilisan ini beserta seluruh file masternya?')) return;
+      await apiJson('/api/admin/releases/update', { id: del.dataset.relDel, action: 'delete' });
+      await Promise.all([loadAdminSubmissions(), loadAdminStats()]);
+    }
+  });
+
+  async function loadAdminSubmissions() {
+    const d = await apiJson('/api/admin/releases');
+    adminReleasesCache = d.releases || [];
+    renderAdminSubmissions();
+  }
+
+  // -------------------- 3 & 4 & 5. WEBSITE CMS (RELEASES, ARTISTS, ABOUT)
+  function populateAboutCmsForm() {
+    const ab = SITE.about || {};
+    document.getElementById('abFormEyebrow').value = ab.eyebrow || '';
+    document.getElementById('abFormTitle').value = ab.title || '';
+    document.getElementById('abFormLead').value = ab.lead || '';
+    document.getElementById('abFormPara1').value = ab.para1 || '';
+    document.getElementById('abFormPara2').value = ab.para2 || '';
+    const st = Array.isArray(ab.stats) ? ab.stats : [];
+    for (let i = 0; i < 4; i++) {
+      document.getElementById('abStatNum' + i).value = (st[i] && st[i].num) || '';
+      document.getElementById('abStatLbl' + i).value = (st[i] && st[i].label) || '';
+    }
+    document.getElementById('abFormHqTitle').value = ab.hqTitle || '';
+    document.getElementById('abFormHqDesc').value = ab.hqDesc || '';
+    document.getElementById('abFormHqContact').value = ab.hqContact || '';
+    document.getElementById('abFormIg').value = ab.instagram || '';
+    document.getElementById('abFormYt').value = ab.youtube || '';
+    document.getElementById('abFormSp').value = ab.spotify || '';
+    document.getElementById('abFormTt').value = ab.tiktok || '';
+  }
+
+  function renderAdminCmsLists() {
+    // Populate Artist select dropdown inside CMS Release Form
+    const artSelect = document.getElementById('cmsRelArtistId');
+    artSelect.innerHTML = `<option value="">Pilih Roster Artist...</option>` +
+      SITE.artists.map(a => `<option value="${esc(a.id)}">${esc(a.name)} (${esc(a.division)})</option>`).join('');
+
+    // CMS Releases List
+    document.getElementById('cmsReleasesList').innerHTML = SITE.releases.map(r => `
+      <div class="admin-card" style="display:grid;grid-template-columns:76px 1fr auto;gap:16px;align-items:center">
+        <img src="${esc(r.cover)}" alt="${esc(r.title)}" style="width:76px;height:76px;object-fit:cover;border:1px solid var(--line)" />
+        <div>
+          <div class="mono" style="color:var(--gray-400);font-size:0.65rem">
+            ${esc(r.cat)} • ${esc(r.type)} • ${esc(r.division || 'Two-Twenty Volt Records')}
+            ${r.featured ? ' • <strong style="color:var(--white)">★ HERO SPOTLIGHT</strong>' : ''}
+            ${r.audioUrl ? ' • <strong style="color:var(--white)">♫ CUSTOM AUDIO</strong>' : ' • STUDIO BEAT'}
+          </div>
+          <div style="font-family:var(--font-display);font-size:1.85rem;line-height:1">${esc(r.artist)} : ${esc(r.title)}</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-outline btn-sm" data-cms-rel-edit="${esc(r.id)}">EDIT</button>
+          <button type="button" class="btn btn-outline btn-sm" data-cms-rel-del="${esc(r.id)}">HAPUS</button>
+        </div>
+      </div>
+    `).join('');
+
+    // CMS Artists List
+    document.getElementById('cmsArtistsList').innerHTML = SITE.artists.map(a => `
+      <div class="admin-card" style="display:grid;grid-template-columns:68px 1fr auto;gap:16px;align-items:center">
+        <img src="${esc(a.photo)}" alt="${esc(a.name)}" style="width:68px;height:84px;object-fit:cover;border:1px solid var(--line)" />
+        <div>
+          <div class="mono" style="color:var(--gray-400);font-size:0.65rem">
+            ${esc(a.division || 'Two-Twenty Volt Records')} • ${esc(a.role)}
+            ${a.audioUrl ? ' • <strong style="color:var(--white)">♫ AUDIO SAMPLE</strong>' : ''}
+          </div>
+          <div style="font-family:var(--font-display);font-size:1.95rem;line-height:1">${esc(a.name)}</div>
+          <div class="mono" style="color:var(--gray-500);font-size:0.64rem">${esc(a.ig || '')}</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-outline btn-sm" data-cms-art-edit="${esc(a.id)}">EDIT</button>
+          <button type="button" class="btn btn-outline btn-sm" data-cms-art-del="${esc(a.id)}">HAPUS</button>
+        </div>
+      </div>
+    `).join('');
+
+    populateAboutCmsForm();
+    populateAppearanceCmsForm();
+  }
+
+  let draftSlides = [];
+  let draftVideos = [];
+
+  function renderDraftSlides() {
+    const box = document.getElementById('cmsSlidesList');
+    if (!box) return;
+    box.innerHTML = draftSlides.map((s, idx) => `
+      <div class="admin-card" style="padding:14px 16px;margin-bottom:0">
+        <div style="display:grid;grid-template-columns:auto 1fr 200px auto;gap:8px;align-items:center">
+          <div style="display:flex;gap:4px">
+            <button type="button" class="btn btn-outline btn-sm" data-slide-up="${idx}" ${idx === 0 ? 'disabled' : ''} title="Naikkan urutan" style="padding:6px 10px">↑</button>
+            <button type="button" class="btn btn-outline btn-sm" data-slide-down="${idx}" ${idx === draftSlides.length - 1 ? 'disabled' : ''} title="Turunkan urutan" style="padding:6px 10px">↓</button>
+          </div>
+          <input type="text" class="input" data-slide-text="${idx}" value="${esc(s.text || '')}" placeholder="Teks sesi spotlight #${idx + 1}..." />
+          <input type="file" class="input" data-slide-file="${idx}" accept=".png,.jpg,.jpeg,.webp,image/*" title="Logo PNG sesi ini (opsional)" />
+          <button type="button" class="btn btn-outline btn-sm" data-slide-del="${idx}">HAPUS</button>
+        </div>
+        ${s.pngUrl ? `
+          <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+            <span class="mono" style="color:var(--gray-400);font-size:0.62rem">PNG aktif: ${esc(s.pngUrl)}</span>
+            <button type="button" class="btn btn-outline btn-sm" data-slide-clear-png="${idx}" style="padding:3px 9px;font-size:0.62rem">HAPUS PNG</button>
+          </div>
+        ` : ''}
+      </div>
+    `).join('');
+  }
+
+  function renderDraftVideos() {
+    const box = document.getElementById('cmsVideosList');
+    if (!box) return;
+    box.innerHTML = draftVideos.length
+      ? draftVideos.map((v, idx) => `
+          <div class="admin-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px">
+            <div>
+              <div class="mono" style="color:var(--gray-400);font-size:0.64rem">${esc(v.artist || 'Two-Twenty Volt Records')}</div>
+              <div style="font-weight:700">${esc(v.title)}</div>
+              <div class="mono" style="color:var(--gray-500);font-size:0.62rem">${esc(v.youtubeUrl)}</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-cms-vid-del="${idx}">HAPUS</button>
+          </div>
+        `).join('')
+      : '<div class="mono" style="color:var(--gray-500)">Belum ada video di daftar.</div>';
+  }
+
+  function populateAppearanceCmsForm() {
+    const mv = SITE.musicVideo || {};
+    document.getElementById('appMvEnabled').checked = Boolean(mv.enabled);
+    document.getElementById('appMvEyebrow').value = mv.eyebrow || '';
+    document.getElementById('appMvArtist').value = mv.artist || '';
+    document.getElementById('appMvTitle').value = mv.title || '';
+    document.getElementById('appMvYoutubeUrl').value = mv.youtubeUrl || '';
+
+    const tk = SITE.ticker || {};
+    if (Array.isArray(tk.slides) && tk.slides.length) {
+      draftSlides = tk.slides.map(s => ({ text: s.text || '', pngUrl: s.pngUrl || '' }));
+    } else if (Array.isArray(tk.items) && tk.items.length) {
+      draftSlides = tk.items.map(t => ({ text: t, pngUrl: tk.pngUrl || '' }));
+    } else {
+      draftSlides = [{ text: 'TWO-TWENTY VOLT RECORDS • OFFICIAL MUSIC LABEL', pngUrl: '' }];
+    }
+    renderDraftSlides();
+
+    draftVideos = Array.isArray(SITE.musicVideos) ? SITE.musicVideos.map(v => ({ ...v })) : [];
+    renderDraftVideos();
+
+    const ct = SITE.contact || {};
+    document.getElementById('appContactEmail').value = ct.email || '220voltrecords@gmail.com';
+    document.getElementById('appContactSubtitle').value = ct.subtitle || '';
+  }
+
+  document.getElementById('cmsAddSlideBtn').addEventListener('click', () => {
+    draftSlides.push({ text: '', pngUrl: '' });
+    renderDraftSlides();
+  });
+
+  document.getElementById('cmsSlidesList').addEventListener('input', e => {
+    const inp = e.target.closest('[data-slide-text]');
+    if (!inp) return;
+    const idx = Number(inp.dataset.slideText);
+    if (draftSlides[idx]) draftSlides[idx].text = inp.value;
+  });
+
+  document.getElementById('cmsSlidesList').addEventListener('click', e => {
+    const up = e.target.closest('[data-slide-up]');
+    if (up) {
+      const i = Number(up.dataset.slideUp);
+      if (i > 0) {
+        [draftSlides[i - 1], draftSlides[i]] = [draftSlides[i], draftSlides[i - 1]];
+        renderDraftSlides();
+      }
+      return;
+    }
+    const down = e.target.closest('[data-slide-down]');
+    if (down) {
+      const i = Number(down.dataset.slideDown);
+      if (i < draftSlides.length - 1) {
+        [draftSlides[i], draftSlides[i + 1]] = [draftSlides[i + 1], draftSlides[i]];
+        renderDraftSlides();
+      }
+      return;
+    }
+    const clrPng = e.target.closest('[data-slide-clear-png]');
+    if (clrPng) {
+      const i = Number(clrPng.dataset.slideClearPng);
+      if (draftSlides[i]) draftSlides[i].pngUrl = '';
+      renderDraftSlides();
+      return;
+    }
+    const del = e.target.closest('[data-slide-del]');
+    if (!del) return;
+    draftSlides.splice(Number(del.dataset.slideDel), 1);
+    renderDraftSlides();
+  });
+
+  document.getElementById('cmsAddVideoBtn').addEventListener('click', () => {
+    const title = document.getElementById('cmsVidTitle').value.trim();
+    const artist = document.getElementById('cmsVidArtist').value.trim();
+    const youtubeUrl = document.getElementById('cmsVidUrl').value.trim();
+    if (!title || !youtubeUrl) {
+      alert('Judul video dan link YouTube wajib diisi.');
+      return;
+    }
+    draftVideos.push({ id: 'mv_' + Date.now(), title, artist: artist || 'Two-Twenty Volt Records', youtubeUrl });
+    document.getElementById('cmsVidTitle').value = '';
+    document.getElementById('cmsVidArtist').value = '';
+    document.getElementById('cmsVidUrl').value = '';
+    renderDraftVideos();
+  });
+
+  document.getElementById('cmsVideosList').addEventListener('click', e => {
+    const del = e.target.closest('[data-cms-vid-del]');
+    if (!del) return;
+    draftVideos.splice(Number(del.dataset.cmsVidDel), 1);
+    renderDraftVideos();
+  });
+
+  document.getElementById('cmsAppearanceForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const alertEl = document.getElementById('cmsAppAlert');
+    const btn = document.getElementById('cmsAppearanceSaveBtn');
+    btn.disabled = true;
+    try {
+      const fd = new FormData(e.target);
+      fd.append('tickerSlidesJson', JSON.stringify(draftSlides));
+      fd.append('musicVideosJson', JSON.stringify(draftVideos));
+      document.querySelectorAll('[data-slide-file]').forEach(inp => {
+        if (inp.files && inp.files[0]) {
+          fd.append(`slidePng_${inp.dataset.slideFile}`, inp.files[0]);
+        }
+      });
+      const res = await uploadFormWithProgress('/api/admin/site/appearance', fd);
+      SITE = res.site;
+      renderCatalogs();
+      renderAdminCmsLists();
+      showAlert(alertEl, 'success', '✓ Semua perubahan berhasil disimpan (Save Changes)!');
+    } catch (err) {
+      showAlert(alertEl, 'error', esc(err.message));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  let draftRelTracks = [];
+  function renderDraftRelTracks() {
+    const box = document.getElementById('cmsRelTracksList');
+    if (!box) return;
+    box.innerHTML = draftRelTracks.map((tr, idx) => `
+      <div style="display:grid;grid-template-columns:1fr 200px auto;gap:8px;align-items:center">
+        <input type="text" class="input" data-rtr-title="${idx}" value="${esc(tr.title || '')}" placeholder="Judul Track #${idx + 1}..." />
+        <input type="file" class="input" data-rtr-file="${idx}" accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,.aiff,audio/*" />
+        <button type="button" class="btn btn-outline btn-sm" data-rtr-del="${idx}">HAPUS</button>
+      </div>
+    `).join('');
+  }
+  document.getElementById('cmsRelAddTrackBtn').addEventListener('click', () => {
+    draftRelTracks.push({ title: '', audioUrl: '' });
+    renderDraftRelTracks();
+  });
+  document.getElementById('cmsRelTracksList').addEventListener('input', e => {
+    const inp = e.target.closest('[data-rtr-title]');
+    if (!inp) return;
+    const i = Number(inp.dataset.rtrTitle);
+    if (draftRelTracks[i]) draftRelTracks[i].title = inp.value;
+  });
+  document.getElementById('cmsRelTracksList').addEventListener('click', e => {
+    const del = e.target.closest('[data-rtr-del]');
+    if (!del) return;
+    draftRelTracks.splice(Number(del.dataset.rtrDel), 1);
+    renderDraftRelTracks();
+  });
+
+  function resetCmsReleaseForm() {
+    const f = document.getElementById('cmsReleaseForm');
+    f.reset();
+    document.getElementById('cmsRelId').value = '';
+    document.getElementById('cmsRelCoverUrl').value = '';
+    document.getElementById('cmsRelAudioUrl').value = '';
+    document.getElementById('cmsRelSmartLink').value = '';
+    document.getElementById('cmsRelFormHeading').textContent = 'TAMBAH RELEASE BARU';
+    document.getElementById('cmsRelClearAudioWrap').style.display = 'none';
+    document.getElementById('cmsRelAlert').className = 'alert-box';
+    draftRelTracks = [];
+    renderDraftRelTracks();
+  }
+  document.getElementById('cmsRelResetBtn').addEventListener('click', resetCmsReleaseForm);
+
+  document.getElementById('cmsReleasesList').addEventListener('click', async e => {
+    const editBtn = e.target.closest('[data-cms-rel-edit]');
+    if (editBtn) {
+      const r = SITE.releases.find(x => x.id === editBtn.dataset.cmsRelEdit);
+      if (!r) return;
+      resetCmsReleaseForm();
+      document.getElementById('cmsRelFormHeading').textContent = 'EDIT RELEASE: ' + r.title;
+      document.getElementById('cmsRelId').value = r.id;
+      document.getElementById('cmsRelTitle').value = r.title || '';
+      document.getElementById('cmsRelArtist').value = r.artist || '';
+      document.getElementById('cmsRelType').value = (r.type || 'SINGLE').toUpperCase();
+      document.getElementById('cmsRelDivision').value = r.division || 'Two-Twenty Volt Records';
+      document.getElementById('cmsRelCat').value = r.cat || '';
+      document.getElementById('cmsRelDate').value = r.date || '2026';
+      document.getElementById('cmsRelArtistId').value = r.artistId || '';
+      document.getElementById('cmsRelCredit').value = r.producerCredit || '';
+      document.getElementById('cmsRelDesc').value = r.desc || '';
+      document.getElementById('cmsRelFeatured').checked = Boolean(r.featured);
+      document.getElementById('cmsRelSpotify').value = r.spotify || '';
+      document.getElementById('cmsRelApple').value = r.appleMusic || '';
+      document.getElementById('cmsRelYoutube').value = r.youtube || '';
+      document.getElementById('cmsRelDownload').value = r.downloadUrl || '';
+      document.getElementById('cmsRelSmartLink').value = r.smartLinkUrl || '';
+      document.getElementById('cmsRelCoverUrl').value = r.cover || '';
+      document.getElementById('cmsRelAudioUrl').value = r.audioUrl || '';
+      document.getElementById('cmsRelClearAudioWrap').style.display = r.audioUrl ? 'flex' : 'none';
+      draftRelTracks = Array.isArray(r.tracks) ? r.tracks.map(t => ({ title: t.title || '', audioUrl: t.audioUrl || '' })) : [];
+      renderDraftRelTracks();
+      document.getElementById('cmsReleaseForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+    const delBtn = e.target.closest('[data-cms-rel-del]');
+    if (delBtn) {
+      if (!confirm('Hapus rilisan ini dari katalog publik Tab Releases?')) return;
+      const res = await apiJson('/api/admin/site/release/delete', { id: delBtn.dataset.cmsRelDel });
+      SITE = res.site;
+      renderCatalogs();
+      renderAdminCmsLists();
+      loadAdminStats();
+    }
+  });
+
+  document.getElementById('cmsFetch220LinkBtn').addEventListener('click', async () => {
+    const url = document.getElementById('cmsRelSmartLink').value.trim();
+    const alertEl = document.getElementById('cmsRelAlert');
+    const btn = document.getElementById('cmsFetch220LinkBtn');
+    if (!url) return showAlert(alertEl, 'error', 'Masukkan URL 220link.my.id terlebih dahulu.');
+    btn.disabled = true;
+    btn.textContent = 'FETCHING...';
+    try {
+      const d = await apiJson('/api/admin/fetch-220link', { url });
+      if (d.title) document.getElementById('cmsRelTitle').value = d.title;
+      if (d.artist) document.getElementById('cmsRelArtist').value = d.artist;
+      if (d.desc) document.getElementById('cmsRelDesc').value = d.desc;
+      if (d.coverUrl) document.getElementById('cmsRelCoverUrl').value = d.coverUrl;
+      if (d.audioUrl) document.getElementById('cmsRelAudioUrl').value = d.audioUrl;
+      if (d.spotify) document.getElementById('cmsRelSpotify').value = d.spotify;
+      if (d.appleMusic) document.getElementById('cmsRelApple').value = d.appleMusic;
+      if (d.youtube) document.getElementById('cmsRelYoutube').value = d.youtube;
+      showAlert(alertEl, 'success', '✓ Metadata &amp; link DSP berhasil diambil dari 220link.my.id! Klik SIMPAN DATA RELEASE untuk menyimpan.');
+    } catch (err) {
+      showAlert(alertEl, 'error', esc(err.message));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'FETCH 220LINK';
+    }
+  });
+
+  document.getElementById('cmsReleaseForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const alertEl = document.getElementById('cmsRelAlert');
+    const btn = document.getElementById('cmsRelSaveBtn');
+    btn.disabled = true;
+    try {
+      const fd = new FormData(e.target);
+      fd.append('tracksJson', JSON.stringify(draftRelTracks));
+      document.querySelectorAll('[data-rtr-file]').forEach(inp => {
+        if (inp.files && inp.files[0]) {
+          fd.append(`trackAudio_${inp.dataset.rtrFile}`, inp.files[0]);
+        }
+      });
+      const res = await uploadFormWithProgress('/api/admin/site/release', fd);
+      SITE = res.site;
+      renderCatalogs();
+      renderAdminCmsLists();
+      loadAdminStats();
+      resetCmsReleaseForm();
+      showAlert(alertEl, 'success', '✓ Data Release, Cover Art &amp; Musik berhasil disimpan ke Website!');
+    } catch (err) {
+      showAlert(alertEl, 'error', esc(err.message));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  function resetCmsArtistForm() {
+    document.getElementById('cmsArtistForm').reset();
+    document.getElementById('cmsArtId').value = '';
+    document.getElementById('cmsArtFormHeading').textContent = 'TAMBAH ARTIST BARU';
+    document.getElementById('cmsArtClearAudioWrap').style.display = 'none';
+    document.getElementById('cmsArtAlert').className = 'alert-box';
+  }
+  document.getElementById('cmsArtResetBtn').addEventListener('click', resetCmsArtistForm);
+
+  document.getElementById('cmsArtistsList').addEventListener('click', async e => {
+    const editBtn = e.target.closest('[data-cms-art-edit]');
+    if (editBtn) {
+      const a = SITE.artists.find(x => x.id === editBtn.dataset.cmsArtEdit);
+      if (!a) return;
+      resetCmsArtistForm();
+      document.getElementById('cmsArtFormHeading').textContent = 'EDIT ARTIST: ' + a.name;
+      document.getElementById('cmsArtId').value = a.id;
+      document.getElementById('cmsArtName').value = a.name || '';
+      document.getElementById('cmsArtDivision').value = a.division || 'Two-Twenty Volt Records';
+      document.getElementById('cmsArtRole').value = a.role || '';
+      document.getElementById('cmsArtIg').value = a.ig || '';
+      document.getElementById('cmsArtSpotify').value = a.spotify || '';
+      document.getElementById('cmsArtBio').value = a.bio || '';
+      document.getElementById('cmsArtTracks').value = Array.isArray(a.tracks) ? a.tracks.join('\n') : '';
+      document.getElementById('cmsArtClearAudioWrap').style.display = a.audioUrl ? 'flex' : 'none';
+      document.getElementById('cmsArtistForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+    const delBtn = e.target.closest('[data-cms-art-del]');
+    if (delBtn) {
+      if (!confirm('Hapus artist ini dari roster publik Tab Artists?')) return;
+      const res = await apiJson('/api/admin/site/artist/delete', { id: delBtn.dataset.cmsArtDel });
+      SITE = res.site;
+      renderCatalogs();
+      renderAdminCmsLists();
+      loadAdminStats();
+    }
+  });
+
+  document.getElementById('cmsArtistForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const alertEl = document.getElementById('cmsArtAlert');
+    const btn = document.getElementById('cmsArtSaveBtn');
+    btn.disabled = true;
+    try {
+      const fd = new FormData(e.target);
+      const res = await uploadFormWithProgress('/api/admin/site/artist', fd);
+      SITE = res.site;
+      renderCatalogs();
+      renderAdminCmsLists();
+      loadAdminStats();
+      resetCmsArtistForm();
+      showAlert(alertEl, 'success', '✓ Data Artist, Divisi &amp; Foto berhasil diperbarui di Website!');
+    } catch (err) {
+      showAlert(alertEl, 'error', esc(err.message));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  document.getElementById('cmsAboutForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const alertEl = document.getElementById('cmsAboutAlert');
+    const stats = [];
+    for (let i = 0; i < 4; i++) {
+      stats.push({
+        num: document.getElementById('abStatNum' + i).value.trim(),
+        label: document.getElementById('abStatLbl' + i).value.trim(),
+      });
+    }
+    const payload = {
+      eyebrow: document.getElementById('abFormEyebrow').value.trim(),
+      title: document.getElementById('abFormTitle').value.trim(),
+      lead: document.getElementById('abFormLead').value.trim(),
+      para1: document.getElementById('abFormPara1').value.trim(),
+      para2: document.getElementById('abFormPara2').value.trim(),
+      stats,
+      hqTitle: document.getElementById('abFormHqTitle').value.trim(),
+      hqDesc: document.getElementById('abFormHqDesc').value.trim(),
+      hqContact: document.getElementById('abFormHqContact').value.trim(),
+      instagram: document.getElementById('abFormIg').value.trim(),
+      youtube: document.getElementById('abFormYt').value.trim(),
+      spotify: document.getElementById('abFormSp').value.trim(),
+      tiktok: document.getElementById('abFormTt').value.trim(),
+    };
+    try {
+      const res = await apiJson('/api/admin/site/about', payload);
+      SITE = res.site;
+      renderCatalogs();
+      showAlert(alertEl, 'success', '✓ Data Tab About &amp; Kontak Resmi berhasil diperbarui!');
+    } catch (err) {
+      showAlert(alertEl, 'error', esc(err.message));
+    }
+  });
+
+  // -------------------- 6. ARTIST & ADMIN ACCOUNTS MANAGEMENT
+  document.getElementById('genPwBtn').addEventListener('click', () => {
+    const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = 'TTVR-';
+    for (let i = 0; i < 8; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    document.getElementById('newArtistPw').value = out;
+  });
+
+  async function loadAdminUsers() {
+    const { users } = await apiJson('/api/admin/users');
+    document.getElementById('adminUsersList').innerHTML = (users || []).map(u => `
+      <div class="admin-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
+        <div>
+          <div class="mono" style="color:var(--gray-400)">@${esc(u.username)} • ROLE: ${esc(u.role.toUpperCase())} • DIVISI: <strong style="color:var(--white)">${esc(u.division || 'Two-Twenty Volt Records')}</strong></div>
+          <div style="font-family:var(--font-display);font-size:1.9rem;line-height:1.05">${esc(u.name)}</div>
+          <span class="status-pill ${u.active ? 'approved' : ''}">${u.active ? 'AKTIF' : 'DINONAKTIFKAN'}</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select class="select" data-udiv="${esc(u.id)}" style="width:auto;padding:7px 30px 7px 10px;font-size:0.75rem" title="Ubah Divisi Akun">
+            <option value="Two-Twenty Volt Records" ${(u.division || 'Two-Twenty Volt Records') === 'Two-Twenty Volt Records' ? 'selected' : ''}>Two-Twenty Volt Records</option>
+            <option value="Haze Division" ${u.division === 'Haze Division' ? 'selected' : ''}>Haze Division</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" data-uact="reset" data-uid="${esc(u.id)}">RESET PW</button>
+          ${u.role !== 'admin' ? `
+            <button type="button" class="btn btn-outline btn-sm" data-uact="toggle" data-uid="${esc(u.id)}">${u.active ? 'SUSPEND' : 'AKTIFKAN'}</button>
+            <button type="button" class="btn btn-outline btn-sm" data-uact="delete" data-uid="${esc(u.id)}">HAPUS</button>
+          ` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('adminUsersList').addEventListener('change', async e => {
+    const sel = e.target.closest('[data-udiv]');
+    if (!sel) return;
+    try {
+      await apiJson('/api/admin/users/update', { id: sel.dataset.udiv, action: 'division', division: sel.value });
+      await loadAdminUsers();
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+
+  document.getElementById('adminUsersList').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-uact]');
+    if (!btn) return;
+    const id = btn.dataset.uid;
+    const action = btn.dataset.uact;
+    try {
+      if (action === 'reset') {
+        const pw = prompt('Masukkan password baru untuk akun ini (minimal 8 karakter):');
+        if (!pw) return;
+        await apiJson('/api/admin/users/update', { id, action: 'reset', password: pw });
+        alert('✓ Password berhasil direset.');
+      } else if (action === 'delete') {
+        if (!confirm('Hapus akun ini secara permanen?')) return;
+        await apiJson('/api/admin/users/update', { id, action: 'delete' });
+      } else {
+        await apiJson('/api/admin/users/update', { id, action });
+      }
+      await Promise.all([loadAdminUsers(), loadAdminStats()]);
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+
+  document.getElementById('createArtistForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target;
+    const alertEl = document.getElementById('userAlert');
+    alertEl.className = 'alert-box';
+    const payload = {
+      name: f.name.value.trim(),
+      email: f.email.value.trim().toLowerCase(),
+      password: f.password.value,
+      role: f.role.value,
+      division: f.division.value,
+    };
+    try {
+      await apiJson('/api/admin/users', payload);
+      const portalUrl = window.location.origin;
+      const shareMsg = `TWO-TWENTY VOLT RECORDS • PORTAL ACCESS\nNama: ${payload.name}\nDivisi: ${payload.division}\nRole: ${payload.role.toUpperCase()}\nWebsite: ${portalUrl}\nEmail: ${payload.email}\nPassword: ${payload.password}`;
+      document.getElementById('credShareText').textContent = shareMsg;
+      document.getElementById('credShareBox').classList.add('show');
+      f.reset();
+      await Promise.all([loadAdminUsers(), loadAdminStats()]);
+    } catch (err) {
+      showAlert(alertEl, 'error', esc(err.message));
+    }
+  });
+
+  document.getElementById('copyCredBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(document.getElementById('credShareText').textContent);
+    document.getElementById('copyCredBtn').textContent = '✓ TERSALIN';
+    setTimeout(() => { document.getElementById('copyCredBtn').textContent = 'SALIN AKSES LOGIN'; }, 1800);
+  });
+
+  document.getElementById('adminPwForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target;
+    const alertEl = document.getElementById('adminPwAlert');
+    try {
+      await apiJson('/api/account/password', { current: f.current.value, next: f.next.value });
+      f.reset();
+      showAlert(alertEl, 'success', '✓ Password Admin berhasil diperbarui.');
+    } catch (err) {
+      showAlert(alertEl, 'error', esc(err.message));
+    }
+  });
+
+  async function loadAdminAll() {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    renderAdminCmsLists();
+    await Promise.all([
+      loadAdminStats(),
+      loadAdminDemos(),
+      loadAdminSubmissions(),
+      loadAdminUsers(),
+    ]).catch(() => {});
+  }
+
+  async function loadMyCatalog() {
+    if (!currentUser) return;
+    document.getElementById('catalogAccountInfo').textContent = `${currentUser.name.toUpperCase()} (@${currentUser.username}) // ${currentUser.division || 'Two-Twenty Volt Records'}`;
+    const relBox = document.getElementById('catalogMyReleasesList');
+    const demoBox = document.getElementById('catalogMyDemosList');
+    relBox.innerHTML = '<div class="mono" style="color:var(--gray-400)">LOADING CATALOG...</div>';
+    try {
+      const d = await apiJson('/api/my-catalog');
+      const rels = d.releases || [];
+      const demos = d.demos || [];
+      let sumStreams = 0, sumListeners = 0, sumSaves = 0;
+      rels.forEach(r => {
+        const an = r.analytics || {};
+        sumStreams += Number(an.streams) || 0;
+        sumListeners += Number(an.listeners) || 0;
+        sumSaves += Number(an.saves) || 0;
+      });
+      document.getElementById('catTotalStreams').textContent = sumStreams.toLocaleString();
+      document.getElementById('catTotalListeners').textContent = sumListeners.toLocaleString();
+      document.getElementById('catTotalSaves').textContent = sumSaves.toLocaleString();
+      document.getElementById('catTotalReleases').textContent = String(rels.length);
+      document.getElementById('catTotalDemos').textContent = String(demos.length);
+
+      relBox.innerHTML = rels.length
+        ? rels.map(r => {
+            const an = r.analytics || {};
+            return `
+              <div class="admin-card" style="display:grid;grid-template-columns:84px 1fr;gap:18px;align-items:center">
+                <img src="/files/${esc(r.cover)}" alt="${esc(r.releaseTitle)}" style="width:84px;height:84px;object-fit:cover;border:1px solid var(--line)" />
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                    <div class="mono" style="color:var(--gray-400);font-size:0.66rem">${esc(r.code)} • ${esc(r.releaseType)} (${r.tracks} TRACKS) • ${esc(r.releaseDate)}</div>
+                    <span class="status-pill ${esc(r.status)}">${esc(r.status)}</span>
+                  </div>
+                  <div style="font-family:var(--font-display);font-size:2rem;line-height:1;margin:4px 0">${esc(r.primaryArtist)} : ${esc(r.releaseTitle)}</div>
+                  <div class="detail-meta-grid" style="margin:8px 0 0;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
+                    <div class="meta-kv"><span class="k">STREAMS</span><span class="v">${Number(an.streams || 0).toLocaleString()}</span></div>
+                    <div class="meta-kv"><span class="k">LISTENERS</span><span class="v">${Number(an.listeners || 0).toLocaleString()}</span></div>
+                    <div class="meta-kv"><span class="k">SAVES</span><span class="v">${Number(an.saves || 0).toLocaleString()}</span></div>
+                    <div class="meta-kv"><span class="k">PLAYLISTS</span><span class="v">${Number(an.playlists || 0).toLocaleString()}</span></div>
+                    <div class="meta-kv"><span class="k">TOP DSP</span><span class="v">${esc(an.topPlatform || 'Spotify')}</span></div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<div class="admin-card mono" style="color:var(--gray-400)">NO RELEASES SUBMITTED YET.</div>';
+
+      demoBox.innerHTML = demos.length
+        ? demos.map(dm => `
+            <div class="admin-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+              <div>
+                <div class="mono" style="color:var(--gray-400);font-size:0.65rem">${esc(dm.code)} • ${esc(dm.division)} • ${fmtDate(dm.createdAt)}</div>
+                <div style="font-family:var(--font-display);font-size:1.85rem;line-height:1;margin:4px 0">${esc(dm.artistName)} : ${esc(dm.title)}</div>
+                ${dm.adminNote ? `<div style="font-size:0.82rem;color:var(--gray-300)"><strong>A&amp;R Note:</strong> ${esc(dm.adminNote)}</div>` : ''}
+              </div>
+              <span class="status-pill ${esc(dm.status)}">${esc(dm.status)}</span>
+            </div>
+          `).join('')
+        : '<div class="admin-card mono" style="color:var(--gray-400)">NO DEMOS SUBMITTED UNDER THIS ACCOUNT YET.</div>';
+    } catch {
+      relBox.innerHTML = '<div class="mono">Failed to load catalog.</div>';
+    }
+  }
+  document.getElementById('refreshCatalogBtn').addEventListener('click', loadMyCatalog);
+
+  // ------------------------------------------------------------------ INITIALIZE APPLICATION
+  const nowYear = String(new Date().getFullYear());
+  document.getElementById('footerYear').textContent = nowYear;
+  const pyInit = document.getElementById('pYearInput');
+  const cyInit = document.getElementById('cYearInput');
+  if (pyInit) pyInit.value = nowYear;
+  if (cyInit) cyInit.value = nowYear;
+
+  applyLang();
+  renderCatalogs();
+
+  Promise.all([loadSiteData(), checkSession()]).then(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (window.location.pathname.toLowerCase() === '/releaseform' || params.get('standalone') === '1') {
+      document.documentElement.classList.add('standalone-mode');
+    }
+    if (params.get('login') === 'admin' || window.location.pathname === '/login') {
+      if (currentUser && currentUser.role === 'admin') {
+        switchTab('admin', true, false);
+        return;
+      }
+      openLoginModal();
+    }
+    let initialTab = params.get('tab') || PATH_TO_TAB[window.location.pathname] || 'home';
+    if (initialTab === 'admin' && (!currentUser || currentUser.role !== 'admin')) {
+      initialTab = 'home';
+      openLoginModal();
+    }
+    if (initialTab === 'release-form' && (!currentUser || !['artist', 'admin'].includes(currentUser.role))) {
+      openLoginModal();
+    }
+    switchTab(initialTab, false, false);
+    requestAnimationFrame(syncNavGlider);
+  });
+})();

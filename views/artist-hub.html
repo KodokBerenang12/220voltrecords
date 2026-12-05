@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARTIST HUB • Two-Twenty Volt Records</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=1" />
+  <link rel="stylesheet" href="/css/style.css?v=42" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="/" class="brand-logo">
+        <img src="/assets/logo-white.png" alt="Two-Twenty Volt Records" width="36" height="36" />
+        <span class="brand-region">TWO-TWENTY VOLT<br/>ARTIST HUB</span>
+      </a>
+
+      <nav class="nav-tabs" id="hubTabs">
+        <button type="button" class="nav-tab active" data-htab="catalog">CATALOG &amp; ANALYTICS</button>
+        <a href="/releaseform" target="_blank" rel="noreferrer" class="nav-tab">MUSIC DISTRIBUTION ↗</a>
+        <button type="button" class="nav-tab" data-htab="oac">SUBMIT OAC</button>
+        <button type="button" class="nav-tab" data-htab="mv">SUBMIT MV</button>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="/" class="top-chip">MAIN SITE ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-shell">
+    <div class="container">
+      <!-- 1. CATALOG & ANALYTICS -->
+      <section class="subview-panel active" id="htab-catalog">
+        <div class="portal-topbar">
+          <div>
+            <div class="section-eyebrow">ARTIST HUB // CATALOG &amp; STREAMING ANALYTICS</div>
+            <h1 class="section-title" style="margin-bottom:6px">CATALOG &amp; ANALYTICS</h1>
+            <div class="mono" id="hubAccountInfo" style="color:var(--gray-400)">LOADING...</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="hubRefreshBtn">REFRESH</button>
+        </div>
+
+        <div class="admin-kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+          <div class="admin-kpi"><div class="num" id="catTotalStreams">0</div><div class="mono">TOTAL STREAMS</div></div>
+          <div class="admin-kpi"><div class="num" id="catTotalListeners">0</div><div class="mono">LISTENERS</div></div>
+          <div class="admin-kpi"><div class="num" id="catTotalSaves">0</div><div class="mono">SAVES</div></div>
+          <div class="admin-kpi"><div class="num" id="catTotalReleases">0</div><div class="mono">RELEASES</div></div>
+          <div class="admin-kpi"><div class="num" id="catTotalDemos">0</div><div class="mono">SUBMITTED DEMOS</div></div>
+        </div>
+
+        <div class="mono" style="color:var(--white);margin-bottom:12px">MY RELEASES &amp; STREAMING ANALYTICS</div>
+        <div id="catalogMyReleasesList" style="margin-bottom:34px"></div>
+
+        <div class="mono" style="color:var(--white);margin-bottom:12px">MY SUBMITTED DEMOS</div>
+        <div id="catalogMyDemosList"></div>
+      </section>
+
+      <!-- 2. SUBMIT OAC -->
+      <section class="subview-panel" id="htab-oac">
+        <div class="form-card" style="max-width:780px;margin-bottom:28px">
+          <div class="section-eyebrow">YOUTUBE // OFFICIAL ARTIST CHANNEL</div>
+          <h2 class="section-title" style="font-size:2.4rem;margin-bottom:12px">SUBMIT OAC REQUEST</h2>
+          <p style="color:var(--gray-300);font-size:0.9rem;margin-bottom:20px">
+            Request verification to merge your personal YouTube channel and Topic channel into an Official Artist Channel (OAC).
+          </p>
+          <div id="oacAlert" class="alert-box"></div>
+          <form id="oacForm">
+            <div class="field"><label>ARTIST NAME <span class="req">* REQUIRED</span></label><input type="text" class="input" name="artistName" required /></div>
+            <div class="field"><label>YOUTUBE CHANNEL URL <span class="req">* REQUIRED</span></label><input type="url" class="input" name="channelUrl" placeholder="https://youtube.com/@..." required /></div>
+            <div class="field"><label>YOUTUBE TOPIC CHANNEL URL <span class="req">* REQUIRED</span></label><input type="url" class="input" name="topicUrl" placeholder="https://youtube.com/channel/..." required /></div>
+            <div class="field"><label>NOTES (OPTIONAL)</label><textarea class="textarea" name="notes" style="min-height:74px"></textarea></div>
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px">SUBMIT OAC REQUEST ↗</button>
+          </form>
+        </div>
+        <div class="mono" style="color:var(--white);margin-bottom:10px">MY OAC REQUESTS &amp; STATUS</div>
+        <div id="hubOacList"></div>
+      </section>
+
+      <!-- 3. SUBMIT MV (DISTROVID / SYMPHONIC VIDEO DISTRIBUTION STANDARD, NO VEVO) -->
+      <section class="subview-panel" id="htab-mv">
+        <div class="form-card" style="max-width:860px;margin-bottom:28px">
+          <div class="section-eyebrow">DISTROVID &amp; SYMPHONIC STANDARD // VIDEO DISTRIBUTION</div>
+          <h2 class="section-title" style="font-size:2.4rem;margin-bottom:12px">SUBMIT MUSIC VIDEO</h2>
+          <p style="color:var(--gray-300);font-size:0.9rem;margin-bottom:20px">
+            Distribute your official Music Video to Spotify, Apple Music, and Two-Twenty Volt Records YouTube Channel.
+          </p>
+          <div id="mvSubAlert" class="alert-box"></div>
+          <form id="mvSubForm">
+            <div class="field-grid">
+              <div class="field"><label>VIDEO TITLE <span class="req">* REQUIRED</span></label><input type="text" class="input" name="title" placeholder="e.g. OVERLOAD (Official Music Video)" required /></div>
+              <div class="field"><label>PRIMARY ARTIST <span class="req">* REQUIRED</span></label><input type="text" class="input" name="artist" required /></div>
+            </div>
+            <div class="field-grid">
+              <div class="field"><label>FEATURING ARTIST(S) (OPTIONAL)</label><input type="text" class="input" name="featuring" placeholder="Optional" /></div>
+              <div class="field"><label>DIRECTOR / PRODUCTION CREDITS</label><input type="text" class="input" name="director" placeholder="Director / Production house" /></div>
+            </div>
+            <div class="field-grid">
+              <div class="field"><label>GENRE</label><input type="text" class="input" name="genre" placeholder="Hip-Hop / R&amp;B / Electronic" /></div>
+              <div class="field"><label>EXPLICIT &amp; ISRC (OPTIONAL)</label><div style="display:grid;grid-template-columns:120px 1fr;gap:8px"><select class="select" name="explicit"><option value="no">Clean</option><option value="yes">Explicit</option></select><input type="text" class="input" name="isrc" placeholder="Video ISRC (Optional)" /></div></div>
+            </div>
+            <div class="field-grid">
+              <div class="field"><label>MASTER VIDEO LINK (DRIVE / DROPBOX / YOUTUBE) <span class="req">* REQUIRED</span></label><input type="url" class="input" name="videoUrl" placeholder="https://..." required /></div>
+              <div class="field"><label>TARGET RELEASE DATE</label><input type="date" class="input" name="releaseDate" /></div>
+            </div>
+            <div class="field">
+              <label>
+                <span>TARGET VIDEO PLATFORMS</span>
+                <button type="button" class="mono" id="mvToggleAllPlatBtn" style="color:var(--white);text-decoration:underline">SELECT ALL</button>
+              </label>
+              <div class="check-grid" id="mvPlatformsGrid">
+                <label class="check-card"><input type="checkbox" value="Spotify" checked /><span>Spotify</span></label>
+                <label class="check-card"><input type="checkbox" value="Apple Music" checked /><span>Apple Music</span></label>
+                <label class="check-card"><input type="checkbox" value="YouTube Channel Two-Twenty Volt Records" checked /><span>YouTube Channel Two-Twenty Volt Records</span></label>
+              </div>
+            </div>
+            <div class="field"><label>NOTES (OPTIONAL)</label><textarea class="textarea" name="notes" style="min-height:74px"></textarea></div>
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px">SUBMIT MUSIC VIDEO ↗</button>
+          </form>
+        </div>
+        <div class="mono" style="color:var(--white);margin-bottom:10px">MY MUSIC VIDEO SUBMISSIONS &amp; STATUS</div>
+        <div id="hubMvList"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+      const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const fmtDate = iso => { try { return new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }); } catch { return iso; } };
+
+      async function api(url, body) {
+        const r = await fetch(url, {
+          method: body ? 'POST' : 'GET',
+          headers: body ? { 'Content-Type': 'application/json' } : {},
+          credentials: 'same-origin',
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || 'Request failed');
+        return d;
+      }
+
+      document.getElementById('hubTabs').addEventListener('click', e => {
+        const btn = e.target.closest('[data-htab]');
+        if (!btn) return;
+        const t = btn.dataset.htab;
+        document.querySelectorAll('#hubTabs .nav-tab').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.subview-panel').forEach(p => p.classList.toggle('active', p.id === 'htab-' + t));
+      });
+
+      async function loadHub() {
+        const me = await api('/api/me');
+        if (!me.user) { window.location.href = '/'; return; }
+        document.getElementById('hubAccountInfo').textContent = `${me.user.name.toUpperCase()} (@${me.user.username}) // ${me.user.division || 'Two-Twenty Volt Records'}`;
+        const d = await api('/api/my-catalog');
+        const rels = d.releases || [];
+        const demos = d.demos || [];
+        let st = 0, ls = 0, sv = 0;
+        rels.forEach(r => { const a = r.analytics || {}; st += Number(a.streams) || 0; ls += Number(a.listeners) || 0; sv += Number(a.saves) || 0; });
+        document.getElementById('catTotalStreams').textContent = st.toLocaleString();
+        document.getElementById('catTotalListeners').textContent = ls.toLocaleString();
+        document.getElementById('catTotalSaves').textContent = sv.toLocaleString();
+        document.getElementById('catTotalReleases').textContent = String(rels.length);
+        document.getElementById('catTotalDemos').textContent = String(demos.length);
+
+        document.getElementById('catalogMyReleasesList').innerHTML = rels.length
+          ? rels.map(r => {
+              const an = r.analytics || {};
+              return `
+                <div class="admin-card" style="display:grid;grid-template-columns:84px 1fr;gap:18px;align-items:center">
+                  <img src="/files/${esc(r.cover)}" alt="${esc(r.releaseTitle)}" style="width:84px;height:84px;object-fit:cover;border:1px solid var(--line)" />
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                      <div class="mono" style="color:var(--gray-400);font-size:0.66rem">${esc(r.code)} • ${esc(r.releaseType)} (${r.tracks} TRACKS) • ${esc(r.releaseDate)}</div>
+                      <span class="status-pill ${esc(r.status)}">${esc(r.status)}</span>
+                    </div>
+                    <div style="font-family:var(--font-display);font-size:2rem;line-height:1;margin:4px 0">${esc(r.primaryArtist)} : ${esc(r.releaseTitle)}</div>
+                    <div class="detail-meta-grid" style="margin:8px 0 0;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
+                      <div class="meta-kv"><span class="k">STREAMS</span><span class="v">${Number(an.streams || 0).toLocaleString()}</span></div>
+                      <div class="meta-kv"><span class="k">LISTENERS</span><span class="v">${Number(an.listeners || 0).toLocaleString()}</span></div>
+                      <div class="meta-kv"><span class="k">SAVES</span><span class="v">${Number(an.saves || 0).toLocaleString()}</span></div>
+                      <div class="meta-kv"><span class="k">PLAYLISTS</span><span class="v">${Number(an.playlists || 0).toLocaleString()}</span></div>
+                      <div class="meta-kv"><span class="k">TOP DSP</span><span class="v">${esc(an.topPlatform || 'Spotify')}</span></div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : '<div class="admin-card mono" style="color:var(--gray-400)">NO RELEASES SUBMITTED YET.</div>';
+
+        document.getElementById('catalogMyDemosList').innerHTML = demos.length
+          ? demos.map(dm => `
+              <div class="admin-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+                <div>
+                  <div class="mono" style="color:var(--gray-400);font-size:0.65rem">${esc(dm.code)} • ${esc(dm.division)} • ${fmtDate(dm.createdAt)}</div>
+                  <div style="font-family:var(--font-display);font-size:1.85rem;line-height:1;margin:4px 0">${esc(dm.artistName)} : ${esc(dm.title)}</div>
+                  ${dm.adminNote ? `<div style="font-size:0.82rem;color:var(--gray-300)"><strong>A&amp;R Note:</strong> ${esc(dm.adminNote)}</div>` : ''}
+                </div>
+                <span class="status-pill ${esc(dm.status)}">${esc(dm.status)}</span>
+              </div>
+            `).join('')
+          : '<div class="admin-card mono" style="color:var(--gray-400)">NO DEMOS SUBMITTED UNDER THIS ACCOUNT YET.</div>';
+      }
+
+      document.getElementById('hubRefreshBtn').addEventListener('click', loadHub);
+
+      async function loadHubSubmissions() {
+        try {
+          const s = await api('/api/artist-hub/my-submissions');
+          const oac = s.oac || [];
+          const mvs = s.mvs || [];
+          document.getElementById('hubOacList').innerHTML = oac.length
+            ? oac.map(o => `
+                <div class="admin-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+                  <div>
+                    <div class="mono" style="color:var(--gray-400);font-size:0.65rem">${fmtDate(o.createdAt)}</div>
+                    <div style="font-family:var(--font-display);font-size:1.8rem;line-height:1;margin:4px 0">${esc(o.artistName)}</div>
+                    <div class="mono" style="font-size:0.66rem;color:var(--gray-300)">Channel: ${esc(o.channelUrl)} • Topic: ${esc(o.topicUrl)}</div>
+                    ${o.adminNote ? `<div style="margin-top:6px;font-size:0.84rem;color:var(--gray-300)"><strong>Admin Note:</strong> ${esc(o.adminNote)}</div>` : ''}
+                  </div>
+                  <span class="status-pill ${esc(o.status)}">${esc(o.status)}</span>
+                </div>
+              `).join('')
+            : '<div class="admin-card mono" style="color:var(--gray-400)">NO OAC REQUESTS YET.</div>';
+
+          document.getElementById('hubMvList').innerHTML = mvs.length
+            ? mvs.map(m => `
+                <div class="admin-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+                  <div>
+                    <div class="mono" style="color:var(--gray-400);font-size:0.65rem">${fmtDate(m.createdAt)} • PLATFORMS: ${esc((m.platforms || []).join(', ') || '-')}</div>
+                    <div style="font-family:var(--font-display);font-size:1.85rem;line-height:1;margin:4px 0">${esc(m.artist)} : ${esc(m.title)}</div>
+                    ${m.adminNote ? `<div style="margin-top:6px;font-size:0.84rem;color:var(--gray-300)"><strong>Admin Note:</strong> ${esc(m.adminNote)}</div>` : ''}
+                  </div>
+                  <span class="status-pill ${esc(m.status)}">${esc(m.status)}</span>
+                </div>
+              `).join('')
+            : '<div class="admin-card mono" style="color:var(--gray-400)">NO MUSIC VIDEO SUBMISSIONS YET.</div>';
+        } catch {}
+      }
+
+      document.getElementById('mvToggleAllPlatBtn').addEventListener('click', () => {
+        const boxes = Array.from(document.querySelectorAll('#mvPlatformsGrid input[type="checkbox"]'));
+        const all = boxes.every(b => b.checked);
+        boxes.forEach(b => { b.checked = !all; });
+      });
+
+      document.getElementById('oacForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const f = e.target;
+        const al = document.getElementById('oacAlert');
+        try {
+          await api('/api/artist-hub/oac', {
+            artistName: f.artistName.value.trim(),
+            channelUrl: f.channelUrl.value.trim(),
+            topicUrl: f.topicUrl.value.trim(),
+            notes: f.notes.value.trim(),
+          });
+          f.reset();
+          al.className = 'alert-box show success';
+          al.textContent = '✓ OAC request submitted successfully!';
+          loadHubSubmissions();
+        } catch (err) {
+          al.className = 'alert-box show error';
+          al.textContent = err.message;
+        }
+      });
+
+      document.getElementById('mvSubForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const f = e.target;
+        const al = document.getElementById('mvSubAlert');
+        const platforms = Array.from(document.querySelectorAll('#mvPlatformsGrid input:checked')).map(c => c.value);
+        try {
+          await api('/api/artist-hub/mv', {
+            title: f.title.value.trim(),
+            artist: f.artist.value.trim(),
+            featuring: f.featuring.value.trim(),
+            director: f.director.value.trim(),
+            genre: f.genre.value.trim(),
+            explicit: f.explicit.value,
+            isrc: f.isrc.value.trim(),
+            platforms,
+            videoUrl: f.videoUrl.value.trim(),
+            releaseDate: f.releaseDate.value,
+            notes: f.notes.value.trim(),
+          });
+          f.reset();
+          al.className = 'alert-box show success';
+          al.textContent = '✓ Music Video submitted successfully!';
+          loadHubSubmissions();
+        } catch (err) {
+          al.className = 'alert-box show error';
+          al.textContent = err.message;
+        }
+      });
+
+      loadHub();
+      loadHubSubmissions();
+    })();
+  </script>
+</body>
+</html>

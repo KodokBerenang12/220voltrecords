@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Two-Twenty Volt Records • Official Music Label</title>
+  <meta name="description" content="Two-Twenty Volt Records &amp; Haze Division. Independent Urban, Hip-Hop, R&amp;B &amp; Electronic Music Label, Global DSP Distribution &amp; A&amp;R Demo Portal." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=140" />
+  <link rel="stylesheet" href="/css/style.css?v=140" />
+  <script>
+    if (window.location.pathname.toLowerCase() === '/releaseform' || new URLSearchParams(window.location.search).get('standalone') === '1') {
+      document.documentElement.classList.add('standalone-mode');
+    }
+  </script>
+</head>
+<body>
+
+  <!-- =====================================================================
+       COMPACT STICKY NAVIGATION BAR
+       ===================================================================== -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="/" class="brand-logo" data-goto="home" aria-label="Two-Twenty Volt Records Home">
+        <img src="/assets/logo-white.png" alt="Two-Twenty Volt Records Logo" width="44" height="44" decoding="async" />
+        <span class="brand-region">TWO-TWENTY VOLT<br/>RECORDS</span>
+      </a>
+
+      <nav class="nav-tabs" id="mainNavTabs" aria-label="Primary Navigation">
+        <button type="button" class="nav-tab active" data-tab="home" data-i18n="nav_home">HOME</button>
+        <button type="button" class="nav-tab" data-tab="releases" data-i18n="nav_releases">RELEASES</button>
+        <button type="button" class="nav-tab" data-tab="artists" data-i18n="nav_artists">ARTISTS</button>
+        <button type="button" class="nav-tab" data-tab="about" data-i18n="nav_about">ABOUT</button>
+        <button type="button" class="nav-tab" data-tab="contact" data-i18n="nav_contact">CONTACT</button>
+        <button type="button" class="nav-tab" data-tab="demo" data-i18n="nav_demo">SEND DEMO</button>
+        <!-- Hidden unless logged in with Artist account; opens in new tab -->
+        <a href="/artist-hub" target="_blank" rel="noreferrer" class="nav-tab" id="navCatalogTab" style="display:none">
+          <span>ARTIST HUB ↗</span>
+        </a>
+        <!-- Hidden from public/artist tabs, shown ONLY when logged in as Admin; opens in new tab -->
+        <a href="/admin" target="_blank" rel="noreferrer" class="nav-tab" id="navAdminTab" style="display:none">
+          <span>LABEL ADMIN CONSOLE ↗</span>
+        </a>
+        <span class="nav-glider" id="navGlider" aria-hidden="true"></span>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="top-chip lang-chip" id="langToggle" title="Switch Language" aria-label="Switch Language">
+          <span class="lang-opt" data-lang-ind="id" title="Bahasa Indonesia">
+            <svg width="18" height="12" viewBox="0 0 18 12"><rect width="18" height="6" fill="#CE1126"/><rect y="6" width="18" height="6" fill="#FFFFFF"/></svg>
+          </span>
+          <span class="lang-sep">/</span>
+          <span class="lang-opt active" data-lang-ind="en" title="English">
+            <svg width="18" height="12" viewBox="0 0 60 40"><clipPath id="uk1"><rect width="60" height="40"/></clipPath><g clip-path="url(#uk1)"><rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="13"/><path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="8"/></g></svg>
+          </span>
+        </button>
+
+        <div class="nav-account-slot" id="navUserArea">
+          <button type="button" class="top-chip account-login-chip" id="openLoginModalBtn" data-i18n="nav_login">LOGIN</button>
+        </div>
+
+        <button type="button" class="mobile-toggle" id="mobileMenuBtn" aria-label="Toggle Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-viewport" id="stageViewport">
+    <!-- ===================================================================
+         TAB 1: HOME
+         =================================================================== -->
+    <section class="tab-panel active" id="panel-home" data-panel-index="0">
+      <!-- HERO -->
+      <div class="hero">
+        <div class="hero-bg">
+          <img src="/assets/img/hero.jpg" id="heroBgImg" alt="Two-Twenty Volt Records Stage" fetchpriority="high" decoding="async" />
+        </div>
+        <div class="container hero-content">
+          <div class="hero-grid">
+            <div>
+              <h1 class="hero-title" data-i18n-html="hero_title">
+                PURE VOLTAGE.<br/>
+                <span class="stroke-text">NO COMPROMISE.</span>
+              </h1>
+              <p class="hero-sub" data-i18n="hero_sub">
+                Rumah bagi generasi baru Hip-Hop, R&amp;B, Drill, dan Electronic. Two-Twenty Volt Records bersama Haze Division membangun kultur, mendistribusikan karya ke seluruh dunia, dan mengangkat talenta orisinal ke panggung global.
+              </p>
+              <div class="hero-ctas">
+                <button type="button" class="btn btn-primary" data-goto="demo">
+                  <span data-i18n="btn_send_demo_hero">SEND DEMO</span>
+                  <span>↗</span>
+                </button>
+                <button type="button" class="btn btn-outline" data-goto="releases" data-i18n="btn_explore_releases">
+                  EXPLORE RELEASES
+                </button>
+                <button type="button" class="btn btn-outline" id="heroArtistPortalBtn" data-goto="release-form" style="display:none" data-i18n="btn_artist_portal">
+                  RELEASE FORM
+                </button>
+              </div>
+            </div>
+
+            <!-- DYNAMIC FEATURED DROP SPOTLIGHT -->
+            <aside class="hero-spotlight" id="heroSpotlightBox" aria-label="Featured Release"></aside>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROTATING SPOTLIGHT BANNER (TEXT + OPTIONAL PNG) -->
+      <div class="rotating-spotlight" id="rotatingSpotlight" aria-live="polite">
+        <div class="container rotating-spotlight-inner">
+          <img id="rotatingSpotlightPng" src="" alt="" class="rotating-spotlight-png" style="display:none" />
+          <div class="rotating-spotlight-text-wrap">
+            <span class="mono rotating-spotlight-text" id="rotatingSpotlightText">TWO-TWENTY VOLT RECORDS • OFFICIAL MUSIC LABEL</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MUSIC VIDEO SPOTLIGHT (FULL-BLEED CINEMATIC BACKGROUND + IN-FRAME DOCK) -->
+      <section class="mv-cinema-section" id="mvSpotlightSection" style="display:none">
+        <div class="mv-embed-wrap mv-cinema-stage" id="mvEmbedWrap">
+          <div id="mvPlayerSlot" class="mv-bg-player-slot">
+            <div class="mv-mini-drag-overlay" id="mvMiniDragBar" title="Geser Mini Player"></div>
+            <button type="button" class="mv-mini-close" id="mvMiniCloseBtn" title="Tutup &amp; Pause">✕</button>
+            <div id="ytSpotlightPlayerEl" style="width:100%;height:100%"></div>
+          </div>
+          <div class="mv-cinema-scrim" id="mvCinemaScrim"></div>
+
+          <div class="mv-frame-header" id="mvFrameHeader">
+            <div class="mono" id="mvSpotlightArtist" style="color:var(--gray-300);font-size:0.95rem;font-weight:700;text-transform:none;letter-spacing:0.02em">KAZE</div>
+            <h2 class="mv-frame-title" id="mvSpotlightTitle">OVERLOAD (OFFICIAL VIDEO)</h2>
+            <a href="#" target="_blank" rel="noreferrer" class="mv-watch-pill" id="mvWatchNowBtn">▶ WATCH NOW ↗</a>
+          </div>
+
+          <div class="mv-inframe-dock" id="mvGalleryWrap" style="display:none">
+            <div class="mono" style="color:var(--gray-300);font-size:0.64rem;margin-bottom:8px" data-i18n="mv_more_videos">MORE MUSIC VIDEOS</div>
+            <div class="mv-grid mv-dock-grid" id="mvGalleryGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LATEST RELEASES ROTATION -->
+      <div class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-eyebrow">LATEST DROPS // OFFICIAL CATALOG</div>
+              <h2 class="section-title" data-i18n="sec_latest_releases">FRESH RELEASES</h2>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-goto="releases" data-i18n="btn_view_all_releases">
+              VIEW ALL RELEASES ↗
+            </button>
+          </div>
+          <div class="releases-grid" id="homeReleasesGrid"></div>
+        </div>
+      </div>
+
+      <!-- ROSTER HIGHLIGHT -->
+      <div class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-eyebrow">TWO-TWENTY VOLT RECORDS &amp; HAZE DIVISION</div>
+              <h2 class="section-title" data-i18n="sec_roster">OFFICIAL ARTISTS</h2>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-goto="artists" data-i18n="btn_view_all_artists">
+              FULL ROSTER ↗
+            </button>
+          </div>
+          <div class="artists-grid" id="homeArtistsGrid"></div>
+        </div>
+      </div>
+
+      <!-- STARK WHITE INVERTED SEND DEMO CALLOUT (USES BLACK LOGO) -->
+      <div class="demo-banner">
+        <div class="container demo-banner-inner">
+          <div class="demo-banner-logo">
+            <img src="/assets/logo-black.png" alt="Two-Twenty Volt Records Logo" loading="lazy" decoding="async" />
+          </div>
+          <div>
+            <div class="mono" style="color:#444;margin-bottom:6px">A&amp;R SCOUTING // OPEN SUBMISSION</div>
+            <h2 data-i18n="banner_demo_title" style="font-weight:900">GOT THE VOLTAGE? SEND YOUR DEMO.</h2>
+            <p data-i18n="banner_demo_desc">
+              Tim A&amp;R Two-Twenty Volt Records dan Haze Division mendengarkan setiap kiriman demo secara langsung. Cukup lengkapi profil singkat, kontak aktif, dan unggah file audio terbaikmu.
+            </p>
+          </div>
+          <div>
+            <button type="button" class="btn btn-dark" data-goto="demo">
+              <span data-i18n="cta_send_demo_now">SEND DEMO NOW</span>
+              <span>↗</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 2: RELEASES CATALOG
+         =================================================================== -->
+    <section class="tab-panel" id="panel-releases" data-panel-index="1">
+      <div class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-eyebrow">TWO-TWENTY VOLT RECORDS // DISCOGRAPHY</div>
+              <h1 class="section-title" data-i18n="nav_releases">RELEASES</h1>
+            </div>
+            <div class="filter-bar" id="releaseTypeFilter">
+              <button type="button" class="filter-chip active" data-rtype="ALL">ALL</button>
+              <button type="button" class="filter-chip" data-rtype="SINGLE">SINGLES</button>
+              <button type="button" class="filter-chip" data-rtype="EP">EP</button>
+              <button type="button" class="filter-chip" data-rtype="ALBUM">ALBUMS</button>
+            </div>
+          </div>
+          <div class="releases-grid motion-surface" id="catalogReleasesGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 3: ARTISTS ROSTER (TWO-TWENTY VOLT RECORDS & HAZE DIVISION ONLY)
+         =================================================================== -->
+    <section class="tab-panel" id="panel-artists" data-panel-index="2">
+      <div class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-eyebrow">IMPRINT DIVISIONS // OFFICIAL ROSTER</div>
+              <h1 class="section-title" data-i18n="nav_artists">ARTISTS</h1>
+            </div>
+            <div class="filter-bar" id="artistDivisionFilter">
+              <button type="button" class="filter-chip active" data-division="ALL">ALL ROSTER</button>
+              <button type="button" class="filter-chip" data-division="Two-Twenty Volt Records">TWO-TWENTY VOLT RECORDS</button>
+              <button type="button" class="filter-chip" data-division="Haze Division">HAZE DIVISION</button>
+            </div>
+          </div>
+          <div class="artists-grid motion-surface" id="fullArtistsGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 4: ABOUT TWO-TWENTY VOLT RECORDS
+         =================================================================== -->
+    <section class="tab-panel" id="panel-about" data-panel-index="3">
+      <div class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-eyebrow" id="aboutEyebrow">MANIFESTO // LABEL PROFILE</div>
+              <h1 class="section-title" id="aboutTitle">ABOUT TWO-TWENTY VOLT RECORDS</h1>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-goto="demo">SEND DEMO ↗</button>
+          </div>
+
+          <div class="about-grid">
+            <div class="about-copy">
+              <p class="about-lead" id="aboutLead"></p>
+              <p id="aboutPara1"></p>
+              <p id="aboutPara2"></p>
+              <div style="margin-top:32px;display:flex;gap:12px;flex-wrap:wrap">
+                <button type="button" class="btn btn-primary" data-goto="demo">SUBMIT YOUR DEMO ↗</button>
+                <button type="button" class="btn btn-outline" data-goto="artists">MEET THE ROSTER</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="stats-grid" id="aboutStatsGrid"></div>
+
+              <div style="margin-top:24px;border:1px solid var(--line);padding:24px;background:var(--obsidian)">
+                <div class="mono" id="aboutHqTitle" style="color:var(--gray-400);margin-bottom:8px">HEADQUARTERS &amp; BUSINESS INQUIRIES</div>
+                <p id="aboutHqDesc" style="font-size:0.92rem;color:var(--gray-300);margin-bottom:10px"></p>
+                <div class="mono" id="aboutHqContact" style="color:var(--white)"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 4B: CONTACT
+         =================================================================== -->
+    <section class="tab-panel" id="panel-contact" data-panel-index="4">
+      <div class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-eyebrow" data-i18n="contact_eyebrow">OFFICIAL INQUIRIES // DIRECT EMAIL</div>
+              <h1 class="section-title" data-i18n="contact_title">CONTACT US</h1>
+            </div>
+          </div>
+          <div class="contact-hero-box">
+            <div class="mono" style="color:var(--gray-400);margin-bottom:10px" data-i18n="contact_kicker">TWO-TWENTY VOLT RECORDS &amp; HAZE DIVISION</div>
+            <h2 class="contact-email-display" id="contactEmailDisplay">220voltrecords@gmail.com</h2>
+            <p style="color:var(--gray-300);max-width:560px;margin:14px 0 26px" id="contactSubtitleDisplay" data-i18n="contact_sub">
+              For A&amp;R, Booking, Brand Partnerships, Sync Licensing &amp; Press Inquiries
+            </p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <a href="mailto:220voltrecords@gmail.com" id="contactMailtoBtn" class="btn btn-primary" data-i18n="contact_btn_send">SEND EMAIL ↗</a>
+              <button type="button" class="btn btn-outline" id="copyContactEmailBtn" data-i18n="contact_btn_copy">COPY EMAIL</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 5: SEND DEMO (PUBLIC A&R PORTAL)
+         =================================================================== -->
+    <section class="tab-panel" id="panel-demo" data-panel-index="5">
+      <div class="portal-shell">
+        <div class="container">
+          <div class="form-layout">
+            <!-- LEFT EDITORIAL INFO -->
+            <div class="form-sidebar">
+              <div class="section-eyebrow">A&amp;R SUBMISSION // PUBLIC ACCESS</div>
+              <h1 class="section-title" style="margin-bottom:18px" data-i18n="demo_page_title">SEND YOUR DEMO</h1>
+              <p style="color:var(--gray-300);margin-bottom:28px;font-size:0.96rem" data-i18n="demo_page_desc">
+                Kirimkan rekaman demo terbaikmu langsung ke meja kurasi A&amp;R Two-Twenty Volt Records dan Haze Division. Lengkapi nama artist, kontak aktif, dan unggah file audionya.
+              </p>
+
+              <div style="border:1px solid var(--line);background:var(--obsidian);padding:22px;margin-bottom:20px">
+                <div class="mono" style="color:var(--white);margin-bottom:12px" data-i18n="ar_rules_title">A&amp;R CURATION GUIDELINES</div>
+                <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;font-size:0.86rem;color:var(--gray-300)" data-i18n-html="ar_rules_list">
+                  <li>01. Provide your artist/project name and at least <strong>one active contact</strong> (WhatsApp, Instagram, Discord, or Email).</li>
+                  <li>02. Select your target division between <strong>Two-Twenty Volt Records</strong> or <strong>Haze Division</strong> based on your sound.</li>
+                  <li>03. Submissions must be original works and not bound by an exclusive contract with another label.</li>
+                  <li>04. Supported audio formats: <strong>MP3, WAV, FLAC, M4A, AAC, OGG, AIFF</strong> (Max. 80 MB).</li>
+                </ul>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--line)">
+                <img src="/assets/logo-white.png" alt="Two-Twenty Volt Records" style="height:32px;width:auto" loading="lazy" decoding="async" />
+                <div class="mono" style="color:var(--gray-400);font-size:0.68rem">
+                  EVERY TRACK IS REVIEWED BY HUMAN EARS.<br/>TWO-TWENTY VOLT RECORDS &amp; HAZE DIVISION A&amp;R.
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT DEMO FORM -->
+            <div class="form-card">
+              <div id="demoAlert" class="alert-box" role="alert"></div>
+
+              <form id="demoForm" novalidate>
+                <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0" />
+                <input type="hidden" name="durationSec" id="demoDurationSec" value="0" />
+
+                <!-- 1. IDENTITAS PENGIRIM -->
+                <div class="form-step-block">
+                  <div class="step-label">
+                    <span class="step-num">01</span>
+                    <div>
+                      <div class="step-title" data-i18n="demo_step1_title">ARTIST PROFILE &amp; TARGET DIVISION</div>
+                      <div class="mono" style="color:var(--gray-400);font-size:0.65rem" data-i18n="demo_step1_sub">ARTIST IDENTITY FOR A&amp;R TEAM</div>
+                    </div>
+                  </div>
+
+                  <div class="field-grid">
+                    <div class="field">
+                      <label for="demoArtistName" data-i18n-html="demo_lbl_artist">ARTIST / STAGE NAME <span class="req">* REQUIRED</span></label>
+                      <input type="text" class="input" id="demoArtistName" name="artistName" placeholder="Stage name / band / producer..." required maxlength="120" />
+                    </div>
+                    <div class="field">
+                      <label for="demoDivision" data-i18n="demo_lbl_div">TARGET LABEL DIVISION</label>
+                      <select class="select" id="demoDivision" name="division">
+                        <option value="Two-Twenty Volt Records">Two-Twenty Volt Records</option>
+                        <option value="Haze Division">Haze Division</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="field-grid">
+                    <div class="field">
+                      <label for="demoGenre" data-i18n="demo_lbl_genre">MUSIC GENRE</label>
+                      <input type="text" class="input" id="demoGenre" name="genre" placeholder="e.g. Hip-Hop, Dark R&amp;B, UK Garage, Drill" maxlength="100" />
+                    </div>
+                    <div class="field">
+                      <label for="demoBpm" data-i18n="demo_lbl_bpm">TEMPO / BPM (OPTIONAL)</label>
+                      <input type="text" class="input" id="demoBpm" name="bpm" placeholder="e.g. 140 BPM" maxlength="20" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 2. KONTAK WA / IG / DC / EMAIL -->
+                <div class="form-step-block">
+                  <div class="step-label">
+                    <span class="step-num">02</span>
+                    <div>
+                      <div class="step-title" data-i18n="demo_step2_title">ACTIVE CONTACT (WHATSAPP / INSTAGRAM / DISCORD / EMAIL)</div>
+                      <div class="mono" style="color:var(--gray-400);font-size:0.65rem" data-i18n="demo_step2_sub">PROVIDE AT LEAST ONE ACTIVE CONTACT *</div>
+                    </div>
+                  </div>
+
+                  <div class="field-grid">
+                    <div class="field">
+                      <label for="demoWa">WHATSAPP</label>
+                      <div class="contact-input-wrap">
+                        <span class="contact-prefix" title="WhatsApp" aria-hidden="true">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                        </span>
+                        <input type="tel" id="demoWa" name="whatsapp" placeholder="0812xxxxxxxx / +62..." autocomplete="tel" />
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label for="demoIg">INSTAGRAM</label>
+                      <div class="contact-input-wrap">
+                        <span class="contact-prefix" title="Instagram" aria-hidden="true">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                        </span>
+                        <input type="text" id="demoIg" name="instagram" placeholder="@username" />
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label for="demoDc">DISCORD</label>
+                      <div class="contact-input-wrap">
+                        <span class="contact-prefix" title="Discord" aria-hidden="true">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        </span>
+                        <input type="text" id="demoDc" name="discord" placeholder="username_discord" />
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label for="demoEmail">EMAIL</label>
+                      <div class="contact-input-wrap">
+                        <span class="contact-prefix" title="Email" aria-hidden="true">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                        </span>
+                        <input type="email" id="demoEmail" name="email" placeholder="name@email.com" autocomplete="email" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3. JUDUL, CATATAN & FILE AUDIO DEMO -->
+                <div class="form-step-block">
+                  <div class="step-label">
+                    <span class="step-num">03</span>
+                    <div class="step-title" data-i18n="demo_step3_title">TRACK DETAILS &amp; DEMO AUDIO FILE</div>
+                  </div>
+
+                  <div class="field-grid">
+                    <div class="field">
+                      <label for="demoTitle" data-i18n-html="demo_lbl_title">TRACK / DEMO TITLE <span class="req">* REQUIRED</span></label>
+                      <input type="text" class="input" id="demoTitle" name="title" placeholder="Enter track or demo title..." required maxlength="150" />
+                    </div>
+                    <div class="field">
+                      <label for="demoPortfolio" data-i18n="demo_lbl_portfolio">PORTFOLIO / SPOTIFY / SOUNDCLOUD LINK (OPTIONAL)</label>
+                      <input type="url" class="input" id="demoPortfolio" name="portfolioLink" placeholder="https://open.spotify.com/... or SoundCloud" />
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="demoMessage" data-i18n="demo_lbl_msg">SHORT NOTE FOR A&amp;R (OPTIONAL)</label>
+                    <textarea class="textarea" id="demoMessage" name="message" style="min-height:74px" placeholder="Briefly describe the track concept, sound references, or project vision..."></textarea>
+                  </div>
+
+                  <div class="dropzone" id="demoDropzone">
+                    <input type="file" id="demoAudio" name="audio" accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,.aiff,audio/*" required />
+                    <div class="dropzone-icon">♫</div>
+                    <div class="dropzone-title" data-i18n="demo_drop_title">Click or drag &amp; drop demo audio file here</div>
+                    <div class="dropzone-sub" data-i18n="demo_drop_sub">MP3 • WAV • FLAC • M4A • AAC • OGG • AIFF (MAX. 80 MB)</div>
+                  </div>
+
+                  <div class="file-preview" id="demoFilePreview">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+                      <span class="mono" id="demoFileName" style="color:var(--white)"></span>
+                      <span class="mono" id="demoFileSize" style="color:var(--gray-400)"></span>
+                    </div>
+                    <audio id="demoAudioPreview" controls preload="metadata"></audio>
+                  </div>
+                </div>
+
+                <div class="progress-wrap" id="demoProgressWrap">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:6px" class="mono">
+                    <span>MENGUNGGAH DEMO...</span>
+                    <span id="demoProgressPct">0%</span>
+                  </div>
+                  <div class="progress-bar"><div class="progress-fill" id="demoProgressFill"></div></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="demoSubmitBtn" style="width:100%">
+                  <span data-i18n="demo_submit_btn">SUBMIT DEMO TO TWO-TWENTY VOLT RECORDS</span>
+                  <span>↗</span>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 5B: ARTIST CATALOG & STREAMING ANALYTICS
+         =================================================================== -->
+    <section class="tab-panel" id="panel-catalog" data-panel-index="6">
+      <div class="portal-shell">
+        <div class="container">
+          <div class="portal-topbar">
+            <div>
+              <div class="section-eyebrow">ARTIST DASHBOARD // RELEASES, DEMOS &amp; ANALYTICS</div>
+              <h1 class="section-title" style="margin-bottom:6px" data-i18n="nav_catalog">CATALOG</h1>
+              <div class="mono" id="catalogAccountInfo" style="color:var(--gray-400)"></div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="refreshCatalogBtn">REFRESH</button>
+          </div>
+
+          <div class="admin-kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+            <div class="admin-kpi">
+              <div class="num" id="catTotalStreams">0</div>
+              <div class="mono">TOTAL STREAMS</div>
+            </div>
+            <div class="admin-kpi">
+              <div class="num" id="catTotalListeners">0</div>
+              <div class="mono">LISTENERS</div>
+            </div>
+            <div class="admin-kpi">
+              <div class="num" id="catTotalSaves">0</div>
+              <div class="mono">SAVES</div>
+            </div>
+            <div class="admin-kpi">
+              <div class="num" id="catTotalReleases">0</div>
+              <div class="mono">RELEASES</div>
+            </div>
+            <div class="admin-kpi">
+              <div class="num" id="catTotalDemos">0</div>
+              <div class="mono">SUBMITTED DEMOS</div>
+            </div>
+          </div>
+
+          <div class="mono" style="color:var(--white);margin-bottom:12px">MY RELEASES &amp; STREAMING ANALYTICS</div>
+          <div id="catalogMyReleasesList" style="margin-bottom:34px"></div>
+
+          <div class="mono" style="color:var(--white);margin-bottom:12px">MY SUBMITTED DEMOS</div>
+          <div id="catalogMyDemosList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 6: ARTIST RELEASE FORM (DISTROKID / SYMPHONIC DISTRIBUTION STANDARD)
+         =================================================================== -->
+    <section class="tab-panel" id="panel-release-form" data-panel-index="7">
+      <div class="portal-shell">
+        <div class="container">
+
+          <!-- GATE FOR DIRECT URL ACCESS WHEN LOGGED OUT / NON-ARTIST -->
+          <div id="releaseGateView">
+            <div class="gate-box" style="text-align:center">
+              <div class="gate-badge">RESTRICTED ACCESS</div>
+              <h1 class="section-title" style="font-size:3rem;margin-bottom:10px">Tidak Ada Akses</h1>
+              <p style="color:var(--gray-300);font-size:0.92rem;margin-bottom:22px">
+                Halaman ini khusus untuk akun Artist resmi Two-Twenty Volt Records.
+              </p>
+              <a href="/" class="btn btn-outline btn-sm">KEMBALI KE BERANDA</a>
+            </div>
+          </div>
+
+          <!-- UNLOCKED ARTIST DISTRIBUTION PORTAL -->
+          <div id="releasePortalView" style="display:none">
+            <div class="portal-topbar">
+              <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+                <a href="/" title="Two-Twenty Volt Records"><img src="/assets/logo-white.png" alt="Two-Twenty Volt Records" style="height:clamp(68px,7vw,92px);width:auto;object-fit:contain" /></a>
+                <div>
+                  <h1 class="section-title" style="margin-bottom:6px" data-i18n="rf_title">RELEASE SUBMISSION PORTAL</h1>
+                  <div class="mono" id="portalWelcomeText" style="color:var(--gray-300)"></div>
+                </div>
+              </div>
+              <div class="filter-bar" style="margin-left:auto;align-items:center">
+                <a href="/" class="filter-chip" data-i18n="nav_home">HOME</a>
+                <button type="button" class="filter-chip active" data-rsub="new" id="subtabNewRelease" data-i18n="rf_sub_new">+ SUBMIT NEW RELEASE</button>
+                <button type="button" class="filter-chip" data-rsub="mine" id="subtabMyReleases" data-i18n="rf_sub_mine">MY RELEASES &amp; STATUS</button>
+                <button type="button" class="filter-chip" data-rsub="pw" id="subtabArtistPw" data-i18n="rf_sub_pw">ACCOUNT PASSWORD</button>
+                <button type="button" class="top-chip lang-chip" id="portalLangBtn" title="Switch Language" style="margin-left:8px">
+                  <span class="lang-opt" data-lang-ind="id" title="Bahasa Indonesia">
+                    <svg width="18" height="12" viewBox="0 0 18 12"><rect width="18" height="6" fill="#CE1126"/><rect y="6" width="18" height="6" fill="#FFFFFF"/></svg>
+                  </span>
+                  <span class="lang-sep">/</span>
+                  <span class="lang-opt active" data-lang-ind="en" title="English">
+                    <svg width="18" height="12" viewBox="0 0 60 40"><clipPath id="uk2"><rect width="60" height="40"/></clipPath><g clip-path="url(#uk2)"><rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="13"/><path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="8"/></g></svg>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <!-- SUBVIEW 1: COMPLETE DISTROKID / SYMPHONIC RELEASE FORM -->
+            <div class="subview-panel active" id="subviewNewRelease">
+              <div class="release-centered-wrap">
+                <div class="release-guidelines-top">
+                  <div class="mono" style="color:var(--white);margin-bottom:12px" data-i18n="rf_guide_title">GLOBAL DISTRIBUTION STANDARDS</div>
+                  <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;font-size:0.84rem;color:var(--gray-300)" data-i18n-html="rf_guide_list">
+                    <li><strong>01. Editorial Lead Time:</strong> Submit at least 14 to 21 days before your release date for Spotify for Artists &amp; Apple Music editorial pitching. <strong>Friday releases are strongly recommended</strong> to align with the global music release standard.</li>
+                    <li><strong>02. Artwork Specs:</strong> 1:1 square ratio (3000×3000 px RGB, JPG/PNG). No store logos, URLs, pricing, or blurry/upscaled images. If you don't have cover art yet, you can request our Admin / A&amp;R team to design it below.</li>
+                    <li><strong>03. Lossless Audio Master:</strong> Upload WAV or FLAC (16-bit / 24-bit, 44.1 kHz to 96 kHz) without clipping above -0.3 dBTP.</li>
+                    <li><strong>04. Legal Credits:</strong> Songwriter / Composer &amp; Lyricist fields must use full legal names (not stage names) for DSP publishing verification.</li>
+                    <li><strong>05. TikTok &amp; Content ID:</strong> Set the viral preview start timestamp (TikTok/Reels) for each track and select UGC monetization options accurately.</li>
+                  </ul>
+                </div>
+
+                <div class="form-card">
+                  <div id="releaseAlert" class="alert-box" role="alert"></div>
+
+                  <form id="releaseForm" novalidate>
+                    <input type="hidden" name="stores" id="storesHiddenInput" value="" />
+                    <input type="hidden" name="monetization" id="monetizationHiddenInput" value="" />
+                    <input type="hidden" name="coverDimensions" id="coverDimensionsInput" value="" />
+                    <input type="hidden" name="artistProfilesJson" id="artistProfilesJsonInput" value="" />
+
+                    <!-- STEP 01: RELEASE TYPE & CORE METADATA -->
+                    <div class="form-step-block">
+                      <div class="step-label">
+                        <span class="step-num">01</span>
+                        <div>
+                          <div class="step-title" data-i18n="rf_s1">CORE RELEASE INFORMATION</div>
+                          <div class="mono" style="color:var(--gray-400);font-size:0.65rem">FORMAT, ARTISTS, IMPRINT &amp; GENRE</div>
+                        </div>
+                      </div>
+
+                      <div class="field-grid">
+                        <div class="field">
+                          <label>RELEASE FORMAT <span class="req">* REQUIRED</span></label>
+                          <select class="select" name="releaseType" required>
+                            <option value="Single">Single (1 - 3 Tracks)</option>
+                            <option value="EP">EP / Extended Play (4 - 6 Tracks)</option>
+                            <option value="Album">Album / LP (7+ Tracks)</option>
+                            <option value="Compilation">Deluxe / Compilation</option>
+                          </select>
+                        </div>
+                        <div class="field">
+                          <label>LABEL / IMPRINT DIVISION</label>
+                          <select class="select" name="division" id="relDivisionSelect">
+                            <option value="Two-Twenty Volt Records">Two-Twenty Volt Records</option>
+                            <option value="Haze Division">Haze Division</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div class="field-grid">
+                        <div class="field">
+                          <label>RELEASE TITLE <span class="req">* REQUIRED</span></label>
+                          <input type="text" class="input" name="releaseTitle" placeholder="e.g. GA BIASA / Jelas Beda / cuma kamu" required />
+                        </div>
+                        <div class="field">
+                          <label>RELEASE VERSION / EDITION (OPTIONAL)</label>
+                          <input type="text" class="input" name="releaseVersion" placeholder="Leave blank for Original (or Deluxe, Live, Remix EP)" />
+                        </div>
+                      </div>
+
+                      <div class="field-grid">
+                        <div class="field">
+                          <label>PRIMARY ARTIST(S) (MAX 3, 4+ = VARIOUS ARTISTS) <span class="req">* REQUIRED</span></label>
+                          <input type="text" class="input" name="primaryArtist" id="relPrimaryArtist" placeholder="Separate multiple artists with commas" required />
+                          <div class="mono" id="primaryArtistHint" style="color:var(--gray-400);font-size:0.62rem">To add multiple artists, separate with a comma ( , ). Max 3 primary artists (4+ = Various Artists).</div>
+                        </div>
+                        <div class="field">
+                          <label>FEATURING ARTIST(S) (OPTIONAL)</label>
+                          <input type="text" class="input" name="featuring" id="relFeaturingArtist" placeholder="Separate with commas if more than one" />
+                        </div>
+                      </div>
+
+                      <div class="field-grid">
+                        <div class="field">
+                          <label>PRIMARY GENRE <span class="req">*</span></label>
+                          <select class="select" name="genre" required>
+                            <option value="Hip-Hop / Rap">Hip-Hop / Rap</option>
+                            <option value="R&B / Soul">R&amp;B / Soul</option>
+                            <option value="Electronic / Club">Electronic / Club</option>
+                            <option value="Trap / Drill">Trap / Drill</option>
+                            <option value="Dance / House / Techno">Dance / House / Techno</option>
+                            <option value="UK Garage / Drum & Bass">UK Garage / Drum &amp; Bass</option>
+                            <option value="Pop / Urban">Pop / Urban</option>
+                            <option value="Alternative / Indie">Alternative / Indie</option>
+                            <option value="Lo-Fi / Instrumental Beats">Lo-Fi / Instrumental Beats</option>
+                            <option value="Rock / Metal / Punk">Rock / Metal / Punk</option>
+                            <option value="Jazz / Neo-Soul">Jazz / Neo-Soul</option>
+                            <option value="Experimental / Ambient">Experimental / Ambient</option>
+                          </select>
+                        </div>
+                        <div class="field">
+                          <label>SECONDARY / SUB-GENRE</label>
+                          <input type="text" class="input" name="subGenre" placeholder="e.g. Melodic Trap, Alternative R&amp;B, Breakbeat" />
+                        </div>
+                      </div>
+
+                      <div class="field-grid">
+                        <div class="field">
+                          <label>METADATA &amp; LYRICS LANGUAGE <span class="req">*</span></label>
+                          <select class="select" name="language">
+                            <option value="English">English</option>
+                            <option value="Indonesian">Indonesian</option>
+                            <option value="Bilingual (ID/EN)">Bilingual (ID / EN)</option>
+                            <option value="Instrumental">Instrumental (No Lyrics)</option>
+                            <option value="Japanese">Japanese</option>
+                            <option value="Korean">Korean</option>
+                            <option value="Other">Other Language</option>
+                          </select>
+                        </div>
+                        <div class="field">
+                          <label>EXPLICIT CONTENT</label>
+                          <select class="select" name="explicit">
+                            <option value="no">Not Explicit (Clean)</option>
+                            <option value="yes">Explicit Content (Parental Advisory)</option>
+                            <option value="clean_edit">Cleaned / Radio Edit Version</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div class="field-grid">
+                        <div class="field">
+                          <label>PREVIOUSLY RELEASED?</label>
+                          <select class="select" name="previouslyReleased" id="prevReleasedSelect">
+                            <option value="no">No, Brand New Release</option>
+                            <option value="yes">Yes, Re-release / Catalog Transfer</option>
+                          </select>
+                        </div>
+                        <div class="field" id="origReleaseDateWrap" style="opacity:0.5">
+                          <label>ORIGINAL RELEASE DATE (IF RE-RELEASE)</label>
+                          <input type="date" class="input" name="originalReleaseDate" id="origReleaseDateInput" disabled />
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- STEP 02: DISTRIBUTION STORES, SCHEDULE, TERRITORIES & RIGHTS -->
+                    <div class="form-step-block">
+                      <div class="step-label">
+                        <span class="step-num">02</span>
+                        <div>
+                          <div class="step-title" data-i18n="rf_s2">RELEASE SCHEDULE, DSP STORES &amp; RIGHTS</div>
+                          <div class="mono" style="color:var(--gray-400);font-size:0.65rem">GLOBAL DELIVERY CONFIGURATION</div>
+                        </div>
+                      </div>
+
+                      <div class="field-grid">
+                        <div class="field">
+                          <label>RELEASE DATE (FRIDAY RECOMMENDED) <span class="req">* REQUIRED</span></label>
+                          <input type="date" class="input" name="releaseDate" required />
+                        </div>
+                        <div class="field">
+                          <label>APPLE / ITUNES PRE-ORDER</label>
+                          <select class="select" name="preOrder" id="preOrderSelect">
+                            <option value="no">No (Go Live on Release Date)</option>
+                            <option value="yes">Enable iTunes / Apple Music Pre-Order</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div class="field" id="preOrderDateWrap" style="opacity:0.5">
+                        <label>PRE-ORDER START DATE</label>
+                        <input type="date" class="input" name="preOrderDate" id="preOrderDateInput" disabled />
+                      </div>
+
+                      <div class="field-grid">
+                        <div class="field">
+                          <label>DISTRIBUTION TERRITORIES</label>
+                          <select class="select" name="territories" id="territoriesSelect">
+                            <option value="Worldwide">Worldwide (150+ Countries)</option>
+                            <option value="Custom">Selected / Excluded Territories</option>
+                          </select>
+                        </div>
+                        <div class="field">
+                          <label>SMART PRE-SAVE &amp; ITUNES PRICE TIER</label>
+                          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                            <select class="select" name="preSaveLink">
+                              <option value="yes">Create Pre-Save Link</option>
+                              <option value="no">No Pre-Save</option>
+                            </select>
+                            <select class="select" name="priceTier">
+                              <option value="Standard">Price: Standard</option>
+                              <option value="Low">Price: Low ($0.69)</option>
+                              <option value="High">Price: High ($1.29)</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="field" id="territoryNotesWrap" style="display:none">
+                        <label>TERRITORY EXCLUSIONS / NOTES</label>
+                        <input type="text" class="input" name="territoryNotes" placeholder="e.g. Exclude Japan, or Asia Only..." />
+                      </div>
+
+                      <!-- DSP STORES CHECKBOX GRID -->
+                      <div class="field" style="margin-top:8px">
+                        <label>
+                          <span>TARGET DSP STORES</span>
+                          <button type="button" class="mono" id="toggleAllStoresBtn" style="color:var(--white);text-decoration:underline">SELECT ALL</button>
+                        </label>
+                        <div class="check-grid" id="dspStoresGrid">
+                          <label class="check-card"><input type="checkbox" value="Spotify" checked /><span>Spotify</span></label>
+                          <label class="check-card"><input type="checkbox" value="Apple Music & iTunes" checked /><span>Apple Music &amp; iTunes</span></label>
+                          <label class="check-card"><input type="checkbox" value="YouTube Music" checked /><span>YouTube Music</span></label>
+                          <label class="check-card"><input type="checkbox" value="TikTok / CapCut / SoundOn" checked /><span>TikTok &amp; CapCut</span></label>
+                          <label class="check-card"><input type="checkbox" value="Instagram / Facebook (Meta)" checked /><span>Instagram &amp; Facebook</span></label>
+                          <label class="check-card"><input type="checkbox" value="Deezer" checked /><span>Deezer</span></label>
+                          <label class="check-card"><input type="checkbox" value="TIDAL" checked /><span>TIDAL</span></label>
+                          <label class="check-card"><input type="checkbox" value="Amazon Music" checked /><span>Amazon Music</span></label>
+                          <label class="check-card"><input type="checkbox" value="SoundCloud Go+" checked /><span>SoundCloud Go+</span></label>
+                          <label class="check-card"><input type="checkbox" value="Shazam & Siri" checked /><span>Shazam &amp; Discovery</span></label>
+                          <label class="check-card"><input type="checkbox" value="Asian DSPs (Joox/KKBOX/NetEase)" checked /><span>Asian DSPs (KKBOX/NetEase)</span></label>
+                          <label class="check-card"><input type="checkbox" value="Beatport / Traxsource" /><span>Beatport (Electronic)</span></label>
+                        </div>
+                      </div>
+
+                      <!-- MONETIZATION & CONTENT ID -->
+                      <div class="field" style="margin-top:14px">
+                        <label>UGC MONETIZATION &amp; RIGHTS COLLECTION (OPTIONAL • 100% NON-EXCLUSIVE SAMPLE FREE)</label>
+                        <div class="check-grid" id="monetizationGrid">
+                          <label class="check-card"><input type="checkbox" value="YouTube Content ID" checked /><span>YouTube Content ID</span></label>
+                          <label class="check-card"><input type="checkbox" value="TikTok & Meta Commercial Audio" checked /><span>TikTok / Meta Commercial</span></label>
+                        </div>
+                      </div>
+
+                      <!-- BARCODE & P/C LINES -->
+                      <div class="field" style="margin-top:14px">
+                        <label>UPC / EAN BARCODE (LEAVE BLANK FOR AUTO-ASSIGN)</label>
+                        <input type="text" class="input" name="upc" placeholder="Automatically assigned by label" />
+                      </div>
+
+                      <div class="field-grid">
+                        <div class="field">
+                          <label>℗ P-LINE (YEAR CUSTOMIZABLE, LABEL LOCKED)</label>
+                          <div style="display:grid;grid-template-columns:88px 1fr;gap:8px">
+                            <input type="text" class="input" name="pYear" id="pYearInput" value="2026" maxlength="4" pattern="\d{4}" />
+                            <input type="text" class="input input-locked" id="pLineDisplay" value="Two-Twenty Volt Records" readonly tabindex="-1" />
+                          </div>
+                        </div>
+                        <div class="field">
+                          <label>© C-LINE (YEAR CUSTOMIZABLE, LABEL LOCKED)</label>
+                          <div style="display:grid;grid-template-columns:88px 1fr;gap:8px">
+                            <input type="text" class="input" name="cYear" id="cYearInput" value="2026" maxlength="4" pattern="\d{4}" />
+                            <input type="text" class="input input-locked" id="cLineDisplay" value="Two-Twenty Volt Records" readonly tabindex="-1" />
+                          </div>
+                        </div>
+                      </div>
+                      <div class="mono" style="color:var(--gray-500);font-size:0.62rem;margin-top:-4px">P-LINE &amp; C-LINE LABEL FOLLOWS YOUR ACCOUNT DIVISION. ONLY ADMIN CAN CHANGE ACCOUNT DIVISION.</div>
+                    </div>
+
+                    <!-- STEP 03: COVER ARTWORK (OPTIONAL + DESIGN REQUEST) -->
+                    <div class="form-step-block">
+                      <div class="step-label">
+                        <span class="step-num">03</span>
+                        <div>
+                          <div class="step-title" data-i18n="rf_s3">COVER ARTWORK (1:1 SQUARE • OPTIONAL)</div>
+                          <div class="mono" style="color:var(--gray-400);font-size:0.65rem">3000×3000 PX • OR REQUEST LABEL DESIGN TEAM</div>
+                        </div>
+                      </div>
+
+                      <div class="cover-upload-grid">
+                        <div class="cover-thumb" id="coverPreviewBox">
+                          <span>PREVIEW<br/>1:1 ARTWORK</span>
+                        </div>
+                        <div>
+                          <div class="dropzone" style="padding:22px">
+                            <input type="file" id="releaseCoverInput" name="cover" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+                            <div class="dropzone-title">Select Cover Artwork (Optional)</div>
+                            <div class="dropzone-sub">JPG / PNG / WEBP • 1:1 SQUARE (3000×3000 PX)</div>
+                          </div>
+                          <div class="mono" id="coverMetaInfo" style="margin-top:8px;color:var(--gray-400)"></div>
+                        </div>
+                      </div>
+
+                      <label class="check-card" style="margin-top:14px;padding:12px">
+                        <input type="checkbox" name="coverDesignRequest" id="coverDesignRequestCheck" value="yes" />
+                        <span>I don't have cover art yet — Request Admin / A&amp;R Design Team to create it</span>
+                      </label>
+                      <div class="field" id="coverDesignNotesWrap" style="display:none;margin-top:10px">
+                        <label>COVER ART REFERENCE / MOOD (OPTIONAL — LEAVE BLANK TO MATCH DESIGNER'S MOOD)</label>
+                        <textarea class="textarea" name="coverDesignNotes" style="min-height:70px" placeholder="Paste reference links, color ideas, or leave blank to let our designer decide..."></textarea>
+                      </div>
+                    </div>
+
+                    <!-- STEP 04: TRACKLIST, AUDIO MASTERS & CREDITS -->
+                    <datalist id="trackLanguagesList">
+                      <option value="English"></option>
+                      <option value="Indonesian"></option>
+                      <option value="Japanese"></option>
+                      <option value="Korean"></option>
+                      <option value="Spanish"></option>
+                      <option value="French"></option>
+                      <option value="German"></option>
+                      <option value="Mandarin"></option>
+                      <option value="Cantonese"></option>
+                      <option value="Arabic"></option>
+                      <option value="Hindi"></option>
+                      <option value="Portuguese"></option>
+                      <option value="Italian"></option>
+                      <option value="Dutch"></option>
+                      <option value="Thai"></option>
+                      <option value="Vietnamese"></option>
+                      <option value="Tagalog"></option>
+                      <option value="Malay"></option>
+                      <option value="Russian"></option>
+                      <option value="Turkish"></option>
+                    </datalist>
+                    <div class="form-step-block">
+                      <div class="step-label" style="justify-content:space-between;flex-wrap:wrap">
+                        <div style="display:flex;align-items:center;gap:12px">
+                          <span class="step-num">04</span>
+                          <div>
+                            <div class="step-title" data-i18n="rf_s4">TRACKLIST, AUDIO MASTERS &amp; CREDITS</div>
+                            <div class="mono" style="color:var(--gray-400);font-size:0.65rem">ISRC, LEGAL SONGWRITER, TIKTOK CLIP START &amp; LYRICS</div>
+                          </div>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" id="addTrackBtn">+ ADD TRACK</button>
+                      </div>
+
+                      <input type="hidden" name="trackCount" id="trackCountInput" value="1" />
+                      <div id="tracksContainer"></div>
+                    </div>
+
+                    <!-- STEP 05: DSP ARTIST PROFILES & RIGHTS CONFIRMATION -->
+                    <div class="form-step-block">
+                      <div class="step-label">
+                        <span class="step-num">05</span>
+                        <div>
+                          <div class="step-title" data-i18n="rf_s5">DSP ARTIST PROFILES &amp; CONFIRMATION</div>
+                          <div class="mono" style="color:var(--gray-400);font-size:0.65rem">SPOTIFY &amp; APPLE MUSIC PROFILES FOR EACH ARTIST</div>
+                        </div>
+                      </div>
+
+                      <div id="artistProfilesContainer" style="display:flex;flex-direction:column;gap:12px;margin-bottom:14px"></div>
+
+                      <label class="check-card" style="margin-top:10px;padding:14px">
+                        <input type="checkbox" name="rightsConfirmed" id="rightsConfirmedCheck" value="yes" required />
+                        <span>I confirm all audio masters, compositions, samples, and artwork are 100% legally cleared and I authorize official distribution via Two-Twenty Volt Records.</span>
+                      </label>
+                    </div>
+
+                    <div class="progress-wrap" id="releaseProgressWrap">
+                      <div style="display:flex;justify-content:space-between;margin-bottom:6px" class="mono">
+                        <span>UPLOADING AUDIO MASTERS &amp; DISTRIBUTION METADATA...</span>
+                        <span id="releaseProgressPct">0%</span>
+                      </div>
+                      <div class="progress-bar"><div class="progress-fill" id="releaseProgressFill"></div></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="releaseSubmitBtn" style="width:100%">
+                      <span data-i18n="rf_submit_btn">SUBMIT RELEASE TO TWO-TWENTY VOLT RECORDS</span>
+                      <span>↗</span>
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUBVIEW 2: ARTIST'S SUBMITTED RELEASES -->
+            <div class="subview-panel" id="subviewMyReleases">
+              <div id="myReleasesList"></div>
+            </div>
+
+            <!-- SUBVIEW 3: ARTIST PASSWORD SETTINGS -->
+            <div class="subview-panel" id="subviewArtistPw">
+              <div class="form-card" style="max-width:500px">
+                <div class="mono" style="color:var(--gray-400);margin-bottom:6px">SECURITY // ARTIST ACCOUNT</div>
+                <h2 class="section-title" style="font-size:2.2rem;margin-bottom:16px">UBAH PASSWORD AKUN</h2>
+                <form id="artistPwForm">
+                  <div class="field">
+                    <label>PASSWORD LAMA</label>
+                    <input type="password" class="input" name="current" required />
+                  </div>
+                  <div class="field">
+                    <label>PASSWORD BARU (MIN. 8 KARAKTER)</label>
+                    <input type="password" class="input" name="next" minlength="8" required />
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-sm" style="width:100%;margin-top:10px">SIMPAN PASSWORD BARU</button>
+                  <div id="pwMsg" class="mono" style="margin-top:12px;color:var(--white)"></div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 7: LABEL ADMIN CONSOLE (VISIBLE ONLY TO ADMIN ACCOUNTS)
+         =================================================================== -->
+    <section class="tab-panel" id="panel-admin" data-panel-index="8">
+      <div class="portal-shell">
+        <div class="container">
+          <div class="portal-topbar">
+            <div>
+              <div class="section-eyebrow">EXECUTIVE CONTROL // TWO-TWENTY VOLT RECORDS &amp; HAZE DIVISION</div>
+              <h1 class="section-title" style="margin-bottom:6px">LABEL ADMIN CONSOLE</h1>
+              <div class="mono" style="color:var(--gray-400)" data-i18n="adm_sub">KELOLA DEMO, SUBMIT MUSIC, KATALOG RELEASES, ROSTER ARTISTS, ABOUT &amp; AKUN</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="adminRefreshAllBtn" data-i18n="adm_refresh">REFRESH SEMUA DATA</button>
+          </div>
+
+          <!-- KPI STATS -->
+          <div class="admin-kpi-grid">
+            <div class="admin-kpi">
+              <div class="num" id="stNewDemos">0</div>
+              <div class="mono" data-i18n="adm_kpi_new_demos">DEMO BARU</div>
+            </div>
+            <div class="admin-kpi">
+              <div class="num" id="stDemos">0</div>
+              <div class="mono" data-i18n="adm_kpi_demos">TOTAL SUBMIT DEMO</div>
+            </div>
+            <div class="admin-kpi">
+              <div class="num" id="stReleases">0</div>
+              <div class="mono" data-i18n="adm_kpi_releases">SUBMIT MUSIC / RILISAN</div>
+            </div>
+            <div class="admin-kpi">
+              <div class="num" id="stCatalogReleases">0</div>
+              <div class="mono" data-i18n="adm_kpi_cat_rel">KATALOG RELEASES</div>
+            </div>
+            <div class="admin-kpi">
+              <div class="num" id="stCatalogArtists">0</div>
+              <div class="mono" data-i18n="adm_kpi_cat_art">ROSTER ARTISTS</div>
+            </div>
+            <div class="admin-kpi">
+              <div class="num" id="stArtists">0</div>
+              <div class="mono" data-i18n="adm_kpi_artists">AKUN ARTIST AKTIF</div>
+            </div>
+          </div>
+
+          <!-- ADMIN SUB-NAVIGATION -->
+          <div class="admin-subnav" id="adminSubTabs">
+            <button type="button" class="filter-chip active" data-atab="demos" data-i18n="adm_tab_demos">INBOX SUBMIT DEMO</button>
+            <button type="button" class="filter-chip" data-atab="submissions" data-i18n="adm_tab_subs">INBOX SUBMIT MUSIC</button>
+            <button type="button" class="filter-chip" data-atab="cms-releases" data-i18n="adm_tab_rel">EDIT TAB RELEASES</button>
+            <button type="button" class="filter-chip" data-atab="cms-artists" data-i18n="adm_tab_art">EDIT TAB ARTISTS</button>
+            <button type="button" class="filter-chip" data-atab="cms-about" data-i18n="adm_tab_about">EDIT TAB ABOUT</button>
+            <button type="button" class="filter-chip" data-atab="cms-appearance" data-i18n="adm_tab_app">EDIT HOME, MV &amp; BANNER</button>
+            <button type="button" class="filter-chip" data-atab="users" data-i18n="adm_tab_users">AKUN ARTIST &amp; ADMIN</button>
+          </div>
+
+          <!-- 1. INBOX SUBMIT DEMO (DETAILED) -->
+          <div class="subview-panel active" id="atab-demos">
+            <div class="admin-toolbar">
+              <input type="search" class="input" id="demoSearchInput" placeholder="Cari nama pengirim, judul demo, genre, kontak, atau kode..." style="max-width:420px" />
+              <div class="filter-bar" id="demoStatusFilterBar">
+                <button type="button" class="filter-chip active" data-dstatus="ALL">ALL</button>
+                <button type="button" class="filter-chip" data-dstatus="new">NEW</button>
+                <button type="button" class="filter-chip" data-dstatus="listened">LISTENED</button>
+                <button type="button" class="filter-chip" data-dstatus="shortlist">SHORTLIST</button>
+                <button type="button" class="filter-chip" data-dstatus="signed">SIGNED</button>
+                <button type="button" class="filter-chip" data-dstatus="rejected">REJECTED</button>
+              </div>
+            </div>
+            <div id="adminDemosList"></div>
+          </div>
+
+          <!-- 2. INBOX SUBMIT MUSIC / RILISAN ARTIST (DETAILED) -->
+          <div class="subview-panel" id="atab-submissions">
+            <div class="admin-toolbar">
+              <input type="search" class="input" id="subSearchInput" placeholder="Cari artist, judul rilis, UPC, ISRC, composer, akun..." style="max-width:420px" />
+              <div class="filter-bar" id="subStatusFilterBar">
+                <button type="button" class="filter-chip active" data-rstatus="ALL">ALL</button>
+                <button type="button" class="filter-chip" data-rstatus="submitted">SUBMITTED</button>
+                <button type="button" class="filter-chip" data-rstatus="review">IN REVIEW</button>
+                <button type="button" class="filter-chip" data-rstatus="approved">APPROVED</button>
+                <button type="button" class="filter-chip" data-rstatus="released">RELEASED</button>
+                <button type="button" class="filter-chip" data-rstatus="rejected">REJECTED</button>
+              </div>
+            </div>
+            <div id="adminSubmissionsList"></div>
+          </div>
+
+          <!-- 3. CMS: KELOLA TAB RELEASES (MUSIK, COVER ART & DATA) -->
+          <div class="subview-panel" id="atab-cms-releases">
+            <div class="form-layout">
+              <div>
+                <div class="form-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+                    <div>
+                      <div class="mono" style="color:var(--gray-400)">WEBSITE CMS // RELEASES</div>
+                      <h2 class="section-title" style="font-size:2.2rem" id="cmsRelFormHeading">TAMBAH / EDIT RELEASE</h2>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" id="cmsRelResetBtn">+ BARU</button>
+                  </div>
+
+                  <div id="cmsRelAlert" class="alert-box"></div>
+
+                  <form id="cmsReleaseForm">
+                    <input type="hidden" name="id" id="cmsRelId" value="" />
+                    <input type="hidden" name="coverUrl" id="cmsRelCoverUrl" value="" />
+                    <input type="hidden" name="audioUrl" id="cmsRelAudioUrl" value="" />
+                    <div class="field" style="padding:12px;border:1px solid var(--line-strong);background:var(--surface);margin-bottom:14px">
+                      <label>AUTO-SYNC DARI 220LINK.MY.ID (OPSIONAL)</label>
+                      <div style="display:flex;gap:8px">
+                        <input type="url" class="input" name="smartLinkUrl" id="cmsRelSmartLink" placeholder="https://220link.my.id/caang" />
+                        <button type="button" class="btn btn-outline btn-sm" id="cmsFetch220LinkBtn">FETCH 220LINK</button>
+                      </div>
+                    </div>
+                    <div class="field-grid">
+                      <div class="field">
+                        <label>JUDUL RILISAN <span class="req">*</span></label>
+                        <input type="text" class="input" name="title" id="cmsRelTitle" placeholder="Contoh: GA BIASA" required />
+                      </div>
+                      <div class="field">
+                        <label>NAMA ARTIST <span class="req">*</span></label>
+                        <input type="text" class="input" name="artist" id="cmsRelArtist" placeholder="Contoh: Hancifer" required />
+                      </div>
+                    </div>
+
+                    <div class="field-grid">
+                      <div class="field">
+                        <label>FORMAT</label>
+                        <select class="select" name="type" id="cmsRelType">
+                          <option value="SINGLE">SINGLE</option>
+                          <option value="EP">EP</option>
+                          <option value="ALBUM">ALBUM</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label>DIVISI LABEL</label>
+                        <select class="select" name="division" id="cmsRelDivision">
+                          <option value="Two-Twenty Volt Records">Two-Twenty Volt Records</option>
+                          <option value="Haze Division">Haze Division</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="field-grid">
+                      <div class="field">
+                        <label>KODE KATALOG</label>
+                        <input type="text" class="input" name="cat" id="cmsRelCat" placeholder="Contoh: TTVR-001" />
+                      </div>
+                      <div class="field">
+                        <label>TAHUN &amp; LINK ROSTER ARTIST</label>
+                        <div style="display:grid;grid-template-columns:90px 1fr;gap:8px">
+                          <input type="text" class="input" name="date" id="cmsRelDate" value="2026" />
+                          <select class="select" name="artistId" id="cmsRelArtistId"></select>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label>SUBTITLE / PRODUCER CREDIT (UNTUK SPOTLIGHT)</label>
+                      <input type="text" class="input" name="producerCredit" id="cmsRelCredit" placeholder="Prod. VORTEX • Out Now on All Digital Platforms" />
+                    </div>
+
+                    <div class="field">
+                      <label>DESKRIPSI RILISAN</label>
+                      <textarea class="textarea" name="desc" id="cmsRelDesc" style="min-height:74px" placeholder="Deskripsi singkat rilisan..."></textarea>
+                    </div>
+
+                    <div class="field-grid">
+                      <div class="field">
+                        <label>GANTI / UPLOAD COVER ART (JPG/PNG/WEBP)</label>
+                        <input type="file" class="input" name="cover" id="cmsRelCoverFile" accept=".jpg,.jpeg,.png,.webp,image/*" />
+                      </div>
+                      <div class="field">
+                        <label>GANTI / UPLOAD MUSIK PREVIEW (MP3/WAV/FLAC)</label>
+                        <input type="file" class="input" name="audio" id="cmsRelAudioFile" accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,.aiff,audio/*" />
+                      </div>
+                    </div>
+
+                    <div class="field" style="margin-bottom:14px">
+                      <label class="check-card" style="height:46px">
+                        <input type="checkbox" name="featured" id="cmsRelFeatured" value="yes" />
+                        <span>Jadikan Featured Hero Spotlight</span>
+                      </label>
+                    </div>
+
+                    <label class="check-card" id="cmsRelClearAudioWrap" style="margin-bottom:14px;display:none">
+                      <input type="checkbox" name="clearAudio" id="cmsRelClearAudio" value="yes" />
+                      <span>Hapus file musik upload saat ini</span>
+                    </label>
+
+                    <div class="field" style="padding:12px;border:1px solid var(--line);background:var(--surface);margin-bottom:14px">
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                        <label style="margin:0">TRACKLIST EP / ALBUM (OPSIONAL, BISA BANYAK TRACK)</label>
+                        <button type="button" class="btn btn-outline btn-sm" id="cmsRelAddTrackBtn">+ TAMBAH TRACK</button>
+                      </div>
+                      <div id="cmsRelTracksList" style="display:flex;flex-direction:column;gap:8px"></div>
+                    </div>
+
+                    <div class="field-grid">
+                      <div class="field">
+                        <label>SPOTIFY LINK</label>
+                        <input type="url" class="input" name="spotify" id="cmsRelSpotify" placeholder="https://open.spotify.com/..." />
+                      </div>
+                      <div class="field">
+                        <label>APPLE MUSIC LINK</label>
+                        <input type="url" class="input" name="appleMusic" id="cmsRelApple" placeholder="https://music.apple.com/..." />
+                      </div>
+                    </div>
+
+                    <div class="field-grid">
+                      <div class="field">
+                        <label>YOUTUBE MUSIC LINK</label>
+                        <input type="url" class="input" name="youtube" id="cmsRelYoutube" placeholder="https://music.youtube.com/..." />
+                      </div>
+                      <div class="field">
+                        <label>DIRECT DOWNLOAD / SMART LINK (OPSIONAL)</label>
+                        <input type="url" class="input" name="downloadUrl" id="cmsRelDownload" placeholder="https://..." />
+                      </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="cmsRelSaveBtn" style="width:100%;margin-top:10px">SIMPAN DATA RELEASE</button>
+                  </form>
+                </div>
+              </div>
+
+              <div>
+                <div class="mono" style="color:var(--gray-400);margin-bottom:10px">DAFTAR KATALOG AKTIF DI TAB RELEASES</div>
+                <div id="cmsReleasesList"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. CMS: KELOLA TAB ARTISTS (FOTO, MUSIK, DIVISI & BIO) -->
+          <div class="subview-panel" id="atab-cms-artists">
+            <div class="form-layout">
+              <div>
+                <div class="form-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+                    <div>
+                      <div class="mono" style="color:var(--gray-400)">WEBSITE CMS // ARTISTS ROSTER</div>
+                      <h2 class="section-title" style="font-size:2.2rem" id="cmsArtFormHeading">TAMBAH / EDIT ARTIST</h2>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" id="cmsArtResetBtn">+ BARU</button>
+                  </div>
+
+                  <div id="cmsArtAlert" class="alert-box"></div>
+
+                  <form id="cmsArtistForm">
+                    <input type="hidden" name="id" id="cmsArtId" value="" />
+                    <div class="field-grid">
+                      <div class="field">
+                        <label>NAMA ARTIST <span class="req">*</span></label>
+                        <input type="text" class="input" name="name" id="cmsArtName" placeholder="Contoh: valenlmao" required />
+                      </div>
+                      <div class="field">
+                        <label>DIVISI RESMI <span class="req">*</span></label>
+                        <select class="select" name="division" id="cmsArtDivision">
+                          <option value="Two-Twenty Volt Records">Two-Twenty Volt Records</option>
+                          <option value="Haze Division">Haze Division</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="field-grid">
+                      <div class="field">
+                        <label>ROLE / SPESIALISASI</label>
+                        <input type="text" class="input" name="role" id="cmsArtRole" placeholder="Contoh: Rapper / Songwriter" />
+                      </div>
+                      <div class="field">
+                        <label>INSTAGRAM HANDLE</label>
+                        <input type="text" class="input" name="ig" id="cmsArtIg" placeholder="@username" />
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label>SPOTIFY / PROFILE URL</label>
+                      <input type="url" class="input" name="spotify" id="cmsArtSpotify" placeholder="https://open.spotify.com/artist/..." />
+                    </div>
+
+                    <div class="field-grid">
+                      <div class="field">
+                        <label>GANTI / UPLOAD FOTO ARTIST (JPG/PNG/WEBP)</label>
+                        <input type="file" class="input" name="photo" id="cmsArtPhotoFile" accept=".jpg,.jpeg,.png,.webp,image/*" />
+                      </div>
+                      <div class="field">
+                        <label>UPLOAD AUDIO SAMPLE ARTIST (OPSIONAL)</label>
+                        <input type="file" class="input" name="audio" id="cmsArtAudioFile" accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,.aiff,audio/*" />
+                      </div>
+                    </div>
+
+                    <label class="check-card" id="cmsArtClearAudioWrap" style="margin-bottom:14px;display:none">
+                      <input type="checkbox" name="clearAudio" id="cmsArtClearAudio" value="yes" />
+                      <span>Hapus file audio sample artist</span>
+                    </label>
+
+                    <div class="field">
+                      <label>BIOGRAFI ARTIST</label>
+                      <textarea class="textarea" name="bio" id="cmsArtBio" style="min-height:84px" placeholder="Profil lengkap artist..."></textarea>
+                    </div>
+
+                    <div class="field">
+                      <label>DAFTAR TRACK UNGGULAN (PISAHKAN DENGAN BARIS BARU ATAU KOMA)</label>
+                      <textarea class="textarea" name="tracks" id="cmsArtTracks" style="min-height:68px" placeholder="GA BIASA&#10;Jelas Beda&#10;cuma kamu"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="cmsArtSaveBtn" style="width:100%;margin-top:10px">SIMPAN DATA ARTIST</button>
+                  </form>
+                </div>
+              </div>
+
+              <div>
+                <div class="mono" style="color:var(--gray-400);margin-bottom:10px">DAFTAR ROSTER AKTIF DI TAB ARTISTS</div>
+                <div id="cmsArtistsList"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. CMS: KELOLA TAB ABOUT -->
+          <div class="subview-panel" id="atab-cms-about">
+            <div class="form-card" style="max-width:920px">
+              <div class="mono" style="color:var(--gray-400);margin-bottom:6px">WEBSITE CMS // ABOUT &amp; SOCIAL LINKS</div>
+              <h2 class="section-title" style="font-size:2.3rem;margin-bottom:18px">EDIT DATA TAB ABOUT &amp; KONTAK RESMI</h2>
+              <div id="cmsAboutAlert" class="alert-box"></div>
+
+              <form id="cmsAboutForm">
+                <div class="field-grid">
+                  <div class="field">
+                    <label>EYEBROW LABEL</label>
+                    <input type="text" class="input" id="abFormEyebrow" />
+                  </div>
+                  <div class="field">
+                    <label>JUDUL HALAMAN ABOUT</label>
+                    <input type="text" class="input" id="abFormTitle" />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>PARAGRAF UTAMA (LEAD MANIFESTO)</label>
+                  <textarea class="textarea" id="abFormLead" style="min-height:78px"></textarea>
+                </div>
+
+                <div class="field">
+                  <label>PARAGRAF KEDUA</label>
+                  <textarea class="textarea" id="abFormPara1" style="min-height:84px"></textarea>
+                </div>
+
+                <div class="field">
+                  <label>PARAGRAF KETIGA</label>
+                  <textarea class="textarea" id="abFormPara2" style="min-height:84px"></textarea>
+                </div>
+
+                <div class="mono" style="color:var(--white);margin:18px 0 10px">4 KOTAK STATISTIK ABOUT</div>
+                <div class="field-grid">
+                  <div class="field"><label>STAT #1 (ANGKA &amp; LABEL)</label><div style="display:grid;grid-template-columns:110px 1fr;gap:8px"><input type="text" class="input" id="abStatNum0" /><input type="text" class="input" id="abStatLbl0" /></div></div>
+                  <div class="field"><label>STAT #2 (ANGKA &amp; LABEL)</label><div style="display:grid;grid-template-columns:110px 1fr;gap:8px"><input type="text" class="input" id="abStatNum1" /><input type="text" class="input" id="abStatLbl1" /></div></div>
+                  <div class="field"><label>STAT #3 (ANGKA &amp; LABEL)</label><div style="display:grid;grid-template-columns:110px 1fr;gap:8px"><input type="text" class="input" id="abStatNum2" /><input type="text" class="input" id="abStatLbl2" /></div></div>
+                  <div class="field"><label>STAT #4 (ANGKA &amp; LABEL)</label><div style="display:grid;grid-template-columns:110px 1fr;gap:8px"><input type="text" class="input" id="abStatNum3" /><input type="text" class="input" id="abStatLbl3" /></div></div>
+                </div>
+
+                <div class="mono" style="color:var(--white);margin:18px 0 10px">HEADQUARTERS &amp; SOCIAL MEDIA</div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label>JUDUL KOTAK KONTAK</label>
+                    <input type="text" class="input" id="abFormHqTitle" />
+                  </div>
+                  <div class="field">
+                    <label>EMAIL &amp; HANDLE KONTAK</label>
+                    <input type="text" class="input" id="abFormHqContact" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label>SUBTEKS KONTAK BISNIS</label>
+                  <input type="text" class="input" id="abFormHqDesc" />
+                </div>
+
+                <div class="field-grid">
+                  <div class="field"><label>INSTAGRAM URL</label><input type="url" class="input" id="abFormIg" /></div>
+                  <div class="field"><label>YOUTUBE URL</label><input type="url" class="input" id="abFormYt" /></div>
+                  <div class="field"><label>SPOTIFY URL</label><input type="url" class="input" id="abFormSp" /></div>
+                  <div class="field"><label>TIKTOK URL</label><input type="url" class="input" id="abFormTt" /></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%;margin-top:12px">SIMPAN PERUBAHAN TAB ABOUT</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- 5B. CMS: HOME HERO PHOTO, MUSIC VIDEO SPOTLIGHT, ROTATING BANNER & CONTACT -->
+          <div class="subview-panel" id="atab-cms-appearance">
+            <div class="form-card" style="max-width:920px">
+              <div class="mono" style="color:var(--gray-400);margin-bottom:6px">WEBSITE CMS // HOME VISUALS, MUSIC VIDEO &amp; CONTACT</div>
+              <h2 class="section-title" style="font-size:2.3rem;margin-bottom:18px">CUSTOM FOTO TAB, MUSIC VIDEO &amp; SPOTLIGHT</h2>
+              <div id="cmsAppAlert" class="alert-box"></div>
+
+              <form id="cmsAppearanceForm">
+                <div class="field">
+                  <label>GANTI FOTO BACKGROUND HERO / HOME (JPG / PNG / WEBP)</label>
+                  <input type="file" class="input" name="heroImage" accept=".jpg,.jpeg,.png,.webp,image/*" />
+                </div>
+                <div class="field">
+                  <label>HERO SLIDESHOW URLS (1 URL PER BARIS • OPSIONAL)</label>
+                  <textarea class="textarea" name="heroSlides" id="appHeroSlides" rows="3" placeholder="/assets/img/hero.jpg&#10;https://..."></textarea>
+                </div>
+                <div class="field">
+                  <label>UPLOAD FOTO SLIDESHOW (BISA PILIH BANYAK)</label>
+                  <input type="file" class="input" name="heroSlideFiles" accept=".jpg,.jpeg,.png,.webp,image/*" multiple />
+                </div>
+
+                <div class="mono" style="color:var(--white);margin:20px 0 10px">MUSIC VIDEO SPOTLIGHT (YOUTUBE)</div>
+                <label class="check-card" style="margin-bottom:14px">
+                  <input type="checkbox" name="mvEnabled" id="appMvEnabled" value="yes" />
+                  <span>Tampilkan Music Video Spotlight di Beranda</span>
+                </label>
+                <div class="field-grid">
+                  <div class="field"><label>EYEBROW</label><input type="text" class="input" name="mvEyebrow" id="appMvEyebrow" /></div>
+                  <div class="field"><label>NAMA ARTIST</label><input type="text" class="input" name="mvArtist" id="appMvArtist" /></div>
+                </div>
+                <div class="field-grid">
+                  <div class="field"><label>JUDUL MUSIC VIDEO</label><input type="text" class="input" name="mvTitle" id="appMvTitle" /></div>
+                  <div class="field"><label>YOUTUBE LINK</label><input type="url" class="input" name="mvYoutubeUrl" id="appMvYoutubeUrl" placeholder="https://www.youtube.com/watch?v=..." /></div>
+                </div>
+
+                <div class="mono" style="color:var(--white);margin:20px 0 10px">ROTATING SPOTLIGHT BANNER (TEKS + LOGO PNG PER SESI)</div>
+                <div id="cmsSlidesList" style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px"></div>
+                <button type="button" class="btn btn-outline btn-sm" id="cmsAddSlideBtn" style="margin-bottom:18px">+ TAMBAH SESI SPOTLIGHT</button>
+
+                <div class="mono" style="color:var(--white);margin:20px 0 10px">DAFTAR MUSIC VIDEO DI BAWAH SPOTLIGHT</div>
+                <div class="field-grid">
+                  <div class="field"><label>JUDUL VIDEO</label><input type="text" class="input" id="cmsVidTitle" placeholder="Contoh: NIGHTSHIFT (OFFICIAL VIDEO)" /></div>
+                  <div class="field"><label>NAMA ARTIST</label><input type="text" class="input" id="cmsVidArtist" placeholder="Contoh: KAZE" /></div>
+                </div>
+                <div class="field"><label>YOUTUBE LINK</label><input type="url" class="input" id="cmsVidUrl" placeholder="https://www.youtube.com/watch?v=..." /></div>
+                <button type="button" class="btn btn-outline btn-sm" id="cmsAddVideoBtn" style="margin-bottom:14px">+ TAMBAH KE DAFTAR VIDEO</button>
+                <div id="cmsVideosList" style="margin-bottom:18px"></div>
+
+                <div class="mono" style="color:var(--white);margin:20px 0 10px">TAB CONTACT</div>
+                <div class="field-grid">
+                  <div class="field"><label>EMAIL RESMI</label><input type="email" class="input" name="contactEmail" id="appContactEmail" /></div>
+                  <div class="field"><label>SUBTEKS CONTACT</label><input type="text" class="input" name="contactSubtitle" id="appContactSubtitle" /></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="cmsAppearanceSaveBtn" style="width:100%;margin-top:14px">SAVE CHANGES</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- 6. MANAJEMEN AKUN ARTIST & PASSWORD ADMIN -->
+          <div class="subview-panel" id="atab-users">
+            <div class="form-layout">
+              <div>
+                <div class="form-card" style="margin-bottom:20px">
+                  <div class="mono" style="color:var(--gray-400);margin-bottom:6px">ACCESS CONTROL // ARTIST &amp; ADMIN ACCOUNTS</div>
+                  <h2 class="section-title" style="font-size:2.2rem;margin-bottom:12px">BUAT AKUN ARTIST / ADMIN</h2>
+                  <p style="font-size:0.86rem;color:var(--gray-300);margin-bottom:18px">
+                    Akun dengan tipe <strong>Artist</strong> akan memunculkan tab <strong>Release Form</strong> saat login. Akun <strong>Admin</strong> akan memunculkan tab <strong>Label Admin Console</strong>.
+                  </p>
+                  <div id="userAlert" class="alert-box"></div>
+                  <form id="createArtistForm">
+                    <div class="field">
+                      <label data-i18n="adm_u_name">NAMA ARTIST / ADMIN <span class="req">*</span></label>
+                      <input type="text" class="input" name="name" placeholder="Contoh: Alfredo Antolin" required />
+                    </div>
+                    <div class="field">
+                      <label>EMAIL LOGIN <span class="req">*</span></label>
+                      <input type="email" class="input" name="email" placeholder="artist@220vrecords.com" required />
+                    </div>
+                    <div class="field">
+                      <label>
+                        <span>PASSWORD LOGIN (MIN. 8 KARAKTER) *</span>
+                        <button type="button" class="mono" id="genPwBtn" style="text-decoration:underline;color:var(--white)">GENERATE ACAK</button>
+                      </label>
+                      <input type="text" class="input" name="password" id="newArtistPw" placeholder="Minimal 8 karakter" required />
+                    </div>
+                    <div class="field">
+                      <label data-i18n="adm_u_role">TIPE AKSES</label>
+                      <select class="select" name="role">
+                        <option value="artist">Artist (Akses Release Form)</option>
+                        <option value="admin">Admin Label (Akses Penuh Admin Console)</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label data-i18n="adm_u_div">DIVISI AKUN (MENENTUKAN P-LINE &amp; C-LINE)</label>
+                      <select class="select" name="division">
+                        <option value="Two-Twenty Volt Records">Two-Twenty Volt Records</option>
+                        <option value="Haze Division">Haze Division</option>
+                      </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px">+ BUAT &amp; AKTIFKAN AKUN</button>
+                  </form>
+
+                  <div class="cred-box" id="credShareBox">
+                    <div class="mono" style="margin-bottom:8px;color:var(--white)">✓ KREDENSIAL SIAP DIBAGIKAN:</div>
+                    <pre id="credShareText" style="font-family:var(--font-mono);font-size:0.76rem;white-space:pre-wrap;color:var(--gray-300);margin-bottom:12px"></pre>
+                    <button type="button" class="btn btn-primary btn-sm" id="copyCredBtn">SALIN AKSES LOGIN</button>
+                  </div>
+                </div>
+
+                <div class="form-card">
+                  <div class="mono" style="color:var(--gray-400);margin-bottom:6px">ADMIN SECURITY</div>
+                  <h3 class="section-title" style="font-size:1.9rem;margin-bottom:14px">UBAH PASSWORD ADMIN</h3>
+                  <div id="adminPwAlert" class="alert-box"></div>
+                  <form id="adminPwForm">
+                    <div class="field"><label>PASSWORD SAAT INI</label><input type="password" class="input" name="current" required /></div>
+                    <div class="field"><label>PASSWORD BARU (MIN. 8 KARAKTER)</label><input type="password" class="input" name="next" minlength="8" required /></div>
+                    <button type="submit" class="btn btn-outline btn-sm" style="width:100%;margin-top:8px">PERBARUI PASSWORD ADMIN</button>
+                  </form>
+                </div>
+              </div>
+
+              <div>
+                <div class="mono" style="color:var(--gray-400);margin-bottom:10px">DAFTAR SELURUH AKUN TERDAFTAR</div>
+                <div id="adminUsersList"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       FOOTER (ROLE-AWARE PORTAL LINKS)
+       ===================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <img src="/assets/logo-white.png" alt="Two-Twenty Volt Records" style="height:48px;width:auto;margin-bottom:16px" loading="lazy" decoding="async" />
+          <p style="font-size:0.86rem;color:var(--gray-400);max-width:340px">
+            Two-Twenty Volt Records. Official music label, global digital distribution, and creative collective.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>NAVIGATION</h4>
+          <ul>
+            <li><button type="button" data-goto="home">Home</button></li>
+            <li><button type="button" data-goto="releases">Releases</button></li>
+            <li><button type="button" data-goto="artists">Artists Roster</button></li>
+            <li><button type="button" data-goto="about">About Two-Twenty Volt Records</button></li>
+            <li><button type="button" data-goto="contact">Contact</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>A&amp;R &amp; PORTAL</h4>
+          <ul>
+            <li><button type="button" data-goto="demo">Send Demo (Public)</button></li>
+            <li id="footerReleaseLi" style="display:none"><button type="button" data-goto="release-form">Release Form</button></li>
+            <li id="footerAdminLi" style="display:none"><button type="button" data-goto="admin">Label Admin Console</button></li>
+            <li id="footerLoginLi"><button type="button" id="footerLoginBtn">Portal Login</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>CONNECT</h4>
+          <ul>
+            <li><a href="https://instagram.com" id="ftLinkIg" target="_blank" rel="noreferrer">Instagram ↗</a></li>
+            <li><a href="https://youtube.com" id="ftLinkYt" target="_blank" rel="noreferrer">YouTube ↗</a></li>
+            <li><a href="https://open.spotify.com" id="ftLinkSp" target="_blank" rel="noreferrer">Spotify ↗</a></li>
+            <li><a href="https://tiktok.com" id="ftLinkTt" target="_blank" rel="noreferrer">TikTok ↗</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="footerYear">2026</span> TWO-TWENTY VOLT RECORDS. ALL RIGHTS RESERVED.</span>
+        <span>TWO-TWENTY VOLT RECORDS</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       STICKY AUDIO PLAYER BAR (SUPPORTS REAL UPLOADED AUDIO + STUDIO BEAT)
+       ===================================================================== -->
+  <div class="player-bar" id="playerBar" role="region" aria-label="Two-Twenty Volt Records Audio Player">
+    <div class="container player-inner">
+      <div class="player-track">
+        <div class="vinyl-disc" id="playerVinyl">
+          <img src="/assets/img/cover1.jpg" id="playerCover" alt="Cover" style="width:100%;height:100%;object-fit:cover" />
+        </div>
+        <div style="min-width:0">
+          <div class="mono" id="playerArtist" style="color:var(--gray-400);font-size:0.66rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">KAZE</div>
+          <div id="playerTitle" style="font-weight:800;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">OVERLOAD</div>
+        </div>
+      </div>
+
+      <div class="player-center player-hide-sm">
+        <button type="button" class="btn btn-primary btn-sm" id="playerToggleBtn" style="min-width:104px">❚❚ PAUSE</button>
+        <div class="eq-bars" id="playerEq">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="player-scrubber-wrap" id="playerScrubberWrap" style="display:none">
+          <span class="mono" id="playerCurTime">0:00</span>
+          <input type="range" id="playerSeek" min="0" max="1000" value="0" aria-label="Seek Audio" />
+          <span class="mono" id="playerDurTime">0:00</span>
+        </div>
+        <span class="mono" id="playerStatusText" style="color:var(--gray-400);font-size:0.68rem">STUDIO PREVIEW</span>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px">
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="mono" style="font-size:0.65rem;color:var(--gray-400)">VOL</span>
+          <input type="range" id="playerVolume" min="0" max="1" step="0.05" value="1" aria-label="Volume" style="width:72px;accent-color:#fff;cursor:pointer" />
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="playerStreamBtn">STREAM ↗</button>
+        <button type="button" class="btn btn-outline btn-sm" id="playerCloseBtn" aria-label="Close Player">✕</button>
+      </div>
+    </div>
+    <audio id="globalAudioEl" preload="metadata"></audio>
+  </div>
+
+  <!-- =====================================================================
+       MODAL FOR ARTIST PROFILE, STREAM LINKS & ACCOUNT LOGIN
+       ===================================================================== -->
+  <div class="modal-backdrop" id="infoModal">
+    <div class="modal-panel" id="infoModalPanel">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- SLEEK COMPACT LOGIN MODAL -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal-panel" style="max-width:440px">
+      <button type="button" class="modal-close" id="loginModalCloseBtn" aria-label="Close">✕</button>
+      <div class="mono" style="color:var(--gray-400);margin-bottom:8px">TWO-TWENTY VOLT RECORDS // PORTAL ACCESS</div>
+      <h2 class="section-title" style="font-size:2.4rem;margin-bottom:10px" data-i18n="login_modal_title">SIGN IN</h2>
+      <p style="font-size:0.86rem;color:var(--gray-300);margin-bottom:20px" data-i18n="login_modal_desc">
+        Sign in using your Artist account.
+      </p>
+      <div id="loginAlert" class="alert-box" role="alert"></div>
+      <form id="artistLoginForm" novalidate>
+        <div class="field">
+          <label for="loginEmail">EMAIL <span class="req">*</span></label>
+          <input type="text" class="input" id="loginEmail" name="email" placeholder="artist@220vrecords.com" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">PASSWORD <span class="req">*</span></label>
+          <input type="password" class="input" id="loginPassword" name="password" placeholder="Masukkan password..." autocomplete="current-password" required />
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px">
+          <button type="button" id="showForgotBtn" class="mono" style="background:none;border:0;color:var(--gray-400);cursor:pointer;font-size:0.72rem;text-decoration:underline">Forgot password?</button>
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="width:100%;margin-top:14px">
+          <span>SIGN IN</span>
+          <span>↗</span>
+        </button>
+      </form>
+      <form id="forgotPasswordForm" style="display:none" novalidate>
+        <div class="field">
+          <label for="forgotEmail">REGISTERED EMAIL <span class="req">*</span></label>
+          <input type="email" class="input" id="forgotEmail" placeholder="artist@220vrecords.com" autocomplete="email" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:16px">
+          <span>SEND RESET LINK</span>
+          <span>↗</span>
+        </button>
+        <div style="display:flex;justify-content:center;margin-top:12px">
+          <button type="button" id="backToLoginBtn" class="mono" style="background:none;border:0;color:var(--gray-400);cursor:pointer;font-size:0.72rem;text-decoration:underline">Back to Sign In</button>
+        </div>
+      </form>
+      <form id="resetPasswordForm" style="display:none" novalidate>
+        <div class="field">
+          <label for="resetNewPassword">NEW PASSWORD <span class="req">*</span></label>
+          <input type="password" class="input" id="resetNewPassword" placeholder="Minimum 6 characters" autocomplete="new-password" required />
+        </div>
+        <div class="field">
+          <label for="resetConfirmPassword">CONFIRM PASSWORD <span class="req">*</span></label>
+          <input type="password" class="input" id="resetConfirmPassword" placeholder="Repeat new password" autocomplete="new-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:16px">
+          <span>RESET PASSWORD</span>
+          <span>↗</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/app.js?v=87"></script>
+</body>
+</html>
