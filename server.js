@@ -1031,8 +1031,6 @@ api['POST /api/admin/releases/update'] = requireAdmin(async (req, res) => {
       sendEmail(recipient, subject, text).catch(err => console.error('Status email error:', err.message));
     }
   }
-    return json(res, 200, { ok: true, site });
-  }
   if (['submitted', 'review', 'approved', 'released', 'rejected'].includes(status)) r.status = status;
   if (typeof adminNote === 'string') r.adminNote = adminNote.slice(0, 1000);
   db.write('releases', releases);
