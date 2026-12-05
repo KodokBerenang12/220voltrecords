@@ -106,6 +106,45 @@ const DEFAULT_SITE = {
   },
 };
 
+const SUPA_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
+const SUPA_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const SUPA_ON = Boolean(SUPA_URL && SUPA_KEY);
+
+function supaHeaders(extra = {}) {
+  return {
+    'apikey': SUPA_KEY,
+    'Authorization': `Bearer ${SUPA_KEY}`,
+    ...extra,
+  };
+}
+
+function supaUpsert(key, data) {
+  if (!SUPA_ON) return;
+  fetch(`${SUPA_URL}/rest/v1/kv_store?on_conflict=key`, {
+    method: 'POST',
+    headers: supaHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }),
+    body: JSON.stringify({ key, data, updated_at: new Date().toISOString() }),
+  }).catch(err => console.error('Supabase upsert error:', err.message));
+}
+
+async function supaSyncOnBoot() {
+  if (!SUPA_ON) return;
+  try {
+    const r = await fetch(`${SUPA_URL}/rest/v1/kv_store?select=key,data`, { headers: supaHeaders() });
+    if (!r.ok) { console.error('Supabase sync failed:', r.status); return; }
+    const rows = await r.json();
+    for (const row of rows) {
+      if (row && row.key && row.data !== undefined) {
+        memCache.set(row.key, row.data);
+        fs.writeFileSync(path.join(DATA_DIR, row.key + '.json'), JSON.stringify(row.data, null, 2));
+      }
+    }
+    console.log(`  [✓] Synced ${rows.length} store(s) from Supabase`);
+  } catch (err) {
+    console.error('Supabase boot sync error:', err.message);
+  }
+}
+
 // High-speed in-memory cached JSON store
 const memCache = new Map();
 const db = {
@@ -127,6 +166,7 @@ const db = {
     const tmp = this.file(name) + '.tmp';
     fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
     fs.renameSync(tmp, this.file(name));
+    supaUpsert(name, data);
   },
   readSite() {
     const s = this.read('site', DEFAULT_SITE);
@@ -1517,6 +1557,10 @@ const server = http.createServer(async (req, res) => {
 
     const p = safeJoin(PUBLIC_DIR, pathname);
     if (!p) return notFound(res);
+    if (SUPA_ON && pathname.startsWith('/catalog-media/') && !fs.existsSync(p)) {
+      const fname = pathname.slice('/catalog-media/'.length);
+      return redirect(res, `${SUPA_URL}/storage/v1/object/public/media/${encodeURIComponent(fname)}`);
+    }
     return serveFile(req, res, p, { 'Cache-Control': 'public, max-age=3600' });
   } catch (err) {
     console.error(err);
@@ -1524,9 +1568,12 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
-  console.log(`\n  ==============================================================`);
-  console.log(`  TWO-TWENTY VOLT RECORDS LIVE  ->  http://localhost:${PORT}`);
-  console.log(`  Label Admin Console           ->  http://localhost:${PORT}/admin`);
-  console.log(`  ==============================================================\n`);
+supaSyncOnBoot().finally(() => {
+  ensureSeed();
+  server.listen(PORT, () => {
+    console.log(`\n  ==============================================================`);
+    console.log(`  TWO-TWENTY VOLT RECORDS LIVE  ->  http://localhost:${PORT}`);
+    console.log(`  Label Admin Console           ->  http://localhost:${PORT}/admin`);
+    console.log(`  ==============================================================\n`);
+  });
 });
