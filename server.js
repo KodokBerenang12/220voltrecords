@@ -929,9 +929,6 @@ api['POST /api/admin/releases/update'] = requireAdmin(async (req, res) => {
       topPlatform: clean(analytics.topPlatform, 60) || 'Spotify',
     };
     db.write('releases', releases);
-    return json(res, 200, { ok: true });
-  }
-    db.write('releases', releases);
     return json(res, 200, { ok: true, analytics: r.analytics });
   }
   const prevStatus = r.status;
