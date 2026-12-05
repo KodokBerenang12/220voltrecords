@@ -948,6 +948,9 @@ api['POST /api/admin/releases/update'] = requireAdmin(async (req, res) => {
     db.write('releases', releases);
     return json(res, 200, { ok: true });
   }
+    db.write('releases', releases);
+    return json(res, 200, { ok: true, analytics: r.analytics });
+  }
   const prevStatus = r.status;
   if (['submitted', 'review', 'approved', 'delivered', 'released', 'rejected'].includes(status)) {
     r.status = status;
@@ -962,8 +965,6 @@ api['POST /api/admin/releases/update'] = requireAdmin(async (req, res) => {
       const text = `Hello ${r.artist || 'Artist'},\n\nThe status of your release "${r.title || 'Untitled'}" has been updated to: ${String(r.status).toUpperCase()}.${noteLine}\n\n— Two-Twenty Volt Records`;
       sendEmail(recipient, subject, text).catch(err => console.error('Status email error:', err.message));
     }
-  }
-    return json(res, 200, { ok: true, analytics: r.analytics });
   }
   if (action === 'publish_to_catalog') {
     const site = db.readSite();
