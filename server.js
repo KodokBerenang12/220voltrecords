@@ -1569,7 +1569,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 supaSyncOnBoot().finally(() => {
-  ensureSeed();
   server.listen(PORT, () => {
     console.log(`\n  ==============================================================`);
     console.log(`  TWO-TWENTY VOLT RECORDS LIVE  ->  http://localhost:${PORT}`);
