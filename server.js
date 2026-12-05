@@ -907,15 +907,16 @@ api['GET /api/admin/users'] = requireAdmin(async (req, res) =>
   json(res, 200, { users: db.read('users', []).map(u => ({ ...publicUser(u), active: u.active, createdAt: u.createdAt })) }));
 
 api['POST /api/admin/users'] = requireAdmin(async (req, res) => {
-  const { name, username, password, role, division } = await readJson(req);
-  const uname = String(username || '').trim().toLowerCase();
-  if (!name || !uname) return json(res, 400, { error: 'Nama artist dan username wajib diisi.' });
-  if (!/^[a-z0-9._-]{3,30}$/.test(uname)) return json(res, 400, { error: 'Username 3 sampai 30 karakter (huruf kecil, angka, titik, garis bawah, strip).' });
-  if (!password || String(password).length < 8) return json(res, 400, { error: 'Password minimal 8 karakter.' });
+  const { name, email, username, password, role, division } = await readJson(req);
+  const mail = String(email || username || '').trim().toLowerCase();
+  if (!name || !mail) return json(res, 400, { error: 'Name and email are required.' });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return json(res, 400, { error: 'Invalid email format.' });
+  if (!password || String(password).length < 8) return json(res, 400, { error: 'Password must be at least 8 characters.' });
   const users = db.read('users', []);
-  if (users.some(u => u.username === uname)) return json(res, 400, { error: 'Username tersebut sudah terdaftar.' });
+  if (users.some(u => u.email && u.email.toLowerCase() === mail)) return json(res, 400, { error: 'Email is already registered.' });
+  const uname = mail.split('@')[0];
   const u = {
-    id: newId(), username: uname, name: clean(name, 80), role: role === 'admin' ? 'admin' : 'artist',
+    id: newId(), username: uname, email: mail, name: clean(name, 80), role: role === 'admin' ? 'admin' : 'artist',
     division: normalizeDivision(division),
     active: true, createdAt: new Date().toISOString(), ...hashPassword(password),
   };
