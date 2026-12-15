@@ -441,6 +441,51 @@ api['POST /api/logout'] = async (req, res) => {
 
 api['GET /api/me'] = async (req, res, user) => json(res, 200, { user: publicUser(user) });
 
+async function getGoogleDriveToken() {
+  const email = process.env.GOOGLE_CLIENT_EMAIL || '';
+  const key = (process.env.GOOGLE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
+  if (!email || !key) return null;
+  const now = Math.floor(Date.now() / 1000);
+  const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const unsigned = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({
+    iss: email,
+    scope: 'https://www.googleapis.com/auth/drive.file',
+    aud: 'https://oauth2.googleapis.com/token',
+    iat: now,
+    exp: now + 3600,
+  })}`;
+  const sig = crypto.createSign('RSA-SHA256').update(unsigned).sign(key, 'base64url');
+  const r = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${unsigned}.${sig}`,
+  });
+  if (!r.ok) return null;
+  const d = await r.json();
+  return d.access_token || null;
+}
+
+api['POST /api/drive/upload-url'] = async (req, res) => {
+  const { filename, mimeType, origin } = await readJson(req);
+  const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID || '';
+  const token = await getGoogleDriveToken();
+  if (!token) return json(res, 503, { error: 'Google Drive upload not configured.' });
+  const meta = { name: clean(filename, 140) || `upload_${Date.now()}`, ...(folderId ? { parents: [folderId] } : {}) };
+  const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json; charset=UTF-8',
+      'X-Upload-Content-Type': clean(mimeType, 100) || 'application/octet-stream',
+      ...(origin ? { 'Origin': origin } : {}),
+    },
+    body: JSON.stringify(meta),
+  });
+  const uploadUrl = r.headers.get('location');
+  if (!r.ok || !uploadUrl) return json(res, 500, { error: 'Failed to create Google Drive upload session.' });
+  json(res, 200, { uploadUrl });
+};
+
 const resetTokens = new Map();
 
 async function sendEmail(toEmail, subject, text) {
