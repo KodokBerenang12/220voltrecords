@@ -11,8 +11,8 @@ const crypto = require('crypto');
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
-const DATA_DIR = path.join(ROOT, 'data');
-const UPLOAD_DIR = path.join(ROOT, 'uploads');
+const DATA_DIR = process.env.VERCEL ? '/tmp/220v-data' : path.join(ROOT, 'data');
+const UPLOAD_DIR = process.env.VERCEL ? '/tmp/220v-uploads' : path.join(ROOT, 'uploads');
 const CATALOG_UPLOAD_DIR = path.join(UPLOAD_DIR, 'catalog');
 const MAX_DEMO_BYTES = 80 * 1024 * 1024;       // 80 MB
 const MAX_RELEASE_BYTES = 500 * 1024 * 1024;   // 500 MB total per release submission
@@ -1529,7 +1529,7 @@ api['POST /api/admin/site/videos'] = requireAdmin(async (req, res) => {
 
 const SPA_ROUTES = new Set(['/', '/demo', '/releases', '/artists', '/about', '/contact', '/catalog', '/releaseform', '/release-form', '/artist', '/artist/release', '/login', '/admin']);
 
-const server = http.createServer(async (req, res) => {
+const handleRequest = async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     const pathname = decodeURIComponent(url.pathname);
@@ -1590,13 +1590,23 @@ const server = http.createServer(async (req, res) => {
     console.error(err);
     if (!res.headersSent) json(res, err.status || 500, { error: err.status ? err.message : 'Terjadi kesalahan pada server.' });
   }
-});
+};
 
-supaSyncOnBoot().finally(() => {
-  server.listen(PORT, () => {
-    console.log(`\n  ==============================================================`);
-    console.log(`  TWO-TWENTY VOLT RECORDS LIVE  ->  http://localhost:${PORT}`);
-    console.log(`  Label Admin Console           ->  http://localhost:${PORT}/admin`);
-    console.log(`  ==============================================================\n`);
+const bootReady = supaSyncOnBoot();
+
+if (process.env.VERCEL) {
+  module.exports = async (req, res) => {
+    await bootReady;
+    return handleRequest(req, res);
+  };
+} else {
+  const server = http.createServer(handleRequest);
+  bootReady.finally(() => {
+    server.listen(PORT, () => {
+      console.log(`\n  ==============================================================`);
+      console.log(`  TWO-TWENTY VOLT RECORDS LIVE  ->  http://localhost:${PORT}`);
+      console.log(`  Label Admin Console           ->  http://localhost:${PORT}/admin`);
+      console.log(`  ==============================================================\n`);
+    });
   });
-});
+}
