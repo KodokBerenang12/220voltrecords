@@ -7,8 +7,8 @@
   <meta name="description" content="Two-Twenty Volt Records &amp; Haze Division. Independent Urban, Hip-Hop, R&amp;B &amp; Electronic Music Label, Global DSP Distribution &amp; A&amp;R Demo Portal." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="icon" type="image/png" href="/assets/favicon.png?v=149" />
-  <link rel="stylesheet" href="/css/style.css?v=149" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=150" />
+  <link rel="stylesheet" href="/css/style.css?v=150" />
   <script>
     if (localStorage.getItem('ttvr_theme') === 'light') {
       document.documentElement.classList.add('light-mode');
@@ -1533,6 +1533,19 @@
                 </button>
                 <div id="cmsVideosList" style="margin-bottom:18px"></div>
 
+                <div class="mono" style="color:var(--white);margin:20px 0 10px">VINYL MEDIA PLAYER TRACKLIST (BERANDA)</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+                  <button type="button" class="btn-53 btn-sm" id="cmsAddPlayerTrackBtn">
+                    <div class="btn-53-original">+ TAMBAH LAGU PLAYER</div>
+                    <div class="btn-53-letters" aria-hidden="true"></div>
+                  </button>
+                  <button type="button" class="btn-53 btn-sm" id="cmsImportCatalogTracksBtn">
+                    <div class="btn-53-original">IMPORT DARI KATALOG</div>
+                    <div class="btn-53-letters" aria-hidden="true"></div>
+                  </button>
+                </div>
+                <div id="cmsPlayerTracksList" style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px"></div>
+
                 <div class="mono" style="color:var(--white);margin:20px 0 10px">TAB CONTACT</div>
                 <div class="field-grid">
                   <div class="field"><label>EMAIL RESMI</label><input type="email" class="input" name="contactEmail" id="appContactEmail" /></div>
@@ -1793,6 +1806,6 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=101"></script>
+  <script src="/js/app.js?v=102"></script>
 </body>
 </html>

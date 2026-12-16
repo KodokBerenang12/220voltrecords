@@ -1809,6 +1809,34 @@ api['POST /api/admin/site/appearance'] = requireAdmin(async (req, res) => {
     }
   } catch {}
 
+  try {
+    const parsedPlayerTracks = JSON.parse(f('playerTracksJson', 24000) || 'null');
+    if (Array.isArray(parsedPlayerTracks)) {
+      const builtTracks = [];
+      for (let idx = 0; idx < Math.min(parsedPlayerTracks.length, 30); idx++) {
+        const pt = parsedPlayerTracks[idx];
+        let ptAudio = normalizeCatalogUrl(clean(pt && pt.audioUrl, 500), 'aud');
+        const ptMedia = await resolveUploadedMedia({
+          field: `playerTrackAudio_${idx}`, files, fields, kind: 'aud', prefix: `vp_${idx}`, isCatalog: true,
+        });
+        if (ptMedia && ptMedia.ok) ptAudio = ptMedia.ref;
+        const ptTitle = clean(pt && pt.title, 200);
+        const ptArtist = clean(pt && pt.artist, 140) || 'Two-Twenty Volt Records';
+        const ptCover = normalizeCatalogUrl(clean(pt && pt.cover, 400), 'img');
+        if (ptTitle || ptAudio) {
+          builtTracks.push({
+            id: clean(pt && pt.id, 60) || ('vp_' + newId() + idx),
+            title: ptTitle || 'Untitled Track',
+            artist: ptArtist,
+            audioUrl: ptAudio,
+            cover: ptCover,
+          });
+        }
+      }
+      site.playerTracks = builtTracks;
+    }
+  } catch {}
+
   site.contact = {
     email: f('contactEmail', 160) || '220voltrecords@gmail.com',
     subtitle: f('contactSubtitle', 400) || 'For A&R, Booking, Brand Partnerships, Sync Licensing & Press Inquiries',
