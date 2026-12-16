@@ -1301,7 +1301,7 @@ api['GET /api/search-artist'] = async (req, res, user) => {
   }
 
   // Fallback when Spotify Web API /v1/search is restricted (e.g. HTTP 403 Dev Mode):
-  // Resolve real Spotify Artist Profiles via Odesli (Songlink) + Spotify public track/artist pages
+  // Resolve real Spotify Artist Profiles via Odesli (Songlink) + Spotify Embed __NEXT_DATA__
   if (spotify.length <= localSpotify.length && apple.length) {
     const candidates = apple.filter(a => a.trackUrl).slice(0, 5);
     const resolved = await Promise.all(candidates.map(async cand => {
@@ -1313,36 +1313,49 @@ api['GET /api/search-artist'] = async (req, res, user) => {
         const od = await odRes.json();
         const spTrackUrl = od && od.linksByPlatform && od.linksByPlatform.spotify && od.linksByPlatform.spotify.url;
         if (!spTrackUrl) return null;
-        const trRes = await fetch(spTrackUrl, {
-          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36' },
-          signal: AbortSignal.timeout(4000),
-        });
-        if (!trRes.ok) return null;
-        const trHtml = await trRes.text();
-        const artMatch = /open\.spotify\.com(?:\\\/|\/)artist(?:\\\/|\/)([A-Za-z0-9]{15,30})/.exec(trHtml)
-          || /spotify:artist:([A-Za-z0-9]{15,30})/.exec(trHtml)
-          || /["']\/artist\/([A-Za-z0-9]{15,30})["']/.exec(trHtml);
-        if (!artMatch) return null;
-        const spArtistUrl = `https://open.spotify.com/artist/${artMatch[1]}`;
+        const trMatch = /open\.spotify\.com\/track\/([A-Za-z0-9]+)/.exec(spTrackUrl);
+        if (!trMatch) return null;
+
+        let spArtistId = '';
         let spName = cand.name;
         let spImg = cand.image || '';
-        let spSub = cand.sub || 'Spotify Artist';
-        try {
-          const arRes = await fetch(spArtistUrl, {
-            headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36' },
-            signal: AbortSignal.timeout(4000),
-          });
-          if (arRes.ok) {
-            const arHtml = await arRes.text();
-            const ogTitle = /<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i.exec(arHtml);
-            const ogImg = /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i.exec(arHtml);
-            const ogDesc = /<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i.exec(arHtml);
-            if (ogTitle && ogTitle[1]) spName = ogTitle[1].replace(/&amp;/g, '&').trim();
-            if (ogImg && ogImg[1]) spImg = ogImg[1].trim();
-            if (ogDesc && ogDesc[1]) spSub = ogDesc[1].slice(0, 70);
+        const spSub = cand.sub || 'Spotify Artist';
+
+        const emRes = await fetch(`https://open.spotify.com/embed/track/${trMatch[1]}`, {
+          headers: { 'User-Agent': 'Mozilla/5.0' },
+          signal: AbortSignal.timeout(4000),
+        });
+        if (emRes.ok) {
+          const emHtml = await emRes.text();
+          const ndMatch = /<script[^>]+id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i.exec(emHtml);
+          if (ndMatch) {
+            try {
+              const nd = JSON.parse(ndMatch[1]);
+              const ent = nd && nd.props && nd.props.pageProps && nd.props.pageProps.state && nd.props.pageProps.state.data && nd.props.pageProps.state.data.entity;
+              const artists = (ent && ent.artists) || [];
+              const targetArt = artists.find(a => a.name && a.name.toLowerCase() === ql) || artists[0];
+              if (targetArt && targetArt.uri) {
+                const um = /spotify:artist:([A-Za-z0-9]+)/.exec(targetArt.uri);
+                if (um) spArtistId = um[1];
+                if (targetArt.name) spName = targetArt.name;
+              }
+              const imgs = ent && ent.visualIdentity && ent.visualIdentity.image;
+              if (Array.isArray(imgs) && imgs[0] && imgs[0].url) spImg = imgs[0].url;
+            } catch {}
           }
-        } catch {}
-        return { name: spName, genre: cand.genre || 'Spotify Artist', url: spArtistUrl, image: spImg, sub: spSub };
+          if (!spArtistId) {
+            const m = /spotify:artist:([A-Za-z0-9]{15,30})/.exec(emHtml);
+            if (m) spArtistId = m[1];
+          }
+        }
+        if (!spArtistId) return null;
+        return {
+          name: spName,
+          genre: cand.genre || 'Spotify Artist',
+          url: `https://open.spotify.com/artist/${spArtistId}`,
+          image: spImg,
+          sub: spSub,
+        };
       } catch {
         return null;
       }
