@@ -2235,7 +2235,8 @@
         blocks.push(`<div class="mono" style="font-size:0.64rem;color:var(--gray-300);margin-top:4px">SPOTIFY PROFILES (${sp.length})</div>`);
         blocks.push(...sp.map(x => renderArtistSearchCard(x, 'spotify')));
       } else {
-        blocks.push(`<div class="admin-card mono" style="font-size:0.68rem;color:var(--gray-400);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px"><span>Spotify belum ditemukan di roster/API.</span><a href="https://open.spotify.com/search/${encodeURIComponent(query)}/artists" target="_blank" rel="noreferrer" class="btn btn-outline btn-sm" style="padding:5px 10px;font-size:0.62rem">CARI DI SPOTIFY ↗</a></div>`);
+        const note = d.spotifyNote ? ` (${esc(d.spotifyNote)})` : '';
+        blocks.push(`<div class="admin-card mono" style="font-size:0.68rem;color:var(--gray-400);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px"><span>Spotify tidak ditemukan${note}</span><a href="https://open.spotify.com/search/${encodeURIComponent(query)}/artists" target="_blank" rel="noreferrer" class="btn btn-outline btn-sm" style="padding:5px 10px;font-size:0.62rem">CARI DI SPOTIFY ↗</a></div>`);
       }
       if (ap.length) {
         blocks.push(`<div class="mono" style="font-size:0.64rem;color:var(--gray-300);margin-top:8px">APPLE MUSIC PROFILES (${ap.length})</div>`);

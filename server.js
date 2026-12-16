@@ -1162,6 +1162,8 @@ api['POST /api/artist-hub/mv'] = async (req, res, user) => {
   json(res, 200, { ok: true });
 };
 
+let cachedSpotifyTok = { token: '', exp: 0 };
+
 api['GET /api/search-artist'] = async (req, res, user) => {
   if (!user) return json(res, 401, { error: 'Login required.' });
   const u = new URL(req.url, 'http://localhost');
@@ -1169,6 +1171,14 @@ api['GET /api/search-artist'] = async (req, res, user) => {
   if (!q || q.length < 2) return json(res, 200, { apple: [], spotify: [] });
 
   const ql = q.toLowerCase();
+  const rankByName = (a, b) => {
+    const an = String(a.name || '').toLowerCase();
+    const bn = String(b.name || '').toLowerCase();
+    const aScore = an === ql ? 0 : an.startsWith(ql) ? 1 : 2;
+    const bScore = bn === ql ? 0 : bn.startsWith(ql) ? 1 : 2;
+    return aScore - bScore;
+  };
+
   const site = db.readSite();
   const localSpotify = (site.artists || [])
     .filter(a => a.name && a.name.toLowerCase().includes(ql) && a.spotify)
@@ -1182,6 +1192,7 @@ api['GET /api/search-artist'] = async (req, res, user) => {
     }));
 
   let apple = [];
+  let topAppleTrackUrl = '';
   try {
     const [artRes, songRes] = await Promise.all([
       fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=musicArtist&limit=8`, { signal: AbortSignal.timeout(4500) }),
@@ -1191,6 +1202,9 @@ api['GET /api/search-artist'] = async (req, res, user) => {
     if (songRes.ok) {
       const sd = await songRes.json();
       for (const s of (sd.results || [])) {
+        if (!topAppleTrackUrl && s.trackViewUrl && String(s.artistName || '').toLowerCase() === ql) {
+          topAppleTrackUrl = s.trackViewUrl;
+        }
         if (s.artistId && !artById.has(s.artistId)) {
           artById.set(s.artistId, {
             image: s.artworkUrl100 || s.artworkUrl60 || '',
@@ -1218,59 +1232,74 @@ api['GET /api/search-artist'] = async (req, res, user) => {
           };
         });
     }
-    if (!apple.length && artById.size) {
-      apple = Array.from(artById.entries()).slice(0, 8).map(([id, v]) => ({
-        id,
-        name: v.name,
-        genre: v.genre,
-        url: v.url,
-        image: v.image,
-        sub: v.sub,
-      })).filter(x => x.url);
+    for (const [id, v] of artById.entries()) {
+      if (v.url && !apple.some(a => a.id === id)) {
+        apple.push({ id, name: v.name, genre: v.genre, url: v.url, image: v.image, sub: v.sub });
+      }
     }
+    apple.sort(rankByName);
+    apple = apple.slice(0, 8);
   } catch {}
 
   let spotify = [...localSpotify];
-  const spCid = process.env.SPOTIFY_CLIENT_ID || '';
-  const spSec = process.env.SPOTIFY_CLIENT_SECRET || '';
+  let spotifyNote = '';
+  const spCid = (process.env.SPOTIFY_CLIENT_ID || '').trim();
+  const spSec = (process.env.SPOTIFY_CLIENT_SECRET || '').trim();
   if (spCid && spSec) {
     try {
-      const tokRes = await fetch('https://accounts.spotify.com/api/token', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          'Authorization': 'Basic ' + Buffer.from(`${spCid}:${spSec}`).toString('base64'),
-        },
-        body: 'grant_type=client_credentials',
-        signal: AbortSignal.timeout(4000),
-      });
-      if (tokRes.ok) {
-        const tok = await tokRes.json();
-        if (tok.access_token) {
-          const sRes = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=artist&limit=8`, {
-            headers: { 'Authorization': `Bearer ${tok.access_token}` },
-            signal: AbortSignal.timeout(4000),
-          });
-          if (sRes.ok) {
-            const sJson = await sRes.json();
-            const items = ((sJson.artists && sJson.artists.items) || []).map(x => ({
-              name: x.name,
-              genre: (x.genres && x.genres[0]) || 'Spotify Artist',
-              url: x.external_urls && x.external_urls.spotify,
-              image: (x.images && x.images[0] && x.images[0].url) || '',
-              sub: x.followers && typeof x.followers.total === 'number' ? `${x.followers.total.toLocaleString()} followers` : '',
-            })).filter(x => x.url);
-            const seen = new Set(spotify.map(x => x.url));
-            for (const it of items) {
-              if (!seen.has(it.url)) { spotify.push(it); seen.add(it.url); }
-            }
+      let token = (cachedSpotifyTok.token && cachedSpotifyTok.exp > Date.now()) ? cachedSpotifyTok.token : '';
+      if (!token) {
+        const tokRes = await fetch('https://accounts.spotify.com/api/token', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'Authorization': 'Basic ' + Buffer.from(`${spCid}:${spSec}`).toString('base64'),
+          },
+          body: 'grant_type=client_credentials',
+          signal: AbortSignal.timeout(4500),
+        });
+        if (tokRes.ok) {
+          const tok = await tokRes.json();
+          if (tok.access_token) {
+            token = tok.access_token;
+            cachedSpotifyTok = { token, exp: Date.now() + 50 * 60 * 1000 };
           }
+        } else {
+          spotifyNote = `Spotify Auth HTTP ${tokRes.status}`;
         }
       }
-    } catch {}
+      if (token) {
+        const sRes = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=artist&limit=10`, {
+          headers: { 'Authorization': `Bearer ${token}` },
+          signal: AbortSignal.timeout(4500),
+        });
+        if (sRes.ok) {
+          const sJson = await sRes.json();
+          const items = ((sJson.artists && sJson.artists.items) || []).map(x => ({
+            name: x.name,
+            genre: (x.genres && x.genres[0]) || 'Spotify Artist',
+            url: x.external_urls && x.external_urls.spotify,
+            image: (x.images && x.images[0] && x.images[0].url) || '',
+            sub: x.followers && typeof x.followers.total === 'number' ? `${x.followers.total.toLocaleString()} followers` : '',
+          })).filter(x => x.url);
+          const seen = new Set(spotify.map(x => x.url));
+          for (const it of items) {
+            if (!seen.has(it.url)) { spotify.push(it); seen.add(it.url); }
+          }
+        } else {
+          if (sRes.status === 401) cachedSpotifyTok = { token: '', exp: 0 };
+          spotifyNote = `Spotify Search HTTP ${sRes.status}`;
+        }
+      }
+    } catch (err) {
+      spotifyNote = `Spotify API Error: ${err.message}`;
+    }
+  } else {
+    spotifyNote = 'SPOTIFY_CLIENT_ID / SECRET belum aktif di server.';
   }
 
-  json(res, 200, { apple, spotify });
+  spotify.sort(rankByName);
+  json(res, 200, { apple, spotify, spotifyNote });
 };
 
 api['GET /api/artist-hub/my-submissions'] = async (req, res, user) => {
