@@ -240,13 +240,6 @@ function seedInitialData() {
       createdAt: new Date().toISOString(), ...hashPassword('hancifer'),
     });
   }
-  if (firstRun && !users.some(u => u.role === 'artist')) {
-    users.push({
-      id: newId(), username: 'kaze', email: 'kaze@220vrecords.com', name: 'KAZE', role: 'artist', active: true,
-      createdAt: new Date().toISOString(), ...hashPassword('artist220v'),
-    });
-    console.log('  [!] Sample Artist ready   ->  email: kaze@220vrecords.com  | password: artist220v');
-  }
   users.forEach(u => {
     if (!u.email && u.username) u.email = `${u.username.toLowerCase()}@220vrecords.com`;
   });
