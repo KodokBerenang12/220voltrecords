@@ -1806,6 +1806,20 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=104"></script>
+  <!-- ARTIST PROFILE SEARCH MODAL (SPOTIFY & APPLE MUSIC) -->
+  <div class="modal-backdrop" id="artistSearchModal">
+    <div class="modal-panel" style="max-width:640px">
+      <button type="button" class="modal-close" id="artistSearchCloseBtn" aria-label="Close">✕</button>
+      <div class="mono" style="color:var(--gray-400);margin-bottom:6px">ARTIST PROFILE LOOKUP // SPOTIFY &amp; APPLE MUSIC</div>
+      <h2 class="section-title" style="font-size:2rem;margin-bottom:14px">SEARCH ARTIST PROFILE</h2>
+      <form id="artistSearchModalForm" style="display:flex;gap:10px;margin-bottom:16px">
+        <input type="text" class="input" id="artistSearchQueryInput" placeholder="Ketik nama artist..." required />
+        <button type="submit" class="btn btn-primary btn-sm" style="flex-shrink:0">SEARCH</button>
+      </form>
+      <div id="artistSearchModalResults" style="max-height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+  </div>
+
+  <script src="/js/app.js?v=105"></script>
 </body>
 </html>

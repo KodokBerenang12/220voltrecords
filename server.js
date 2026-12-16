@@ -1172,24 +1172,61 @@ api['GET /api/search-artist'] = async (req, res, user) => {
   const site = db.readSite();
   const localSpotify = (site.artists || [])
     .filter(a => a.name && a.name.toLowerCase().includes(ql) && a.spotify)
-    .slice(0, 4)
-    .map(a => ({ name: a.name, genre: a.role || 'Label Roster', url: a.spotify }));
+    .slice(0, 6)
+    .map(a => ({
+      name: a.name,
+      genre: a.role || 'Label Roster',
+      url: a.spotify,
+      image: a.photo || '',
+      sub: a.division || 'Two-Twenty Volt Records',
+    }));
 
   let apple = [];
   try {
-    const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=musicArtist&limit=6`, {
-      signal: AbortSignal.timeout(4500),
-    });
-    if (r.ok) {
-      const d = await r.json();
+    const [artRes, songRes] = await Promise.all([
+      fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=musicArtist&limit=8`, { signal: AbortSignal.timeout(4500) }),
+      fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=20`, { signal: AbortSignal.timeout(4500) }),
+    ]);
+    const artById = new Map();
+    if (songRes.ok) {
+      const sd = await songRes.json();
+      for (const s of (sd.results || [])) {
+        if (s.artistId && !artById.has(s.artistId)) {
+          artById.set(s.artistId, {
+            image: s.artworkUrl100 || s.artworkUrl60 || '',
+            sub: s.trackName ? `Track: ${s.trackName}` : '',
+            url: s.artistViewUrl || '',
+            name: s.artistName || '',
+            genre: s.primaryGenreName || 'Artist',
+          });
+        }
+      }
+    }
+    if (artRes.ok) {
+      const d = await artRes.json();
       apple = (d.results || [])
         .filter(x => x.artistLinkUrl)
-        .map(x => ({
-          id: x.artistId,
-          name: x.artistName,
-          genre: x.primaryGenreName || 'Artist',
-          url: x.artistLinkUrl,
-        }));
+        .map(x => {
+          const extra = artById.get(x.artistId) || {};
+          return {
+            id: x.artistId,
+            name: x.artistName,
+            genre: x.primaryGenreName || extra.genre || 'Artist',
+            url: x.artistLinkUrl,
+            image: extra.image || '',
+            sub: extra.sub || '',
+          };
+        });
+    }
+    if (!apple.length && artById.size) {
+      apple = Array.from(artById.entries()).slice(0, 8).map(([id, v]) => ({
+        id,
+        name: v.name,
+        genre: v.genre,
+        url: v.url,
+        image: v.image,
+        sub: v.sub,
+      })).filter(x => x.url);
     }
   } catch {}
 
@@ -1210,7 +1247,7 @@ api['GET /api/search-artist'] = async (req, res, user) => {
       if (tokRes.ok) {
         const tok = await tokRes.json();
         if (tok.access_token) {
-          const sRes = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=artist&limit=5`, {
+          const sRes = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=artist&limit=8`, {
             headers: { 'Authorization': `Bearer ${tok.access_token}` },
             signal: AbortSignal.timeout(4000),
           });
@@ -1220,6 +1257,8 @@ api['GET /api/search-artist'] = async (req, res, user) => {
               name: x.name,
               genre: (x.genres && x.genres[0]) || 'Spotify Artist',
               url: x.external_urls && x.external_urls.spotify,
+              image: (x.images && x.images[0] && x.images[0].url) || '',
+              sub: x.followers && typeof x.followers.total === 'number' ? `${x.followers.total.toLocaleString()} followers` : '',
             })).filter(x => x.url);
             const seen = new Set(spotify.map(x => x.url));
             for (const it of items) {

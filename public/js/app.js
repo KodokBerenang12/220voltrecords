@@ -2192,8 +2192,84 @@
   renderArtistProfileInputs();
 
   const artistProfilesBox = document.getElementById('artistProfilesContainer');
+  const artSearchModal = document.getElementById('artistSearchModal');
+  const artSearchInput = document.getElementById('artistSearchQueryInput');
+  const artSearchResults = document.getElementById('artistSearchModalResults');
+  let activeSearchArtistIdx = null;
+
+  function renderArtistSearchCard(item, platform) {
+    const isSp = platform === 'spotify';
+    const badge = isSp ? 'SPOTIFY' : 'APPLE MUSIC';
+    const avatar = item.image
+      ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid var(--line)" />`
+      : `<div class="mono" style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--line);font-size:0.65rem;color:var(--gray-400)">${isSp ? 'SP' : 'AP'}</div>`;
+    return `
+      <div class="admin-card" style="display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:12px 14px;margin-bottom:0">
+        ${avatar}
+        <div style="min-width:0">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong style="font-size:0.96rem;color:var(--white)">${esc(item.name)}</strong>
+            <span class="mono" style="font-size:0.58rem;padding:2px 7px;border:1px solid var(--line-strong);border-radius:99px">${badge}</span>
+          </div>
+          <div class="mono" style="font-size:0.64rem;color:var(--gray-400);margin-top:3px">${esc(item.genre || 'Artist')}${item.sub ? ' • ' + esc(item.sub) : ''}</div>
+          <div class="mono" style="font-size:0.58rem;color:var(--gray-500);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(item.url)}</div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" data-modal-pick-platform="${platform}" data-modal-pick-url="${esc(item.url)}" style="padding:6px 12px;font-size:0.66rem">PILIH</button>
+      </div>
+    `;
+  }
+
+  async function runArtistModalSearch(q) {
+    if (!artSearchResults) return;
+    const query = String(q || '').trim();
+    if (!query) return;
+    artSearchResults.innerHTML = '<div class="mono" style="color:var(--gray-400);font-size:0.72rem;padding:12px">Mencari daftar profil artist...</div>';
+    try {
+      const d = await apiJson(`/api/search-artist?q=${encodeURIComponent(query)}`);
+      const sp = d.spotify || [];
+      const ap = d.apple || [];
+      const blocks = [];
+      if (sp.length) {
+        blocks.push(`<div class="mono" style="font-size:0.64rem;color:var(--gray-300);margin-top:4px">SPOTIFY PROFILES (${sp.length})</div>`);
+        blocks.push(...sp.map(x => renderArtistSearchCard(x, 'spotify')));
+      } else {
+        blocks.push(`<div class="admin-card mono" style="font-size:0.68rem;color:var(--gray-400);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px"><span>Spotify belum ditemukan di roster/API.</span><a href="https://open.spotify.com/search/${encodeURIComponent(query)}/artists" target="_blank" rel="noreferrer" class="btn btn-outline btn-sm" style="padding:5px 10px;font-size:0.62rem">CARI DI SPOTIFY ↗</a></div>`);
+      }
+      if (ap.length) {
+        blocks.push(`<div class="mono" style="font-size:0.64rem;color:var(--gray-300);margin-top:8px">APPLE MUSIC PROFILES (${ap.length})</div>`);
+        blocks.push(...ap.map(x => renderArtistSearchCard(x, 'apple')));
+      } else {
+        blocks.push(`<div class="mono" style="font-size:0.68rem;color:var(--gray-400);padding:8px">Tidak ada hasil Apple Music untuk "${esc(query)}".</div>`);
+      }
+      artSearchResults.innerHTML = blocks.join('');
+    } catch {
+      artSearchResults.innerHTML = '<div class="mono" style="color:#ef4444;font-size:0.72rem">Gagal mencari profil artist.</div>';
+    }
+  }
+
+  if (artSearchModal) {
+    document.getElementById('artistSearchCloseBtn').addEventListener('click', () => artSearchModal.classList.remove('open'));
+    artSearchModal.addEventListener('click', e => { if (e.target === artSearchModal) artSearchModal.classList.remove('open'); });
+    document.getElementById('artistSearchModalForm').addEventListener('submit', e => {
+      e.preventDefault();
+      runArtistModalSearch(artSearchInput.value);
+    });
+    artSearchResults.addEventListener('click', e => {
+      const pick = e.target.closest('[data-modal-pick-url]');
+      if (!pick || activeSearchArtistIdx === null) return;
+      const plat = pick.dataset.modalPickPlatform;
+      const url = pick.dataset.modalPickUrl;
+      const sel = plat === 'spotify'
+        ? `[data-aprofile-sp="${activeSearchArtistIdx}"]`
+        : `[data-aprofile-ap="${activeSearchArtistIdx}"]`;
+      const inp = artistProfilesBox && artistProfilesBox.querySelector(sel);
+      if (inp) inp.value = url;
+      pick.textContent = '✓ DIPILIH';
+    });
+  }
+
   if (artistProfilesBox) {
-    artistProfilesBox.addEventListener('click', async e => {
+    artistProfilesBox.addEventListener('click', e => {
       const newBtn = e.target.closest('[data-aprofile-new]');
       if (newBtn) {
         const idx = newBtn.dataset.aprofileNew;
@@ -2222,49 +2298,13 @@
       }
 
       const srchBtn = e.target.closest('[data-aprofile-search]');
-      if (srchBtn) {
-        const idx = srchBtn.dataset.aprofileSearch;
+      if (srchBtn && artSearchModal) {
+        activeSearchArtistIdx = srchBtn.dataset.aprofileSearch;
         const q = (srchBtn.dataset.q || '').trim();
-        const resBox = document.getElementById(`aprofileSearchResults_${idx}`);
-        if (!q || q === 'Primary Artist') return;
-        resBox.style.display = 'block';
-        resBox.innerHTML = '<div class="mono" style="font-size:0.62rem;color:var(--gray-400)">Mencari artist di Spotify &amp; Apple Music...</div>';
-        try {
-          const d = await apiJson(`/api/search-artist?q=${encodeURIComponent(q)}`);
-          const sp = d.spotify || [];
-          const ap = d.apple || [];
-          if (!sp.length && !ap.length) {
-            resBox.innerHTML = `<div class="mono" style="font-size:0.62rem;color:var(--gray-400)">Tidak ditemukan otomatis. Gunakan <strong>CARI DI SPOTIFY ↗</strong> atau klik <strong>NEW ARTIST</strong>.</div>`;
-            return;
-          }
-          resBox.innerHTML = `
-            <div style="display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px">
-              ${sp.length ? `<div class="mono" style="font-size:0.58rem;color:var(--gray-400)">SPOTIFY (KLIK UNTUK PILIH):</div>
-                <div style="display:flex;flex-wrap:wrap;gap:6px">
-                  ${sp.map(x => `<button type="button" class="btn btn-outline btn-sm" data-pick-sp="${idx}" data-url="${esc(x.url)}" style="padding:4px 10px;font-size:0.62rem">${esc(x.name)} • ${esc(x.genre)}</button>`).join('')}
-                </div>` : ''}
-              ${ap.length ? `<div class="mono" style="font-size:0.58rem;color:var(--gray-400);margin-top:4px">APPLE MUSIC (KLIK UNTUK PILIH):</div>
-                <div style="display:flex;flex-wrap:wrap;gap:6px">
-                  ${ap.map(x => `<button type="button" class="btn btn-outline btn-sm" data-pick-ap="${idx}" data-url="${esc(x.url)}" style="padding:4px 10px;font-size:0.62rem">${esc(x.name)} • ${esc(x.genre)}</button>`).join('')}
-                </div>` : ''}
-            </div>
-          `;
-        } catch {
-          resBox.innerHTML = '<div class="mono" style="font-size:0.62rem;color:#ef4444">Gagal mencari artist.</div>';
-        }
-        return;
-      }
-
-      const pickSp = e.target.closest('[data-pick-sp]');
-      if (pickSp) {
-        const inp = artistProfilesBox.querySelector(`[data-aprofile-sp="${pickSp.dataset.pickSp}"]`);
-        if (inp) inp.value = pickSp.dataset.url;
-        return;
-      }
-      const pickAp = e.target.closest('[data-pick-ap]');
-      if (pickAp) {
-        const inp = artistProfilesBox.querySelector(`[data-aprofile-ap="${pickAp.dataset.pickAp}"]`);
-        if (inp) inp.value = pickAp.dataset.url;
+        artSearchInput.value = q === 'Primary Artist' ? '' : q;
+        artSearchModal.classList.add('open');
+        if (artSearchInput.value.trim()) runArtistModalSearch(artSearchInput.value);
+        else artSearchResults.innerHTML = '<div class="mono" style="color:var(--gray-400);font-size:0.72rem">Ketik nama artist lalu klik SEARCH.</div>';
       }
     });
   }
