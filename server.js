@@ -1245,52 +1245,85 @@ api['GET /api/search-artist'] = async (req, res, user) => {
 
   let spotify = [...localSpotify];
   let spotifyNote = '';
+  let spToken = '';
   const spCid = (process.env.SPOTIFY_CLIENT_ID || '').trim();
   const spSec = (process.env.SPOTIFY_CLIENT_SECRET || '').trim();
+
+  async function getSpotifyToken() {
+    if (!spCid || !spSec) return '';
+    if (cachedSpotifyTok.token && cachedSpotifyTok.exp > Date.now()) return cachedSpotifyTok.token;
+    const tokRes = await fetch('https://accounts.spotify.com/api/token', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Authorization': 'Basic ' + Buffer.from(`${spCid}:${spSec}`).toString('base64'),
+      },
+      body: 'grant_type=client_credentials',
+      signal: AbortSignal.timeout(4500),
+    });
+    if (tokRes.ok) {
+      const tok = await tokRes.json();
+      if (tok.access_token) {
+        cachedSpotifyTok = { token: tok.access_token, exp: Date.now() + 50 * 60 * 1000 };
+        return tok.access_token;
+      }
+    } else {
+      spotifyNote = `Spotify Auth HTTP ${tokRes.status}`;
+    }
+    return '';
+  }
+
+  async function fetchSpotifyArtistById(artistId, token) {
+    if (!artistId || !token) return null;
+    const arRes = await fetch(`https://api.spotify.com/v1/artists/${encodeURIComponent(artistId)}`, {
+      headers: { 'Authorization': `Bearer ${token}` },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!arRes.ok) return null;
+    const x = await arRes.json();
+    if (!x || !x.id) return null;
+    return {
+      name: x.name,
+      genre: (x.genres && x.genres[0]) || 'Spotify Artist',
+      url: (x.external_urls && x.external_urls.spotify) || `https://open.spotify.com/artist/${x.id}`,
+      image: (x.images && x.images[0] && x.images[0].url) || '',
+      sub: x.followers && typeof x.followers.total === 'number' ? `${x.followers.total.toLocaleString()} followers` : '',
+    };
+  }
+
+  const directSpMatch = /open\.spotify\.com\/artist\/([A-Za-z0-9]{15,30})/.exec(q)
+    || /spotify:artist:([A-Za-z0-9]{15,30})/.exec(q)
+    || (/^[A-Za-z0-9]{22}$/.test(q) ? [q, q] : null);
+
   if (spCid && spSec) {
     try {
-      let token = (cachedSpotifyTok.token && cachedSpotifyTok.exp > Date.now()) ? cachedSpotifyTok.token : '';
-      if (!token) {
-        const tokRes = await fetch('https://accounts.spotify.com/api/token', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            'Authorization': 'Basic ' + Buffer.from(`${spCid}:${spSec}`).toString('base64'),
-          },
-          body: 'grant_type=client_credentials',
-          signal: AbortSignal.timeout(4500),
-        });
-        if (tokRes.ok) {
-          const tok = await tokRes.json();
-          if (tok.access_token) {
-            token = tok.access_token;
-            cachedSpotifyTok = { token, exp: Date.now() + 50 * 60 * 1000 };
-          }
+      spToken = await getSpotifyToken();
+      if (spToken) {
+        if (directSpMatch) {
+          const one = await fetchSpotifyArtistById(directSpMatch[1], spToken);
+          if (one) spotify.push(one);
         } else {
-          spotifyNote = `Spotify Auth HTTP ${tokRes.status}`;
-        }
-      }
-      if (token) {
-        const sRes = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=artist&limit=10`, {
-          headers: { 'Authorization': `Bearer ${token}` },
-          signal: AbortSignal.timeout(4500),
-        });
-        if (sRes.ok) {
-          const sJson = await sRes.json();
-          const items = ((sJson.artists && sJson.artists.items) || []).map(x => ({
-            name: x.name,
-            genre: (x.genres && x.genres[0]) || 'Spotify Artist',
-            url: x.external_urls && x.external_urls.spotify,
-            image: (x.images && x.images[0] && x.images[0].url) || '',
-            sub: x.followers && typeof x.followers.total === 'number' ? `${x.followers.total.toLocaleString()} followers` : '',
-          })).filter(x => x.url);
-          const seen = new Set(spotify.map(x => x.url));
-          for (const it of items) {
-            if (!seen.has(it.url)) { spotify.push(it); seen.add(it.url); }
+          const sRes = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=artist&limit=10`, {
+            headers: { 'Authorization': `Bearer ${spToken}` },
+            signal: AbortSignal.timeout(4500),
+          });
+          if (sRes.ok) {
+            const sJson = await sRes.json();
+            const items = ((sJson.artists && sJson.artists.items) || []).map(x => ({
+              name: x.name,
+              genre: (x.genres && x.genres[0]) || 'Spotify Artist',
+              url: x.external_urls && x.external_urls.spotify,
+              image: (x.images && x.images[0] && x.images[0].url) || '',
+              sub: x.followers && typeof x.followers.total === 'number' ? `${x.followers.total.toLocaleString()} followers` : '',
+            })).filter(x => x.url);
+            const seen = new Set(spotify.map(x => x.url));
+            for (const it of items) {
+              if (!seen.has(it.url)) { spotify.push(it); seen.add(it.url); }
+            }
+          } else {
+            if (sRes.status === 401) cachedSpotifyTok = { token: '', exp: 0 };
+            spotifyNote = `Spotify Search HTTP ${sRes.status}`;
           }
-        } else {
-          if (sRes.status === 401) cachedSpotifyTok = { token: '', exp: 0 };
-          spotifyNote = `Spotify Search HTTP ${sRes.status}`;
         }
       }
     } catch (err) {
@@ -1301,8 +1334,8 @@ api['GET /api/search-artist'] = async (req, res, user) => {
   }
 
   // Fallback when Spotify Web API /v1/search is restricted (e.g. HTTP 403 Dev Mode):
-  // Resolve real Spotify Artist Profiles via Odesli (Songlink) + Spotify Embed __NEXT_DATA__
-  if (spotify.length <= localSpotify.length && apple.length) {
+  // Resolve track via Odesli -> get artistId via /v1/tracks or Embed -> fetch full profile via /v1/artists/{id}
+  if (!directSpMatch && spotify.length <= localSpotify.length && apple.length) {
     const candidates = apple.filter(a => a.trackUrl).slice(0, 2);
     const diag = [];
     const resolved = await Promise.all(candidates.map(async cand => {
@@ -1322,36 +1355,58 @@ api['GET /api/search-artist'] = async (req, res, user) => {
         let spImg = cand.image || '';
         const spSub = cand.sub || 'Spotify Artist';
 
-        const emRes = await fetch(`https://open.spotify.com/embed/track/${trMatch[1]}`, {
-          headers: { 'User-Agent': 'Mozilla/5.0' },
-          signal: AbortSignal.timeout(4000),
-        });
-        if (emRes.ok) {
-          const emHtml = await emRes.text();
-          const ndMatch = /<script[^>]+id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i.exec(emHtml);
-          if (ndMatch) {
-            try {
-              const nd = JSON.parse(ndMatch[1]);
-              const ent = nd && nd.props && nd.props.pageProps && nd.props.pageProps.state && nd.props.pageProps.state.data && nd.props.pageProps.state.data.entity;
-              const artists = (ent && ent.artists) || [];
-              const targetArt = artists.find(a => a.name && a.name.toLowerCase() === ql) || artists[0];
-              if (targetArt && targetArt.uri) {
-                const um = /spotify:artist:([A-Za-z0-9]+)/.exec(targetArt.uri);
-                if (um) spArtistId = um[1];
-                if (targetArt.name) spName = targetArt.name;
-              }
-              const imgs = ent && ent.visualIdentity && ent.visualIdentity.image;
-              if (Array.isArray(imgs) && imgs[0] && imgs[0].url) spImg = imgs[0].url;
-            } catch {}
+        if (spToken) {
+          try {
+            const trApi = await fetch(`https://api.spotify.com/v1/tracks/${encodeURIComponent(trMatch[1])}`, {
+              headers: { 'Authorization': `Bearer ${spToken}` },
+              signal: AbortSignal.timeout(3500),
+            });
+            if (trApi.ok) {
+              const tj = await trApi.json();
+              const tArts = (tj && tj.artists) || [];
+              const matchA = tArts.find(a => a.name && a.name.toLowerCase() === ql) || tArts[0];
+              if (matchA && matchA.id) spArtistId = matchA.id;
+            }
+          } catch {}
+        }
+
+        if (!spArtistId) {
+          const emRes = await fetch(`https://open.spotify.com/embed/track/${trMatch[1]}`, {
+            headers: { 'User-Agent': 'Mozilla/5.0' },
+            signal: AbortSignal.timeout(4000),
+          });
+          if (emRes.ok) {
+            const emHtml = await emRes.text();
+            const ndMatch = /<script[^>]+id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i.exec(emHtml);
+            if (ndMatch) {
+              try {
+                const nd = JSON.parse(ndMatch[1]);
+                const ent = nd && nd.props && nd.props.pageProps && nd.props.pageProps.state && nd.props.pageProps.state.data && nd.props.pageProps.state.data.entity;
+                const artists = (ent && ent.artists) || [];
+                const targetArt = artists.find(a => a.name && a.name.toLowerCase() === ql) || artists[0];
+                if (targetArt && targetArt.uri) {
+                  const um = /spotify:artist:([A-Za-z0-9]+)/.exec(targetArt.uri);
+                  if (um) spArtistId = um[1];
+                  if (targetArt.name) spName = targetArt.name;
+                }
+                const imgs = ent && ent.visualIdentity && ent.visualIdentity.image;
+                if (Array.isArray(imgs) && imgs[0] && imgs[0].url) spImg = imgs[0].url;
+              } catch {}
+            }
+            if (!spArtistId) {
+              const m = /spotify:artist:([A-Za-z0-9]{15,30})/.exec(emHtml);
+              if (m) spArtistId = m[1];
+            }
+          } else {
+            diag.push(`Embed ${emRes.status}`);
           }
-          if (!spArtistId) {
-            const m = /spotify:artist:([A-Za-z0-9]{15,30})/.exec(emHtml);
-            if (m) spArtistId = m[1];
-          }
-        } else {
-          diag.push(`Embed ${emRes.status}`);
         }
         if (!spArtistId) { diag.push('No artistId'); return null; }
+
+        if (spToken) {
+          const full = await fetchSpotifyArtistById(spArtistId, spToken);
+          if (full) return full;
+        }
         return {
           name: spName,
           genre: cand.genre || 'Spotify Artist',
