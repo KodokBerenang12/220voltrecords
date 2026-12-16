@@ -2161,7 +2161,6 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
           <div class="mono" style="color:var(--white);font-size:0.68rem">${esc(a.name)} (${esc(a.role)})</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="btn btn-outline btn-sm" data-aprofile-search="${idx}" data-q="${esc(a.name)}" style="padding:4px 10px;font-size:0.62rem">AUTO SEARCH</button>
             <button type="button" class="btn btn-outline btn-sm" data-aprofile-new="${idx}" style="padding:4px 10px;font-size:0.62rem">NEW ARTIST</button>
           </div>
         </div>
