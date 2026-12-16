@@ -752,16 +752,20 @@ api['POST /api/release'] = async (req, res, user) => {
   for (let i = 0; i < count; i++) {
     const t = (k, max = 600) => clean(fields[`track_${i}_${k}`], max);
     const file = files.find(x => x.field === `track_${i}_audio`);
+    const audioDriveUrl = t('audio_driveUrl', 400);
     if (!t('title')) {
       fs.rmSync(dir, { recursive: true, force: true });
       return json(res, 400, { error: `Judul Track #${i + 1} wajib diisi.` });
     }
-    if (!file || !isAudio(file)) {
+    if ((!file || !isAudio(file)) && !audioDriveUrl) {
       fs.rmSync(dir, { recursive: true, force: true });
       return json(res, 400, { error: `File master audio Track #${i + 1} wajib diunggah (WAV/FLAC/AIFF/MP3).` });
     }
-    const fname = `${String(i + 1).padStart(2, '0')}_${safeName(file.filename)}`;
-    fs.writeFileSync(path.join(dir, fname), file.data);
+    let fname = audioDriveUrl || '';
+    if (file) {
+      fname = `${String(i + 1).padStart(2, '0')}_${safeName(file.filename)}`;
+      fs.writeFileSync(path.join(dir, fname), file.data);
+    }
     tracks.push({
       no: i + 1,
       title: t('title'),
