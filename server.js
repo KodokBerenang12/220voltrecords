@@ -1301,25 +1301,27 @@ api['GET /api/search-artist'] = async (req, res, user) => {
   }
 
   // Fallback when Spotify Web API /v1/search is restricted (e.g. HTTP 403 Dev Mode):
-  // Resolve real Spotify Artist Profiles via Odesli (Songlink) + Spotify public artist page meta
+  // Resolve real Spotify Artist Profiles via Odesli (Songlink) + Spotify public track/artist pages
   if (spotify.length <= localSpotify.length && apple.length) {
-    const candidates = apple.filter(a => a.trackUrl).slice(0, 4);
+    const candidates = apple.filter(a => a.trackUrl).slice(0, 5);
     const resolved = await Promise.all(candidates.map(async cand => {
       try {
         const odRes = await fetch(`https://api.song.link/v1-alpha.1/links?url=${encodeURIComponent(cand.trackUrl)}`, {
-          signal: AbortSignal.timeout(4000),
+          signal: AbortSignal.timeout(4500),
         });
         if (!odRes.ok) return null;
         const od = await odRes.json();
         const spTrackUrl = od && od.linksByPlatform && od.linksByPlatform.spotify && od.linksByPlatform.spotify.url;
         if (!spTrackUrl) return null;
         const trRes = await fetch(spTrackUrl, {
-          headers: { 'User-Agent': 'Mozilla/5.0' },
-          signal: AbortSignal.timeout(3500),
+          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36' },
+          signal: AbortSignal.timeout(4000),
         });
         if (!trRes.ok) return null;
         const trHtml = await trRes.text();
-        const artMatch = /https:\/\/open\.spotify\.com\/artist\/([A-Za-z0-9]+)/.exec(trHtml);
+        const artMatch = /open\.spotify\.com(?:\\\/|\/)artist(?:\\\/|\/)([A-Za-z0-9]{15,30})/.exec(trHtml)
+          || /spotify:artist:([A-Za-z0-9]{15,30})/.exec(trHtml)
+          || /["']\/artist\/([A-Za-z0-9]{15,30})["']/.exec(trHtml);
         if (!artMatch) return null;
         const spArtistUrl = `https://open.spotify.com/artist/${artMatch[1]}`;
         let spName = cand.name;
@@ -1327,8 +1329,8 @@ api['GET /api/search-artist'] = async (req, res, user) => {
         let spSub = cand.sub || 'Spotify Artist';
         try {
           const arRes = await fetch(spArtistUrl, {
-            headers: { 'User-Agent': 'Mozilla/5.0' },
-            signal: AbortSignal.timeout(3500),
+            headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36' },
+            signal: AbortSignal.timeout(4000),
           });
           if (arRes.ok) {
             const arHtml = await arRes.text();
