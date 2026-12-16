@@ -730,8 +730,9 @@ api['POST /api/release'] = async (req, res, user) => {
   }
 
   const cover = files.find(x => x.field === 'cover');
+  const coverDriveUrl = f('cover_driveUrl', 400);
   const coverDesignRequest = f('coverDesignRequest') === 'yes';
-  if (!cover && !coverDesignRequest) return json(res, 400, { error: 'Please upload Cover Artwork or check the Cover Art Design Request option.' });
+  if (!cover && !coverDriveUrl && !coverDesignRequest) return json(res, 400, { error: 'Please upload Cover Artwork or check the Cover Art Design Request option.' });
   if (cover && !isImage(cover)) return json(res, 400, { error: 'Cover art must be JPG, PNG, or WEBP.' });
 
   const count = Math.min(parseInt(fields.trackCount, 10) || 0, 40);
@@ -740,7 +741,7 @@ api['POST /api/release'] = async (req, res, user) => {
   const id = newId();
   const dir = path.join(UPLOAD_DIR, 'releases', id);
   fs.mkdirSync(dir, { recursive: true });
-  let coverRelPath = '';
+  let coverRelPath = coverDriveUrl || '';
   if (cover) {
     const coverName = 'cover' + path.extname(cover.filename).toLowerCase();
     fs.writeFileSync(path.join(dir, coverName), cover.data);
