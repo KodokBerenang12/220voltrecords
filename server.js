@@ -1210,6 +1210,7 @@ api['GET /api/search-artist'] = async (req, res, user) => {
             image: s.artworkUrl100 || s.artworkUrl60 || '',
             sub: s.trackName ? `Track: ${s.trackName}` : '',
             url: s.artistViewUrl || '',
+            trackUrl: s.trackViewUrl || '',
             name: s.artistName || '',
             genre: s.primaryGenreName || 'Artist',
           });
@@ -1227,6 +1228,7 @@ api['GET /api/search-artist'] = async (req, res, user) => {
             name: x.artistName,
             genre: x.primaryGenreName || extra.genre || 'Artist',
             url: x.artistLinkUrl,
+            trackUrl: extra.trackUrl || '',
             image: extra.image || '',
             sub: extra.sub || '',
           };
@@ -1234,7 +1236,7 @@ api['GET /api/search-artist'] = async (req, res, user) => {
     }
     for (const [id, v] of artById.entries()) {
       if (v.url && !apple.some(a => a.id === id)) {
-        apple.push({ id, name: v.name, genre: v.genre, url: v.url, image: v.image, sub: v.sub });
+        apple.push({ id, name: v.name, genre: v.genre, url: v.url, trackUrl: v.trackUrl || '', image: v.image, sub: v.sub });
       }
     }
     apple.sort(rankByName);
@@ -1296,6 +1298,61 @@ api['GET /api/search-artist'] = async (req, res, user) => {
     }
   } else {
     spotifyNote = 'SPOTIFY_CLIENT_ID / SECRET belum aktif di server.';
+  }
+
+  // Fallback when Spotify Web API /v1/search is restricted (e.g. HTTP 403 Dev Mode):
+  // Resolve real Spotify Artist Profiles via Odesli (Songlink) + Spotify public artist page meta
+  if (spotify.length <= localSpotify.length && apple.length) {
+    const candidates = apple.filter(a => a.trackUrl).slice(0, 4);
+    const resolved = await Promise.all(candidates.map(async cand => {
+      try {
+        const odRes = await fetch(`https://api.song.link/v1-alpha.1/links?url=${encodeURIComponent(cand.trackUrl)}`, {
+          signal: AbortSignal.timeout(4000),
+        });
+        if (!odRes.ok) return null;
+        const od = await odRes.json();
+        const spTrackUrl = od && od.linksByPlatform && od.linksByPlatform.spotify && od.linksByPlatform.spotify.url;
+        if (!spTrackUrl) return null;
+        const trRes = await fetch(spTrackUrl, {
+          headers: { 'User-Agent': 'Mozilla/5.0' },
+          signal: AbortSignal.timeout(3500),
+        });
+        if (!trRes.ok) return null;
+        const trHtml = await trRes.text();
+        const artMatch = /https:\/\/open\.spotify\.com\/artist\/([A-Za-z0-9]+)/.exec(trHtml);
+        if (!artMatch) return null;
+        const spArtistUrl = `https://open.spotify.com/artist/${artMatch[1]}`;
+        let spName = cand.name;
+        let spImg = cand.image || '';
+        let spSub = cand.sub || 'Spotify Artist';
+        try {
+          const arRes = await fetch(spArtistUrl, {
+            headers: { 'User-Agent': 'Mozilla/5.0' },
+            signal: AbortSignal.timeout(3500),
+          });
+          if (arRes.ok) {
+            const arHtml = await arRes.text();
+            const ogTitle = /<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i.exec(arHtml);
+            const ogImg = /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i.exec(arHtml);
+            const ogDesc = /<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i.exec(arHtml);
+            if (ogTitle && ogTitle[1]) spName = ogTitle[1].replace(/&amp;/g, '&').trim();
+            if (ogImg && ogImg[1]) spImg = ogImg[1].trim();
+            if (ogDesc && ogDesc[1]) spSub = ogDesc[1].slice(0, 70);
+          }
+        } catch {}
+        return { name: spName, genre: cand.genre || 'Spotify Artist', url: spArtistUrl, image: spImg, sub: spSub };
+      } catch {
+        return null;
+      }
+    }));
+    const seen = new Set(spotify.map(x => x.url));
+    for (const r of resolved) {
+      if (r && r.url && !seen.has(r.url)) {
+        spotify.push(r);
+        seen.add(r.url);
+      }
+    }
+    if (spotify.length > localSpotify.length) spotifyNote = '';
   }
 
   spotify.sort(rankByName);
