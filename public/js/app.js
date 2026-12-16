@@ -262,7 +262,7 @@
     },
   };
 
-  let currentLang = localStorage.getItem('ttvr_lang') || 'en';
+  const currentLang = 'en';
   let currentUser = null;
   let currentTab = 'home';
   let activeReleaseFilter = 'ALL';
@@ -609,15 +609,6 @@
     });
     syncBtn53Letters();
     requestAnimationFrame(syncNavGlider);
-  }
-  document.getElementById('langToggle').addEventListener('click', () => {
-    currentLang = currentLang === 'id' ? 'en' : 'id';
-    localStorage.setItem('ttvr_lang', currentLang);
-    applyLang();
-  });
-  const portalLangBtn = document.getElementById('portalLangBtn');
-  if (portalLangBtn) {
-    portalLangBtn.addEventListener('click', () => document.getElementById('langToggle').click());
   }
 
   const themeSwitchInput = document.getElementById('themeSwitchInput');

@@ -460,7 +460,6 @@ img {
 .btn-primary:hover {
   background: var(--black);
   color: var(--white);
-  transform: translate3d(2px, 0, 0);
 }
 
 .btn-outline {
@@ -473,7 +472,6 @@ img {
   border-color: var(--white);
   background: var(--white);
   color: var(--black);
-  transform: translate3d(2px, 0, 0);
 }
 
 .btn-dark {
