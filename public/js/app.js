@@ -2200,21 +2200,23 @@
   function renderArtistSearchCard(item, platform) {
     const isSp = platform === 'spotify';
     const badge = isSp ? 'SPOTIFY' : 'APPLE MUSIC';
+    const fallbackSvg = isSp
+      ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>`
+      : `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.62.71-1.16 1.86-1.01 2.96 1.08.08 2.17-.52 2.83-1.33z"/></svg>`;
     const avatar = item.image
-      ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid var(--line)" />`
-      : `<div class="mono" style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--line);font-size:0.65rem;color:var(--gray-400)">${isSp ? 'SP' : 'AP'}</div>`;
+      ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" style="width:48px;height:48px;object-fit:cover;border-radius:50%;border:1px solid rgba(255,255,255,0.22)" />`
+      : `<div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);color:#fff">${fallbackSvg}</div>`;
     return `
-      <div class="admin-card" style="display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:12px 14px;margin-bottom:0">
+      <div style="display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1)">
         ${avatar}
         <div style="min-width:0">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <strong style="font-size:0.96rem;color:var(--white)">${esc(item.name)}</strong>
-            <span class="mono" style="font-size:0.58rem;padding:2px 7px;border:1px solid var(--line-strong);border-radius:99px">${badge}</span>
+            <strong style="font-size:0.92rem;color:var(--white)">${esc(item.name)}</strong>
+            <span class="mono" style="font-size:0.56rem;padding:2px 8px;border:1px solid rgba(255,255,255,0.22);border-radius:99px;color:var(--gray-300)">${badge}</span>
           </div>
-          <div class="mono" style="font-size:0.64rem;color:var(--gray-400);margin-top:3px">${esc(item.genre || 'Artist')}${item.sub ? ' • ' + esc(item.sub) : ''}</div>
-          <div class="mono" style="font-size:0.58rem;color:var(--gray-500);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(item.url)}</div>
+          <div class="mono" style="font-size:0.62rem;color:var(--gray-400);margin-top:2px">${esc(item.genre || 'Artist')}${item.sub ? ' • ' + esc(item.sub) : ''}</div>
         </div>
-        <button type="button" class="btn btn-outline btn-sm" data-modal-pick-platform="${platform}" data-modal-pick-url="${esc(item.url)}" style="padding:6px 12px;font-size:0.66rem">PILIH</button>
+        <button type="button" class="btn btn-outline btn-sm" data-modal-pick-platform="${platform}" data-modal-pick-url="${esc(item.url)}" style="padding:6px 14px;font-size:0.64rem">PILIH</button>
       </div>
     `;
   }
