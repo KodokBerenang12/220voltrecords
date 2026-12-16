@@ -1303,18 +1303,19 @@ api['GET /api/search-artist'] = async (req, res, user) => {
   // Fallback when Spotify Web API /v1/search is restricted (e.g. HTTP 403 Dev Mode):
   // Resolve real Spotify Artist Profiles via Odesli (Songlink) + Spotify Embed __NEXT_DATA__
   if (spotify.length <= localSpotify.length && apple.length) {
-    const candidates = apple.filter(a => a.trackUrl).slice(0, 5);
+    const candidates = apple.filter(a => a.trackUrl).slice(0, 2);
+    const diag = [];
     const resolved = await Promise.all(candidates.map(async cand => {
       try {
         const odRes = await fetch(`https://api.song.link/v1-alpha.1/links?url=${encodeURIComponent(cand.trackUrl)}`, {
           signal: AbortSignal.timeout(4500),
         });
-        if (!odRes.ok) return null;
+        if (!odRes.ok) { diag.push(`Odesli ${odRes.status}`); return null; }
         const od = await odRes.json();
         const spTrackUrl = od && od.linksByPlatform && od.linksByPlatform.spotify && od.linksByPlatform.spotify.url;
-        if (!spTrackUrl) return null;
+        if (!spTrackUrl) { diag.push('Odesli no spotify'); return null; }
         const trMatch = /open\.spotify\.com\/track\/([A-Za-z0-9]+)/.exec(spTrackUrl);
-        if (!trMatch) return null;
+        if (!trMatch) { diag.push('Bad track URL'); return null; }
 
         let spArtistId = '';
         let spName = cand.name;
@@ -1347,8 +1348,10 @@ api['GET /api/search-artist'] = async (req, res, user) => {
             const m = /spotify:artist:([A-Za-z0-9]{15,30})/.exec(emHtml);
             if (m) spArtistId = m[1];
           }
+        } else {
+          diag.push(`Embed ${emRes.status}`);
         }
-        if (!spArtistId) return null;
+        if (!spArtistId) { diag.push('No artistId'); return null; }
         return {
           name: spName,
           genre: cand.genre || 'Spotify Artist',
@@ -1356,7 +1359,8 @@ api['GET /api/search-artist'] = async (req, res, user) => {
           image: spImg,
           sub: spSub,
         };
-      } catch {
+      } catch (err) {
+        diag.push(err.message);
         return null;
       }
     }));
@@ -1368,6 +1372,7 @@ api['GET /api/search-artist'] = async (req, res, user) => {
       }
     }
     if (spotify.length > localSpotify.length) spotifyNote = '';
+    else if (diag.length) spotifyNote = `${spotifyNote} | ${diag[0]}`;
   }
 
   spotify.sort(rankByName);
