@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ARTIST HUB • Two-Twenty Volt Records</title>
-  <link rel="icon" type="image/png" href="/assets/favicon.png?v=1" />
-  <link rel="stylesheet" href="/css/style.css?v=42" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=141" />
+  <link rel="stylesheet" href="/css/style.css?v=141" />
 </head>
 <body>
   <header class="site-header">
@@ -129,6 +131,13 @@
       'use strict';
       const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const fmtDate = iso => { try { return new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }); } catch { return iso; } };
+      const coverUrl = ref => {
+        const s = String(ref || '').trim();
+        if (!s) return '';
+        const dm = /drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,120})/.exec(s);
+        const norm = dm ? `gdrive-img:${dm[1]}` : s;
+        return (norm.startsWith('/files/') || norm.startsWith('/catalog-media/') || /^https?:\/\//i.test(norm)) ? norm : `/files/${norm}`;
+      };
 
       async function api(url, body) {
         const r = await fetch(url, {
@@ -153,7 +162,7 @@
       async function loadHub() {
         const me = await api('/api/me');
         if (!me.user) { window.location.href = '/'; return; }
-        document.getElementById('hubAccountInfo').textContent = `${me.user.name.toUpperCase()} (@${me.user.username}) // ${me.user.division || 'Two-Twenty Volt Records'}`;
+        document.getElementById('hubAccountInfo').textContent = `${me.user.name.toUpperCase()} (${me.user.email || ('@' + me.user.username)}) // ${me.user.division || 'Two-Twenty Volt Records'}`;
         const d = await api('/api/my-catalog');
         const rels = d.releases || [];
         const demos = d.demos || [];
@@ -170,13 +179,13 @@
               const an = r.analytics || {};
               return `
                 <div class="admin-card" style="display:grid;grid-template-columns:84px 1fr;gap:18px;align-items:center">
-                  <img src="/files/${esc(r.cover)}" alt="${esc(r.releaseTitle)}" style="width:84px;height:84px;object-fit:cover;border:1px solid var(--line)" />
+                  ${r.cover ? `<img src="${esc(coverUrl(r.cover))}" alt="${esc(r.releaseTitle)}" style="width:84px;height:84px;object-fit:cover;border:1px solid var(--line)" />` : `<div class="mono" style="width:84px;height:84px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:0.58rem;color:var(--gray-400);border:1px solid var(--line)">DESIGN<br/>REQUEST</div>`}
                   <div>
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
                       <div class="mono" style="color:var(--gray-400);font-size:0.66rem">${esc(r.code)} • ${esc(r.releaseType)} (${r.tracks} TRACKS) • ${esc(r.releaseDate)}</div>
                       <span class="status-pill ${esc(r.status)}">${esc(r.status)}</span>
                     </div>
-                    <div style="font-family:var(--font-display);font-size:2rem;line-height:1;margin:4px 0">${esc(r.primaryArtist)} : ${esc(r.releaseTitle)}</div>
+                    <div style="font-family:var(--font-display);font-size:1.3rem;font-weight:800;line-height:1.2;margin:4px 0">${esc(r.primaryArtist)} : ${esc(r.releaseTitle)}</div>
                     <div class="detail-meta-grid" style="margin:8px 0 0;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
                       <div class="meta-kv"><span class="k">STREAMS</span><span class="v">${Number(an.streams || 0).toLocaleString()}</span></div>
                       <div class="meta-kv"><span class="k">LISTENERS</span><span class="v">${Number(an.listeners || 0).toLocaleString()}</span></div>
@@ -195,7 +204,7 @@
               <div class="admin-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
                 <div>
                   <div class="mono" style="color:var(--gray-400);font-size:0.65rem">${esc(dm.code)} • ${esc(dm.division)} • ${fmtDate(dm.createdAt)}</div>
-                  <div style="font-family:var(--font-display);font-size:1.85rem;line-height:1;margin:4px 0">${esc(dm.artistName)} : ${esc(dm.title)}</div>
+                  <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;line-height:1.2;margin:4px 0">${esc(dm.artistName)} : ${esc(dm.title)}</div>
                   ${dm.adminNote ? `<div style="font-size:0.82rem;color:var(--gray-300)"><strong>A&amp;R Note:</strong> ${esc(dm.adminNote)}</div>` : ''}
                 </div>
                 <span class="status-pill ${esc(dm.status)}">${esc(dm.status)}</span>
@@ -216,7 +225,7 @@
                 <div class="admin-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
                   <div>
                     <div class="mono" style="color:var(--gray-400);font-size:0.65rem">${fmtDate(o.createdAt)}</div>
-                    <div style="font-family:var(--font-display);font-size:1.8rem;line-height:1;margin:4px 0">${esc(o.artistName)}</div>
+                    <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;line-height:1.2;margin:4px 0">${esc(o.artistName)}</div>
                     <div class="mono" style="font-size:0.66rem;color:var(--gray-300)">Channel: ${esc(o.channelUrl)} • Topic: ${esc(o.topicUrl)}</div>
                     ${o.adminNote ? `<div style="margin-top:6px;font-size:0.84rem;color:var(--gray-300)"><strong>Admin Note:</strong> ${esc(o.adminNote)}</div>` : ''}
                   </div>
@@ -230,7 +239,7 @@
                 <div class="admin-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
                   <div>
                     <div class="mono" style="color:var(--gray-400);font-size:0.65rem">${fmtDate(m.createdAt)} • PLATFORMS: ${esc((m.platforms || []).join(', ') || '-')}</div>
-                    <div style="font-family:var(--font-display);font-size:1.85rem;line-height:1;margin:4px 0">${esc(m.artist)} : ${esc(m.title)}</div>
+                    <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;line-height:1.2;margin:4px 0">${esc(m.artist)} : ${esc(m.title)}</div>
                     ${m.adminNote ? `<div style="margin-top:6px;font-size:0.84rem;color:var(--gray-300)"><strong>Admin Note:</strong> ${esc(m.adminNote)}</div>` : ''}
                   </div>
                   <span class="status-pill ${esc(m.status)}">${esc(m.status)}</span>

@@ -7,12 +7,25 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const os = require('os');
+
+try {
+  const envFile = path.join(__dirname, '.env');
+  if (fs.existsSync(envFile)) {
+    for (const line of fs.readFileSync(envFile, 'utf8').split(/\r?\n/)) {
+      const m = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/.exec(line);
+      if (m && !(m[1] in process.env)) {
+        process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
+      }
+    }
+  }
+} catch {}
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
-const DATA_DIR = process.env.VERCEL ? '/tmp/220v-data' : path.join(ROOT, 'data');
-const UPLOAD_DIR = process.env.VERCEL ? '/tmp/220v-uploads' : path.join(ROOT, 'uploads');
+const DATA_DIR = process.env.DATA_DIR || (process.env.VERCEL ? path.join(os.tmpdir(), '220v-data') : path.join(ROOT, 'data'));
+const UPLOAD_DIR = process.env.UPLOAD_DIR || (process.env.VERCEL ? path.join(os.tmpdir(), '220v-uploads') : path.join(ROOT, 'uploads'));
 const CATALOG_UPLOAD_DIR = path.join(UPLOAD_DIR, 'catalog');
 const MAX_DEMO_BYTES = 80 * 1024 * 1024;       // 80 MB
 const MAX_RELEASE_BYTES = 500 * 1024 * 1024;   // 500 MB total per release submission
@@ -116,9 +129,13 @@ function supaHeaders(extra = {}) {
   return h;
 }
 
+let supaBootOk = !SUPA_ON;
+let lastSupaSync = 0;
+let supaSyncInFlight = null;
 const pendingSupa = [];
+
 function supaUpsert(key, data) {
-  if (!SUPA_ON) return;
+  if (!SUPA_ON || !supaBootOk) return;
   const p = fetch(`${SUPA_URL}/rest/v1/kv_store?on_conflict=key`, {
     method: 'POST',
     headers: supaHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }),
@@ -145,22 +162,36 @@ async function flushSupaWrites() {
   await Promise.allSettled(batch);
 }
 
-async function supaSyncOnBoot() {
+async function supaRefresh(force = false) {
   if (!SUPA_ON) return;
-  try {
-    const r = await fetch(`${SUPA_URL}/rest/v1/kv_store?select=key,data`, { headers: supaHeaders() });
-    if (!r.ok) { console.error('Supabase sync failed:', r.status); return; }
-    const rows = await r.json();
-    for (const row of rows) {
-      if (row && row.key && row.data !== undefined) {
-        memCache.set(row.key, row.data);
-        fs.writeFileSync(path.join(DATA_DIR, row.key + '.json'), JSON.stringify(row.data, null, 2));
+  if (!force && supaBootOk && Date.now() - lastSupaSync < 1500) return;
+  if (supaSyncInFlight && !force) return supaSyncInFlight;
+  const run = (async () => {
+    try {
+      const r = await fetch(`${SUPA_URL}/rest/v1/kv_store?select=key,data`, {
+        headers: supaHeaders({ 'Cache-Control': 'no-cache' }),
+      });
+      if (!r.ok) { console.error('Supabase sync failed:', r.status); return; }
+      const rows = await r.json();
+      for (const row of rows) {
+        if (row && row.key && row.data !== undefined) {
+          memCache.set(row.key, row.data);
+          try { fs.writeFileSync(path.join(DATA_DIR, row.key + '.json'), JSON.stringify(row.data, null, 2)); } catch {}
+        }
       }
+      supaBootOk = true;
+      lastSupaSync = Date.now();
+    } catch (err) {
+      console.error('Supabase sync error:', err.message);
     }
-    console.log(`  [✓] Synced ${rows.length} store(s) from Supabase`);
-  } catch (err) {
-    console.error('Supabase boot sync error:', err.message);
-  }
+  })();
+  supaSyncInFlight = run;
+  try { await run; } finally { if (supaSyncInFlight === run) supaSyncInFlight = null; }
+}
+
+async function supaSyncOnBoot() {
+  await supaRefresh(true);
+  if (SUPA_ON && supaBootOk) console.log(`  [✓] Synced ${memCache.size} store(s) from Supabase`);
 }
 
 // High-speed in-memory cached JSON store
@@ -220,32 +251,40 @@ function verifyPassword(pw, user) {
 const newId = () => crypto.randomBytes(8).toString('hex');
 
 function seedInitialData() {
-  const usersFile = db.file('users');
-  const firstRun = !fs.existsSync(usersFile);
   const users = db.read('users', []);
-  if (!users.some(u => u.role === 'admin')) {
-    const pw = process.env.ADMIN_PASSWORD || 'hanciferganteng';
+  let usersDirty = false;
+  const pw = process.env.ADMIN_PASSWORD || 'hanciferganteng';
+  const existingAdmin = users.find(u => u.role === 'admin' && String(u.username || '').toLowerCase() === 'admin');
+  if (!existingAdmin) {
     users.push({
       id: 'admin-root', username: 'admin', name: 'Two-Twenty Volt Records Admin', role: 'admin', active: true,
       createdAt: new Date().toISOString(), ...hashPassword(pw),
     });
+    usersDirty = true;
     console.log('\n  [!] Admin account ready   ->  username: admin | password: ' + pw);
-  } else if (!process.env.ADMIN_PASSWORD) {
-    const adminUser = users.find(u => u.role === 'admin');
-    if (adminUser) Object.assign(adminUser, hashPassword('hanciferganteng'));
+  } else if (!process.env.ADMIN_PASSWORD && !verifyPassword('hanciferganteng', existingAdmin)) {
+    Object.assign(existingAdmin, hashPassword('hanciferganteng'));
+    usersDirty = true;
   }
   if (!users.some(u => u.username && u.username.toLowerCase() === 'admin1')) {
     users.push({
-      id: newId(), username: 'admin1', name: 'Two-Twenty Volt Records Admin 1', role: 'admin', active: true,
+      id: 'admin1-root', username: 'admin1', name: 'Two-Twenty Volt Records Admin 1', role: 'admin', active: true,
       createdAt: new Date().toISOString(), ...hashPassword('hancifer'),
     });
+    usersDirty = true;
   }
   users.forEach(u => {
-    if (!u.email && u.username) u.email = `${u.username.toLowerCase()}@220vrecords.com`;
+    if (u.role !== 'admin' && !u.email && u.username) {
+      u.email = `${u.username.toLowerCase()}@220vrecords.com`;
+      usersDirty = true;
+    }
   });
-  db.write('users', users);
-  if (!fs.existsSync(db.file('site'))) {
-    db.write('site', DEFAULT_SITE);
+  if (usersDirty && supaBootOk) db.write('users', users);
+  else if (usersDirty) memCache.set('users', users);
+
+  if (!memCache.has('site') && !fs.existsSync(db.file('site'))) {
+    if (supaBootOk) db.write('site', DEFAULT_SITE);
+    else memCache.set('site', JSON.parse(JSON.stringify(DEFAULT_SITE)));
   }
 }
 
@@ -284,7 +323,7 @@ function getUser(req) {
   return user || null;
 }
 function publicUser(u) {
-  return u && { id: u.id, username: u.username, name: u.name, role: u.role, division: normalizeDivision(u.division) };
+  return u && { id: u.id, username: u.username, email: u.email || '', name: u.name, role: u.role, division: normalizeDivision(u.division) };
 }
 
 const MIME = {
@@ -459,7 +498,9 @@ api['POST /api/logout'] = async (req, res) => {
 
 api['GET /api/me'] = async (req, res, user) => json(res, 200, { user: publicUser(user) });
 
+let cachedDriveTok = { token: '', exp: 0 };
 async function getGoogleDriveToken() {
+  if (cachedDriveTok.token && cachedDriveTok.exp > Date.now()) return cachedDriveTok.token;
   const cid = process.env.GOOGLE_OAUTH_CLIENT_ID || '';
   const csec = process.env.GOOGLE_OAUTH_CLIENT_SECRET || '';
   const rtok = process.env.GOOGLE_OAUTH_REFRESH_TOKEN || '';
@@ -471,7 +512,10 @@ async function getGoogleDriveToken() {
     });
     if (r.ok) {
       const d = await r.json();
-      if (d.access_token) return d.access_token;
+      if (d.access_token) {
+        cachedDriveTok = { token: d.access_token, exp: Date.now() + 45 * 60 * 1000 };
+        return d.access_token;
+      }
     }
   }
   const email = process.env.GOOGLE_CLIENT_EMAIL || '';
@@ -494,7 +538,150 @@ async function getGoogleDriveToken() {
   });
   if (!r.ok) return null;
   const d = await r.json();
+  if (d.access_token) cachedDriveTok = { token: d.access_token, exp: Date.now() + 45 * 60 * 1000 };
   return d.access_token || null;
+}
+
+async function makeDriveFilePublic(fileId, token) {
+  if (!fileId || !token) return;
+  try {
+    await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}/permissions`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role: 'reader', type: 'anyone' }),
+    });
+  } catch {}
+}
+
+async function uploadBufferToDrive(filename, mimeType, buffer, kind = 'img') {
+  const token = await getGoogleDriveToken();
+  if (!token || !buffer || !buffer.length) return null;
+  const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID || '';
+  const meta = { name: clean(filename, 140) || `upload_${Date.now()}`, ...(folderId ? { parents: [folderId] } : {}) };
+  const ctype = clean(mimeType, 100) || (kind === 'img' ? 'image/jpeg' : 'audio/mpeg');
+  try {
+    const initRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json; charset=UTF-8',
+        'X-Upload-Content-Type': ctype,
+      },
+      body: JSON.stringify(meta),
+    });
+    const uploadUrl = initRes.headers.get('location');
+    if (!initRes.ok || !uploadUrl) return null;
+    const putRes = await fetch(uploadUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': ctype },
+      body: buffer,
+    });
+    if (!putRes.ok) return null;
+    const info = await putRes.json().catch(() => ({}));
+    if (!info || !info.id) return null;
+    await makeDriveFilePublic(info.id, token);
+    return `gdrive-${kind}:${info.id}`;
+  } catch (err) {
+    console.error('Drive server upload error:', err.message);
+    return null;
+  }
+}
+
+function parseDriveRef(ref) {
+  const s = String(ref || '').trim();
+  const m1 = /^gdrive(?:-(img|aud))?:([A-Za-z0-9_-]{10,120})$/.exec(s);
+  if (m1) return { kind: m1[1] || '', id: m1[2] };
+  const m2 = /drive\.google\.com\/(?:file\/d\/|(?:open|uc|thumbnail)\?[^#]*\bid=)([A-Za-z0-9_-]{10,120})/.exec(s);
+  if (m2) return { kind: '', id: m2[1] };
+  return null;
+}
+
+function normalizeCatalogUrl(raw, kind = 'img') {
+  const s = String(raw || '').trim();
+  if (!s || s.startsWith('/catalog-media/')) return s;
+  const p = parseDriveRef(s);
+  return p ? `/catalog-media/gdrive-${kind}:${p.id}` : s;
+}
+
+async function serveDriveRef(req, res, ref, isDownload = false) {
+  const parsed = parseDriveRef(ref);
+  if (!parsed) return notFound(res);
+  const { kind, id: fileId } = parsed;
+  if (isDownload) {
+    return redirect(res, `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`);
+  }
+  const token = await getGoogleDriveToken();
+  const isImgHint = kind === 'img' || (req.headers.accept || '').includes('image/');
+  if (!token) {
+    return redirect(res, isImgHint
+      ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w2000`
+      : `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`);
+  }
+  const metaRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=size,mimeType,name`, {
+    headers: { 'Authorization': `Bearer ${token}` },
+  });
+  if (!metaRes.ok) {
+    return redirect(res, isImgHint
+      ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w2000`
+      : `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`);
+  }
+  const meta = await metaRes.json().catch(() => ({}));
+  const total = Number(meta.size) || 0;
+  const mime = meta.mimeType || (isImgHint ? 'image/jpeg' : 'audio/mpeg');
+  const isImg = kind === 'img' || mime.startsWith('image/');
+
+  if (isImg) {
+    if (total > 0 && total <= 3.8 * 1024 * 1024) {
+      const imgRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (imgRes.ok) {
+        const buf = Buffer.from(await imgRes.arrayBuffer());
+        return send(res, 200, buf, { 'Content-Type': mime, 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=86400' });
+      }
+    }
+    return redirect(res, `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w2000`);
+  }
+
+  // Audio / Master chunked Range streaming (<= 3 MB per chunk for Vercel serverless safety)
+  if (total <= 0) {
+    return redirect(res, `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`);
+  }
+  const CHUNK = 3 * 1024 * 1024;
+  const rangeHdr = req.headers.range;
+  let start = 0;
+  let end = Math.min(CHUNK - 1, total - 1);
+  if (rangeHdr) {
+    const m = /bytes=(\d*)-(\d*)/.exec(rangeHdr);
+    if (m) {
+      start = m[1] ? parseInt(m[1], 10) : 0;
+      const reqEnd = m[2] ? parseInt(m[2], 10) : total - 1;
+      if (!m[1] && m[2]) { start = Math.max(0, total - parseInt(m[2], 10)); }
+      end = Math.min(reqEnd, start + CHUNK - 1, total - 1);
+    }
+  }
+  if (start >= total || start > end) {
+    res.writeHead(416, { ...SEC_HEADERS, 'Content-Range': `bytes */${total}` });
+    return res.end();
+  }
+  const mediaRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+    headers: { 'Authorization': `Bearer ${token}`, 'Range': `bytes=${start}-${end}` },
+  });
+  if (!mediaRes.ok && mediaRes.status !== 206) {
+    return redirect(res, `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`);
+  }
+  const buf = Buffer.from(await mediaRes.arrayBuffer());
+  const actualEnd = start + buf.length - 1;
+  const isFull = !rangeHdr && start === 0 && actualEnd >= total - 1;
+  res.writeHead(isFull ? 200 : 206, {
+    ...SEC_HEADERS,
+    'Content-Type': mime,
+    'Accept-Ranges': 'bytes',
+    ...(isFull ? {} : { 'Content-Range': `bytes ${start}-${actualEnd}/${total}` }),
+    'Content-Length': buf.length,
+    'Cache-Control': 'public, max-age=3600',
+  });
+  return res.end(req.method === 'HEAD' ? undefined : buf);
 }
 
 api['POST /api/storage/upload-url'] = async (req, res) => {
@@ -535,6 +722,41 @@ api['POST /api/drive/upload-url'] = async (req, res) => {
   if (!r.ok || !uploadUrl) return json(res, 500, { error: 'Failed to create Google Drive upload session.' });
   json(res, 200, { uploadUrl });
 };
+
+api['POST /api/drive/finalize'] = async (req, res) => {
+  const { fileId, kind } = await readJson(req);
+  const cleanId = clean(fileId, 120);
+  if (!/^[A-Za-z0-9_-]{10,120}$/.test(cleanId)) return json(res, 400, { error: 'Invalid Google Drive file ID.' });
+  const token = await getGoogleDriveToken();
+  if (token) await makeDriveFilePublic(cleanId, token);
+  const k = kind === 'img' ? 'img' : 'aud';
+  json(res, 200, { ok: true, ref: `gdrive-${k}:${cleanId}` });
+};
+
+function signResetToken(user) {
+  const payload = Buffer.from(JSON.stringify({
+    uid: user.id,
+    h: String(user.hash || '').slice(0, 12),
+    exp: Date.now() + 30 * 60 * 1000,
+  })).toString('base64url');
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update('rst:' + payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifyResetToken(token, users) {
+  const s = String(token || '');
+  if (!s.includes('.')) return null;
+  const [payload, sig] = s.split('.');
+  const expected = crypto.createHmac('sha256', SESSION_SECRET).update('rst:' + payload).digest('base64url');
+  if (sig !== expected) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!data || data.exp < Date.now()) return null;
+    const u = users.find(x => x.id === data.uid && x.active);
+    if (!u || String(u.hash || '').slice(0, 12) !== data.h) return null;
+    return u;
+  } catch { return null; }
+}
 
 const resetTokens = new Map();
 
@@ -612,29 +834,33 @@ api['POST /api/forgot-password'] = async (req, res) => {
   const target = String(email || '').toLowerCase().trim();
   const user = target ? db.read('users', []).find(u => u.active && u.email && u.email.toLowerCase() === target) : null;
   if (user) {
-    const token = crypto.randomBytes(32).toString('hex');
+    const token = signResetToken(user);
     resetTokens.set(token, { userId: user.id, expires: Date.now() + 30 * 60 * 1000 });
     const proto = req.headers['x-forwarded-proto'] || 'http';
     const host = req.headers.host || `localhost:${PORT}`;
-    const resetUrl = `${proto}://${host}/?reset=${token}`;
-    sendResetEmail(user.email, resetUrl).catch(err => console.error('Reset email error:', err.message));
+    const resetUrl = `${proto}://${host}/?reset=${encodeURIComponent(token)}`;
+    await sendResetEmail(user.email, resetUrl).catch(err => console.error('Reset email error:', err.message));
   }
   json(res, 200, { ok: true });
 };
 
 api['POST /api/reset-password'] = async (req, res) => {
   const { token, password } = await readJson(req);
-  const entry = token ? resetTokens.get(String(token)) : null;
-  if (!entry || entry.expires < Date.now()) {
-    resetTokens.delete(String(token));
-    return json(res, 400, { error: 'Reset link is invalid or expired.' });
-  }
   if (!password || String(password).length < 6) {
     return json(res, 400, { error: 'Password must be at least 6 characters.' });
   }
   const users = db.read('users', []);
-  const u = users.find(x => x.id === entry.userId && x.active);
-  if (!u) return json(res, 400, { error: 'Account not found.' });
+  let u = verifyResetToken(token, users);
+  if (!u) {
+    const entry = token ? resetTokens.get(String(token)) : null;
+    if (entry && entry.expires >= Date.now()) {
+      u = users.find(x => x.id === entry.userId && x.active) || null;
+    }
+  }
+  if (!u) {
+    resetTokens.delete(String(token));
+    return json(res, 400, { error: 'Reset link is invalid or expired.' });
+  }
   Object.assign(u, hashPassword(String(password)));
   db.write('users', users);
   resetTokens.delete(String(token));
@@ -652,6 +878,59 @@ api['POST /api/account/password'] = async (req, res, user) => {
   db.write('users', users);
   json(res, 200, { ok: true });
 };
+
+async function resolveUploadedMedia({ field, files, fields, kind = 'img', localDir = CATALOG_UPLOAD_DIR, prefix = 'media', isCatalog = false }) {
+  const fileObj = files.find(x => x.field === field);
+  const rawDrive = clean(fields[field + '_driveId'] || fields[field + '_driveUrl'], 400);
+  const parsed = rawDrive ? parseDriveRef(rawDrive) || (/^[A-Za-z0-9_-]{10,120}$/.test(rawDrive) ? { id: rawDrive } : null) : null;
+  if (parsed && parsed.id) {
+    const origName = clean(fields[field + '_driveName'], 180) || (kind === 'img' ? 'image.jpg' : 'audio.wav');
+    const ext = path.extname(origName).toLowerCase() || (kind === 'img' ? '.jpg' : '.wav');
+    const gRef = `gdrive-${kind}:${parsed.id}`;
+    return {
+      ok: true,
+      fromDrive: true,
+      fileObj: null,
+      ref: isCatalog ? `/catalog-media/${gRef}` : gRef,
+      originalName: origName,
+      ext,
+      format: ext.replace('.', '').toUpperCase() || (kind === 'img' ? 'JPG' : 'AUDIO'),
+      size: Number(clean(fields[field + '_driveSize'], 30)) || 0,
+    };
+  }
+  if (!fileObj) return null;
+  const valid = kind === 'img' ? isImage(fileObj) : isAudio(fileObj);
+  if (!valid) return { ok: false };
+  const ext = path.extname(fileObj.filename).toLowerCase();
+  const gRef = await uploadBufferToDrive(fileObj.filename, fileObj.type, fileObj.data, kind);
+  if (gRef) {
+    return {
+      ok: true,
+      fromDrive: true,
+      fileObj,
+      ref: isCatalog ? `/catalog-media/${gRef}` : gRef,
+      originalName: fileObj.filename,
+      ext,
+      format: ext.replace('.', '').toUpperCase(),
+      size: fileObj.data.length,
+    };
+  }
+  fs.mkdirSync(localDir, { recursive: true });
+  const lname = `${prefix}_${Date.now()}_${crypto.randomBytes(3).toString('hex')}${ext}`;
+  fs.writeFileSync(path.join(localDir, lname), fileObj.data);
+  if (isCatalog) supaUploadMedia(lname, fileObj.data);
+  const relFromUpload = path.relative(UPLOAD_DIR, path.join(localDir, lname)).replace(/\\/g, '/');
+  return {
+    ok: true,
+    fromDrive: false,
+    fileObj,
+    ref: isCatalog ? `/catalog-media/${lname}` : relFromUpload,
+    originalName: fileObj.filename,
+    ext,
+    format: ext.replace('.', '').toUpperCase(),
+    size: fileObj.data.length,
+  };
+}
 
 // Public Demo Submission (Detailed A&R Metadata)
 api['POST /api/demo'] = async (req, res, user) => {
@@ -672,19 +951,20 @@ api['POST /api/demo'] = async (req, res, user) => {
   const portfolioLink = clean(fields.portfolioLink, 400);
   const message = clean(fields.message, 2000);
   const durationSec = Number(clean(fields.durationSec, 20)) || 0;
-  const audio = files.find(f => f.field === 'audio');
 
   if (!Object.values(contact).some(Boolean)) return json(res, 400, { error: 'Isi minimal satu kontak aktif (WhatsApp, Instagram, Discord, atau Email).' });
   if (contact.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)) return json(res, 400, { error: 'Format alamat email tidak valid.' });
   if (!title) return json(res, 400, { error: 'Judul audio wajib diisi.' });
-  if (!audio) return json(res, 400, { error: 'File audio demo wajib diunggah.' });
-  if (!isAudio(audio)) return json(res, 400, { error: 'Format audio harus MP3, WAV, FLAC, M4A, AAC, OGG, atau AIFF.' });
   if (fields.website) return json(res, 200, { ok: true, id: 'ok' });
 
   const id = newId();
-  const ext = path.extname(audio.filename).toLowerCase();
-  const fname = `${Date.now()}_${id}${ext}`;
-  fs.writeFileSync(path.join(UPLOAD_DIR, 'demos', fname), audio.data);
+  const audioMedia = await resolveUploadedMedia({
+    field: 'audio', files, fields, kind: 'aud',
+    localDir: path.join(UPLOAD_DIR, 'demos'), prefix: `demo_${id}`, isCatalog: false,
+  });
+  if (!audioMedia) return json(res, 400, { error: 'File audio demo wajib diunggah.' });
+  if (!audioMedia.ok) return json(res, 400, { error: 'Format audio harus MP3, WAV, FLAC, M4A, AAC, OGG, atau AIFF.' });
+
   const code = 'TTVR-DM-' + id.slice(0, 6).toUpperCase();
   const demos = db.read('demos', []);
   demos.unshift({
@@ -697,10 +977,10 @@ api['POST /api/demo'] = async (req, res, user) => {
     contact,
     portfolioLink,
     message,
-    file: 'demos/' + fname,
-    originalName: audio.filename,
-    format: ext.replace('.', '').toUpperCase(),
-    size: audio.data.length,
+    file: audioMedia.ref,
+    originalName: audioMedia.originalName,
+    format: audioMedia.format,
+    size: audioMedia.size,
     durationSec,
     submittedAccount: user ? { username: user.username, name: user.name, role: user.role } : null,
     userAgent: clean(req.headers['user-agent'], 180),
@@ -729,42 +1009,38 @@ api['POST /api/release'] = async (req, res, user) => {
     if (!f(k)) return json(res, 400, { error: `${label} wajib diisi.` });
   }
 
-  const cover = files.find(x => x.field === 'cover');
-  const coverDriveUrl = f('cover_driveUrl', 400);
-  const coverDesignRequest = f('coverDesignRequest') === 'yes';
-  if (!cover && !coverDriveUrl && !coverDesignRequest) return json(res, 400, { error: 'Please upload Cover Artwork or check the Cover Art Design Request option.' });
-  if (cover && !isImage(cover)) return json(res, 400, { error: 'Cover art must be JPG, PNG, or WEBP.' });
-
   const count = Math.min(parseInt(fields.trackCount, 10) || 0, 40);
   if (count < 1) return json(res, 400, { error: 'Minimal harus ada 1 track dalam rilisan.' });
 
   const id = newId();
   const dir = path.join(UPLOAD_DIR, 'releases', id);
-  fs.mkdirSync(dir, { recursive: true });
-  let coverRelPath = coverDriveUrl || '';
-  if (cover) {
-    const coverName = 'cover' + path.extname(cover.filename).toLowerCase();
-    fs.writeFileSync(path.join(dir, coverName), cover.data);
-    coverRelPath = `releases/${id}/${coverName}`;
+  const coverDesignRequest = f('coverDesignRequest') === 'yes';
+  const coverMedia = await resolveUploadedMedia({
+    field: 'cover', files, fields, kind: 'img',
+    localDir: dir, prefix: 'cover', isCatalog: false,
+  });
+  if (!coverMedia && !coverDesignRequest) {
+    return json(res, 400, { error: 'Please upload Cover Artwork or check the Cover Art Design Request option.' });
   }
+  if (coverMedia && !coverMedia.ok) {
+    return json(res, 400, { error: 'Cover art must be JPG, PNG, or WEBP.' });
+  }
+  const coverRelPath = coverMedia ? coverMedia.ref : '';
 
   const tracks = [];
   for (let i = 0; i < count; i++) {
     const t = (k, max = 600) => clean(fields[`track_${i}_${k}`], max);
-    const file = files.find(x => x.field === `track_${i}_audio`);
-    const audioDriveUrl = t('audio_driveUrl', 400);
     if (!t('title')) {
-      fs.rmSync(dir, { recursive: true, force: true });
+      try { fs.rmSync(dir, { recursive: true, force: true }); } catch {}
       return json(res, 400, { error: `Judul Track #${i + 1} wajib diisi.` });
     }
-    if ((!file || !isAudio(file)) && !audioDriveUrl) {
-      fs.rmSync(dir, { recursive: true, force: true });
+    const trackMedia = await resolveUploadedMedia({
+      field: `track_${i}_audio`, files, fields, kind: 'aud',
+      localDir: dir, prefix: `track_${String(i + 1).padStart(2, '0')}`, isCatalog: false,
+    });
+    if (!trackMedia || !trackMedia.ok) {
+      try { fs.rmSync(dir, { recursive: true, force: true }); } catch {}
       return json(res, 400, { error: `File master audio Track #${i + 1} wajib diunggah (WAV/FLAC/AIFF/MP3).` });
-    }
-    let fname = audioDriveUrl || '';
-    if (file) {
-      fname = `${String(i + 1).padStart(2, '0')}_${safeName(file.filename)}`;
-      fs.writeFileSync(path.join(dir, fname), file.data);
     }
     tracks.push({
       no: i + 1,
@@ -785,10 +1061,10 @@ api['POST /api/release'] = async (req, res, user) => {
       masterEngineer: t('masterEngineer'),
       contributors: t('contributors', 1000),
       lyrics: t('lyrics', 10000),
-      file: `releases/${id}/${fname}`,
-      originalName: file.filename,
-      format: path.extname(file.filename).replace('.', '').toUpperCase(),
-      size: file.data.length,
+      file: trackMedia.ref,
+      originalName: trackMedia.originalName,
+      format: trackMedia.format,
+      size: trackMedia.size,
       durationSec: Number(t('durationSec', 20)) || 0,
     });
   }
@@ -800,7 +1076,7 @@ api['POST /api/release'] = async (req, res, user) => {
   const code = 'TTVR-REL-' + id.slice(0, 6).toUpperCase();
   const release = {
     id, code,
-    userId: user.id, username: user.username, accountName: user.name,
+    userId: user.id, username: user.username, accountName: user.name, email: user.email || '',
     status: 'submitted', createdAt: new Date().toISOString(),
     releaseTitle: f('releaseTitle'),
     releaseVersion: f('releaseVersion', 200),
@@ -838,7 +1114,7 @@ api['POST /api/release'] = async (req, res, user) => {
     cover: coverRelPath,
     coverDesignRequest,
     coverDesignNotes: f('coverDesignNotes', 1000),
-    coverSize: cover ? cover.data.length : 0,
+    coverSize: coverMedia ? coverMedia.size : 0,
     artistProfilesJson: f('artistProfilesJson', 4000),
     coverDimensions: f('coverDimensions', 40),
     tracks,
@@ -1049,7 +1325,9 @@ api['POST /api/admin/demos/update'] = requireAdmin(async (req, res) => {
   const d = demos.find(x => x.id === id);
   if (!d) return json(res, 404, { error: 'Data demo tidak ditemukan.' });
   if (action === 'delete') {
-    const p = safeJoin(UPLOAD_DIR, d.file); if (p) fs.rmSync(p, { force: true });
+    if (d.file && !parseDriveRef(d.file)) {
+      const p = safeJoin(UPLOAD_DIR, d.file); if (p) try { fs.rmSync(p, { force: true }); } catch {}
+    }
     demos = demos.filter(x => x.id !== id);
   } else {
     if (['new', 'listened', 'shortlist', 'signed', 'rejected'].includes(status)) d.status = status;
@@ -1065,7 +1343,7 @@ api['POST /api/admin/releases/update'] = requireAdmin(async (req, res) => {
   const r = releases.find(x => x.id === id);
   if (!r) return json(res, 404, { error: 'Data rilisan tidak ditemukan.' });
   if (action === 'delete') {
-    fs.rmSync(path.join(UPLOAD_DIR, 'releases', r.id), { recursive: true, force: true });
+    try { fs.rmSync(path.join(UPLOAD_DIR, 'releases', r.id), { recursive: true, force: true }); } catch {}
     releases = releases.filter(x => x.id !== id);
     db.write('releases', releases);
     return json(res, 200, { ok: true });
@@ -1089,30 +1367,44 @@ api['POST /api/admin/releases/update'] = requireAdmin(async (req, res) => {
   if (status && status !== prevStatus) {
     const owner = r.userId ? db.read('users', []).find(u => u.id === r.userId) : null;
     const recipient = (r.email || r.contactEmail || (owner && owner.email) || '').trim();
+    const relTitle = r.releaseTitle || r.title || 'Untitled';
+    const relArtist = r.primaryArtist || r.artist || 'Artist';
     if (recipient) {
-      const subject = `Release Status Update: ${r.title || 'Your Release'} — ${String(r.status).toUpperCase()}`;
+      const subject = `Release Status Update: ${relTitle} — ${String(r.status).toUpperCase()}`;
       const noteLine = r.adminNote ? `\n\nAdmin Note:\n${r.adminNote}` : '';
-      const text = `Hello ${r.artist || 'Artist'},\n\nThe status of your release "${r.title || 'Untitled'}" has been updated to: ${String(r.status).toUpperCase()}.${noteLine}\n\n— Two-Twenty Volt Records`;
-      sendEmail(recipient, subject, text).catch(err => console.error('Status email error:', err.message));
+      const text = `Hello ${relArtist},\n\nThe status of your release "${relTitle}" has been updated to: ${String(r.status).toUpperCase()}.${noteLine}\n\n— Two-Twenty Volt Records`;
+      await sendEmail(recipient, subject, text).catch(err => console.error('Status email error:', err.message));
     }
   }
   if (action === 'publish_to_catalog') {
     const site = db.readSite();
-    const srcCover = safeJoin(UPLOAD_DIR, r.cover);
     let pubCover = '/assets/img/cover1.jpg';
-    if (srcCover && fs.existsSync(srcCover)) {
-      const cname = `rel_${r.id}_cover${path.extname(srcCover).toLowerCase()}`;
-      fs.copyFileSync(srcCover, path.join(CATALOG_UPLOAD_DIR, cname));
-      pubCover = `/catalog-media/${cname}`;
+    const covDrive = parseDriveRef(r.cover);
+    if (covDrive) {
+      pubCover = `/catalog-media/gdrive-img:${covDrive.id}`;
+    } else if (r.cover) {
+      const srcCover = safeJoin(UPLOAD_DIR, r.cover);
+      if (srcCover && fs.existsSync(srcCover)) {
+        const cname = `rel_${r.id}_cover${path.extname(srcCover).toLowerCase()}`;
+        fs.copyFileSync(srcCover, path.join(CATALOG_UPLOAD_DIR, cname));
+        supaUploadMedia(cname, fs.readFileSync(srcCover));
+        pubCover = `/catalog-media/${cname}`;
+      }
     }
     let pubAudio = '';
     const firstTrack = (r.tracks || [])[0];
     if (firstTrack && firstTrack.file) {
-      const srcAudio = safeJoin(UPLOAD_DIR, firstTrack.file);
-      if (srcAudio && fs.existsSync(srcAudio)) {
-        const aname = `rel_${r.id}_audio${path.extname(srcAudio).toLowerCase()}`;
-        fs.copyFileSync(srcAudio, path.join(CATALOG_UPLOAD_DIR, aname));
-        pubAudio = `/catalog-media/${aname}`;
+      const audDrive = parseDriveRef(firstTrack.file);
+      if (audDrive) {
+        pubAudio = `/catalog-media/gdrive-aud:${audDrive.id}`;
+      } else {
+        const srcAudio = safeJoin(UPLOAD_DIR, firstTrack.file);
+        if (srcAudio && fs.existsSync(srcAudio)) {
+          const aname = `rel_${r.id}_audio${path.extname(srcAudio).toLowerCase()}`;
+          fs.copyFileSync(srcAudio, path.join(CATALOG_UPLOAD_DIR, aname));
+          supaUploadMedia(aname, fs.readFileSync(srcAudio));
+          pubAudio = `/catalog-media/${aname}`;
+        }
       }
     }
     const matchedArtist = site.artists.find(a => a.name.toLowerCase() === String(r.primaryArtist || '').toLowerCase());
@@ -1245,25 +1537,25 @@ api['POST /api/admin/site/release'] = requireAdmin(async (req, res) => {
   const existing = site.releases.find(x => x.id === id);
 
   let coverUrl = existing ? existing.cover : '/assets/img/cover1.jpg';
-  const coverFile = files.find(x => x.field === 'cover');
-  if (coverFile) {
-    if (!isImage(coverFile)) return json(res, 400, { error: 'Cover art harus JPG, PNG, atau WEBP.' });
-    const cname = `cover_${id}_${Date.now()}${path.extname(coverFile.filename).toLowerCase()}`;
-    fs.writeFileSync(path.join(CATALOG_UPLOAD_DIR, cname), coverFile.data);
-    coverUrl = `/catalog-media/${cname}`;
+  const coverMedia = await resolveUploadedMedia({
+    field: 'cover', files, fields, kind: 'img', prefix: `cover_${id}`, isCatalog: true,
+  });
+  if (coverMedia) {
+    if (!coverMedia.ok) return json(res, 400, { error: 'Cover art harus JPG, PNG, atau WEBP.' });
+    coverUrl = coverMedia.ref;
   } else if (f('coverUrl')) {
-    coverUrl = f('coverUrl', 400);
+    coverUrl = normalizeCatalogUrl(f('coverUrl', 400), 'img');
   }
 
   let audioUrl = existing ? (existing.audioUrl || '') : '';
   if (f('clearAudio') === 'yes') audioUrl = '';
-  else if (f('audioUrl')) audioUrl = f('audioUrl', 500);
-  const audioFile = files.find(x => x.field === 'audio');
-  if (audioFile) {
-    if (!isAudio(audioFile)) return json(res, 400, { error: 'File musik harus MP3, WAV, FLAC, M4A, AAC, OGG, atau AIFF.' });
-    const aname = `audio_${id}_${Date.now()}${path.extname(audioFile.filename).toLowerCase()}`;
-    fs.writeFileSync(path.join(CATALOG_UPLOAD_DIR, aname), audioFile.data);
-    audioUrl = `/catalog-media/${aname}`;
+  else if (f('audioUrl')) audioUrl = normalizeCatalogUrl(f('audioUrl', 500), 'aud');
+  const audioMedia = await resolveUploadedMedia({
+    field: 'audio', files, fields, kind: 'aud', prefix: `audio_${id}`, isCatalog: true,
+  });
+  if (audioMedia) {
+    if (!audioMedia.ok) return json(res, 400, { error: 'File musik harus MP3, WAV, FLAC, M4A, AAC, OGG, atau AIFF.' });
+    audioUrl = audioMedia.ref;
   }
 
   const featured = f('featured') === 'yes';
@@ -1273,16 +1565,18 @@ api['POST /api/admin/site/release'] = requireAdmin(async (req, res) => {
   try {
     const parsedTr = JSON.parse(f('tracksJson', 16000) || '[]');
     if (Array.isArray(parsedTr)) {
-      tracks = parsedTr.slice(0, 30).map((tr, idx) => {
-        let tAudio = clean(tr && tr.audioUrl, 400);
-        const tf = files.find(x => x.field === `trackAudio_${idx}`);
-        if (tf && isAudio(tf)) {
-          const tn = `tr_${id}_${idx}_${Date.now()}${path.extname(tf.filename).toLowerCase()}`;
-          fs.writeFileSync(path.join(CATALOG_UPLOAD_DIR, tn), tf.data);
-          tAudio = `/catalog-media/${tn}`;
-        }
-        return { title: clean(tr && tr.title, 200), audioUrl: tAudio };
-      }).filter(tr => tr.title || tr.audioUrl);
+      const builtTracks = [];
+      for (let idx = 0; idx < Math.min(parsedTr.length, 30); idx++) {
+        const tr = parsedTr[idx];
+        let tAudio = normalizeCatalogUrl(clean(tr && tr.audioUrl, 400), 'aud');
+        const trMedia = await resolveUploadedMedia({
+          field: `trackAudio_${idx}`, files, fields, kind: 'aud', prefix: `tr_${id}_${idx}`, isCatalog: true,
+        });
+        if (trMedia && trMedia.ok) tAudio = trMedia.ref;
+        const tTitle = clean(tr && tr.title, 200);
+        if (tTitle || tAudio) builtTracks.push({ title: tTitle, audioUrl: tAudio });
+      }
+      tracks = builtTracks;
     }
   } catch {}
   if (!audioUrl && tracks.length && tracks[0].audioUrl) audioUrl = tracks[0].audioUrl;
@@ -1321,49 +1615,11 @@ api['POST /api/admin/site/release'] = requireAdmin(async (req, res) => {
   json(res, 200, { ok: true, site });
 });
 
-// Admin CMS: Manage Music Videos Gallery List
-api['POST /api/admin/site/videos'] = requireAdmin(async (req, res) => {
-  const { action, id, title, artist, youtubeUrl } = await readJson(req);
-  const site = db.readSite();
-  if (!Array.isArray(site.musicVideos)) site.musicVideos = [];
-  if (action === 'delete') {
-    site.musicVideos = site.musicVideos.filter(v => v.id !== id);
-  } else {
-    if (!title || !youtubeUrl) return json(res, 400, { error: 'Judul video dan link YouTube wajib diisi.' });
-    const vid = id || ('mv_' + newId());
-    const item = { id: vid, title: clean(title, 200), artist: clean(artist, 140) || 'Two-Twenty Volt Records', youtubeUrl: clean(youtubeUrl, 400) };
-    const idx = site.musicVideos.findIndex(v => v.id === vid);
-    if (idx >= 0) site.musicVideos[idx] = item;
-    else site.musicVideos.push(item);
-  }
-  db.write('site', site);
-  json(res, 200, { ok: true, site });
-});
-
 api['POST /api/admin/site/release/delete'] = requireAdmin(async (req, res) => {
   const { id } = await readJson(req);
   const site = db.readSite();
   site.releases = site.releases.filter(x => x.id !== id);
   if (!site.releases.some(r => r.featured) && site.releases[0]) site.releases[0].featured = true;
-  db.write('site', site);
-  json(res, 200, { ok: true, site });
-});
-
-// Admin CMS: Manage Music Videos Gallery List
-api['POST /api/admin/site/videos'] = requireAdmin(async (req, res) => {
-  const { action, id, title, artist, youtubeUrl } = await readJson(req);
-  const site = db.readSite();
-  if (!Array.isArray(site.musicVideos)) site.musicVideos = [];
-  if (action === 'delete') {
-    site.musicVideos = site.musicVideos.filter(v => v.id !== id);
-  } else {
-    if (!title || !youtubeUrl) return json(res, 400, { error: 'Judul video dan link YouTube wajib diisi.' });
-    const vid = id || ('mv_' + newId());
-    const item = { id: vid, title: clean(title, 200), artist: clean(artist, 140) || 'Two-Twenty Volt Records', youtubeUrl: clean(youtubeUrl, 400) };
-    const idx = site.musicVideos.findIndex(v => v.id === vid);
-    if (idx >= 0) site.musicVideos[idx] = item;
-    else site.musicVideos.push(item);
-  }
   db.write('site', site);
   json(res, 200, { ok: true, site });
 });
@@ -1380,25 +1636,25 @@ api['POST /api/admin/site/artist'] = requireAdmin(async (req, res) => {
   const existing = site.artists.find(x => x.id === id);
 
   let photoUrl = existing ? existing.photo : '/assets/img/artist1.jpg';
-  const photoFile = files.find(x => x.field === 'photo');
-  if (photoFile) {
-    if (!isImage(photoFile)) return json(res, 400, { error: 'Foto artist harus JPG, PNG, atau WEBP.' });
-    const pname = `artist_${id}_${Date.now()}${path.extname(photoFile.filename).toLowerCase()}`;
-    fs.writeFileSync(path.join(CATALOG_UPLOAD_DIR, pname), photoFile.data);
-    photoUrl = `/catalog-media/${pname}`;
+  const photoMedia = await resolveUploadedMedia({
+    field: 'photo', files, fields, kind: 'img', prefix: `artist_${id}`, isCatalog: true,
+  });
+  if (photoMedia) {
+    if (!photoMedia.ok) return json(res, 400, { error: 'Foto artist harus JPG, PNG, atau WEBP.' });
+    photoUrl = photoMedia.ref;
   } else if (f('photoUrl')) {
-    photoUrl = f('photoUrl', 400);
+    photoUrl = normalizeCatalogUrl(f('photoUrl', 400), 'img');
   }
 
   let audioUrl = existing ? (existing.audioUrl || '') : '';
   if (f('clearAudio') === 'yes') audioUrl = '';
-  else if (f('audioUrl')) audioUrl = f('audioUrl', 500);
-  const audioFile = files.find(x => x.field === 'audio');
-  if (audioFile) {
-    if (!isAudio(audioFile)) return json(res, 400, { error: 'File audio harus MP3, WAV, FLAC, M4A, AAC, OGG, atau AIFF.' });
-    const aname = `artist_audio_${id}_${Date.now()}${path.extname(audioFile.filename).toLowerCase()}`;
-    fs.writeFileSync(path.join(CATALOG_UPLOAD_DIR, aname), audioFile.data);
-    audioUrl = `/catalog-media/${aname}`;
+  else if (f('audioUrl')) audioUrl = normalizeCatalogUrl(f('audioUrl', 500), 'aud');
+  const audioMedia = await resolveUploadedMedia({
+    field: 'audio', files, fields, kind: 'aud', prefix: `artist_audio_${id}`, isCatalog: true,
+  });
+  if (audioMedia) {
+    if (!audioMedia.ok) return json(res, 400, { error: 'File audio harus MP3, WAV, FLAC, M4A, AAC, OGG, atau AIFF.' });
+    audioUrl = audioMedia.ref;
   }
 
   const tracksRaw = f('tracks', 1200);
@@ -1427,48 +1683,10 @@ api['POST /api/admin/site/artist'] = requireAdmin(async (req, res) => {
   json(res, 200, { ok: true, site });
 });
 
-// Admin CMS: Manage Music Videos Gallery List
-api['POST /api/admin/site/videos'] = requireAdmin(async (req, res) => {
-  const { action, id, title, artist, youtubeUrl } = await readJson(req);
-  const site = db.readSite();
-  if (!Array.isArray(site.musicVideos)) site.musicVideos = [];
-  if (action === 'delete') {
-    site.musicVideos = site.musicVideos.filter(v => v.id !== id);
-  } else {
-    if (!title || !youtubeUrl) return json(res, 400, { error: 'Judul video dan link YouTube wajib diisi.' });
-    const vid = id || ('mv_' + newId());
-    const item = { id: vid, title: clean(title, 200), artist: clean(artist, 140) || 'Two-Twenty Volt Records', youtubeUrl: clean(youtubeUrl, 400) };
-    const idx = site.musicVideos.findIndex(v => v.id === vid);
-    if (idx >= 0) site.musicVideos[idx] = item;
-    else site.musicVideos.push(item);
-  }
-  db.write('site', site);
-  json(res, 200, { ok: true, site });
-});
-
 api['POST /api/admin/site/artist/delete'] = requireAdmin(async (req, res) => {
   const { id } = await readJson(req);
   const site = db.readSite();
   site.artists = site.artists.filter(x => x.id !== id);
-  db.write('site', site);
-  json(res, 200, { ok: true, site });
-});
-
-// Admin CMS: Manage Music Videos Gallery List
-api['POST /api/admin/site/videos'] = requireAdmin(async (req, res) => {
-  const { action, id, title, artist, youtubeUrl } = await readJson(req);
-  const site = db.readSite();
-  if (!Array.isArray(site.musicVideos)) site.musicVideos = [];
-  if (action === 'delete') {
-    site.musicVideos = site.musicVideos.filter(v => v.id !== id);
-  } else {
-    if (!title || !youtubeUrl) return json(res, 400, { error: 'Judul video dan link YouTube wajib diisi.' });
-    const vid = id || ('mv_' + newId());
-    const item = { id: vid, title: clean(title, 200), artist: clean(artist, 140) || 'Two-Twenty Volt Records', youtubeUrl: clean(youtubeUrl, 400) };
-    const idx = site.musicVideos.findIndex(v => v.id === vid);
-    if (idx >= 0) site.musicVideos[idx] = item;
-    else site.musicVideos.push(item);
-  }
   db.write('site', site);
   json(res, 200, { ok: true, site });
 });
@@ -1499,25 +1717,6 @@ api['POST /api/admin/site/about'] = requireAdmin(async (req, res) => {
   json(res, 200, { ok: true, site });
 });
 
-// Admin CMS: Manage Music Videos Gallery List
-api['POST /api/admin/site/videos'] = requireAdmin(async (req, res) => {
-  const { action, id, title, artist, youtubeUrl } = await readJson(req);
-  const site = db.readSite();
-  if (!Array.isArray(site.musicVideos)) site.musicVideos = [];
-  if (action === 'delete') {
-    site.musicVideos = site.musicVideos.filter(v => v.id !== id);
-  } else {
-    if (!title || !youtubeUrl) return json(res, 400, { error: 'Judul video dan link YouTube wajib diisi.' });
-    const vid = id || ('mv_' + newId());
-    const item = { id: vid, title: clean(title, 200), artist: clean(artist, 140) || 'Two-Twenty Volt Records', youtubeUrl: clean(youtubeUrl, 400) };
-    const idx = site.musicVideos.findIndex(v => v.id === vid);
-    if (idx >= 0) site.musicVideos[idx] = item;
-    else site.musicVideos.push(item);
-  }
-  db.write('site', site);
-  json(res, 200, { ok: true, site });
-});
-
 // Admin CMS: Update Home Hero Photo, Music Video Spotlight, Rotating Spotlight + PNG, & Contact
 api['POST /api/admin/site/appearance'] = requireAdmin(async (req, res) => {
   const buf = await readBody(req, MAX_CMS_BYTES);
@@ -1526,26 +1725,35 @@ api['POST /api/admin/site/appearance'] = requireAdmin(async (req, res) => {
   const site = db.readSite();
 
   if (!site.hero) site.hero = { image: '/assets/img/hero.jpg' };
-  const heroFile = files.find(x => x.field === 'heroImage');
-  if (heroFile) {
-    if (!isImage(heroFile)) return json(res, 400, { error: 'Hero photo must be JPG, PNG, or WEBP.' });
-    const hname = `hero_${Date.now()}${path.extname(heroFile.filename).toLowerCase()}`;
-    fs.writeFileSync(path.join(CATALOG_UPLOAD_DIR, hname), heroFile.data);
-    supaUploadMedia(hname, heroFile.data);
-    site.hero.image = `/catalog-media/${hname}`;
+  const heroMedia = await resolveUploadedMedia({
+    field: 'heroImage', files, fields, kind: 'img', prefix: 'hero', isCatalog: true,
+  });
+  if (heroMedia) {
+    if (!heroMedia.ok) return json(res, 400, { error: 'Hero photo must be JPG, PNG, or WEBP.' });
+    site.hero.image = heroMedia.ref;
   }
-  const slideList = f('heroSlides', 4000).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const slideList = f('heroSlides', 4000).split(/\r?\n/).map(s => normalizeCatalogUrl(s.trim(), 'img')).filter(Boolean);
+  const multiDriveIds = [].concat(fields.heroSlideFiles_driveId || fields.heroSlideFiles_driveUrl || []).map(v => String(v || '').trim()).filter(Boolean);
+  for (const rawD of multiDriveIds) {
+    const p = parseDriveRef(rawD) || (/^[A-Za-z0-9_-]{10,120}$/.test(rawD) ? { id: rawD } : null);
+    if (p && p.id) slideList.push(`/catalog-media/gdrive-img:${p.id}`);
+  }
   let sIdx = 0;
   for (const sf of files.filter(x => x.field === 'heroSlideFiles')) {
     if (!isImage(sf)) return json(res, 400, { error: 'Slideshow photo must be JPG, PNG, or WEBP.' });
-    const sname = `hero_slide_${Date.now()}_${sIdx++}${path.extname(sf.filename).toLowerCase()}`;
-    fs.writeFileSync(path.join(CATALOG_UPLOAD_DIR, sname), sf.data);
-    supaUploadMedia(sname, sf.data);
-    slideList.push(`/catalog-media/${sname}`);
+    const gRef = await uploadBufferToDrive(sf.filename, sf.type, sf.data, 'img');
+    if (gRef) {
+      slideList.push(`/catalog-media/${gRef}`);
+    } else {
+      const sname = `hero_slide_${Date.now()}_${sIdx++}${path.extname(sf.filename).toLowerCase()}`;
+      fs.writeFileSync(path.join(CATALOG_UPLOAD_DIR, sname), sf.data);
+      supaUploadMedia(sname, sf.data);
+      slideList.push(`/catalog-media/${sname}`);
+    }
   }
   if (slideList.length > 0) {
     site.hero.images = slideList;
-    if (!heroFile) site.hero.image = slideList[0];
+    if (!heroMedia) site.hero.image = slideList[0];
   }
 
   if (!site.musicVideo) site.musicVideo = {};
@@ -1560,12 +1768,12 @@ api['POST /api/admin/site/appearance'] = requireAdmin(async (req, res) => {
   if (!site.ticker) site.ticker = { pngUrl: '', items: [] };
   let pngUrl = site.ticker.pngUrl || '';
   if (f('clearTickerPng', 10) === 'yes') pngUrl = '';
-  const pngFile = files.find(x => x.field === 'tickerPng');
-  if (pngFile) {
-    if (!isImage(pngFile)) return json(res, 400, { error: 'Spotlight image must be PNG, JPG, or WEBP.' });
-    const pname = `spotlight_${Date.now()}${path.extname(pngFile.filename).toLowerCase()}`;
-    fs.writeFileSync(path.join(CATALOG_UPLOAD_DIR, pname), pngFile.data);
-    pngUrl = `/catalog-media/${pname}`;
+  const pngMedia = await resolveUploadedMedia({
+    field: 'tickerPng', files, fields, kind: 'img', prefix: 'spotlight', isCatalog: true,
+  });
+  if (pngMedia) {
+    if (!pngMedia.ok) return json(res, 400, { error: 'Spotlight image must be PNG, JPG, or WEBP.' });
+    pngUrl = pngMedia.ref;
   }
   const itemsRaw = f('tickerItems', 4000);
   const items = itemsRaw ? itemsRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 12) : [];
@@ -1573,16 +1781,18 @@ api['POST /api/admin/site/appearance'] = requireAdmin(async (req, res) => {
   try {
     const parsedSlides = JSON.parse(f('tickerSlidesJson', 12000) || '[]');
     if (Array.isArray(parsedSlides)) {
-      slides = parsedSlides.slice(0, 12).map((s, idx) => {
-        let sPng = clean(s && s.pngUrl, 400);
-        const upFile = files.find(x => x.field === `slidePng_${idx}`);
-        if (upFile && isImage(upFile)) {
-          const fn = `slide_${Date.now()}_${idx}${path.extname(upFile.filename).toLowerCase()}`;
-          fs.writeFileSync(path.join(CATALOG_UPLOAD_DIR, fn), upFile.data);
-          sPng = `/catalog-media/${fn}`;
-        }
-        return { text: clean(s && s.text, 300), pngUrl: sPng };
-      }).filter(s => s.text || s.pngUrl);
+      const builtSlides = [];
+      for (let idx = 0; idx < Math.min(parsedSlides.length, 12); idx++) {
+        const s = parsedSlides[idx];
+        let sPng = normalizeCatalogUrl(clean(s && s.pngUrl, 400), 'img');
+        const slMedia = await resolveUploadedMedia({
+          field: `slidePng_${idx}`, files, fields, kind: 'img', prefix: `slide_${idx}`, isCatalog: true,
+        });
+        if (slMedia && slMedia.ok) sPng = slMedia.ref;
+        const sTxt = clean(s && s.text, 300);
+        if (sTxt || sPng) builtSlides.push({ text: sTxt, pngUrl: sPng });
+      }
+      slides = builtSlides;
     }
   } catch {}
   site.ticker = { pngUrl, items: slides.length ? slides.map(s => s.text) : items, slides };
@@ -1634,6 +1844,14 @@ const handleRequest = async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const pathname = decodeURIComponent(url.pathname);
 
+    if (SUPA_ON) {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        await supaRefresh(true);
+      } else if (pathname.startsWith('/api/') || pathname === '/admin' || pathname === '/artist-hub' || pathname.startsWith('/files/')) {
+        await supaRefresh(false);
+      }
+    }
+
     if (pathname.startsWith('/api/')) {
       if (req.method !== 'GET' && !sameOrigin(req)) return json(res, 403, { error: 'Bad origin' });
       const h = api[`${req.method} ${pathname}`];
@@ -1643,22 +1861,37 @@ const handleRequest = async (req, res) => {
     }
 
     if (pathname.startsWith('/catalog-media/')) {
-      const rel = pathname.slice(15);
+      const rel = pathname.slice('/catalog-media/'.length);
+      if (parseDriveRef(rel)) {
+        return await serveDriveRef(req, res, rel, Boolean(url.searchParams.get('download')));
+      }
       const p = safeJoin(CATALOG_UPLOAD_DIR, rel);
-      if (!p) return notFound(res);
-      return serveFile(req, res, p, { 'Cache-Control': 'public, max-age=86400' });
+      if (p && fs.existsSync(p)) {
+        return serveFile(req, res, p, { 'Cache-Control': 'public, max-age=86400' });
+      }
+      if (SUPA_ON && rel) {
+        return redirect(res, `${SUPA_URL}/storage/v1/object/public/media/${encodeURIComponent(rel)}`);
+      }
+      return notFound(res);
     }
 
     if (pathname.startsWith('/files/')) {
       const user = getUser(req);
-      const rel = pathname.slice(7);
-      const p = safeJoin(UPLOAD_DIR, rel);
-      if (!p || !user) return notFound(res);
+      if (!user) return notFound(res);
+      const rel = pathname.slice('/files/'.length);
+      if (!rel) return notFound(res);
+      const relDrive = parseDriveRef(rel);
       if (user.role !== 'admin') {
-        const own = db.read('releases', []).some(r => r.userId === user.id && (r.cover === rel || (r.tracks || []).some(t => t.file === rel)));
+        const matchRef = v => v === rel || Boolean(relDrive && (parseDriveRef(v) || {}).id === relDrive.id);
+        const own = db.read('releases', []).some(r => r.userId === user.id && (matchRef(r.cover) || (r.tracks || []).some(t => matchRef(t.file))));
         if (!own) return notFound(res);
       }
-      const dl = url.searchParams.get('download');
+      const dl = Boolean(url.searchParams.get('download'));
+      if (relDrive) {
+        return await serveDriveRef(req, res, rel, dl);
+      }
+      const p = safeJoin(UPLOAD_DIR, rel);
+      if (!p) return notFound(res);
       return serveFile(req, res, p, dl ? { 'Content-Disposition': `attachment; filename="${safeName(path.basename(p))}"` } : {});
     }
 
@@ -1681,10 +1914,6 @@ const handleRequest = async (req, res) => {
 
     const p = safeJoin(PUBLIC_DIR, pathname);
     if (!p) return notFound(res);
-    if (SUPA_ON && pathname.startsWith('/catalog-media/') && !fs.existsSync(p)) {
-      const fname = pathname.slice('/catalog-media/'.length);
-      return redirect(res, `${SUPA_URL}/storage/v1/object/public/media/${encodeURIComponent(fname)}`);
-    }
     return serveFile(req, res, p, { 'Cache-Control': 'public, max-age=3600' });
   } catch (err) {
     console.error(err);

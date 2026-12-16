@@ -1,1 +1,39 @@
-﻿[{"id":"a14e0f1136ea46e5","username":"admin","name":"Two-Twenty Volt Records Admin","role":"admin","division":"Two-Twenty Volt Records","active":true,"createdAt":"2026-12-04T14:50:18.1217483Z","salt":"df8a666ee61c5c10a351d6e5b5cc28b9","hash":"87deca96839a12eaabf5e0a84ab00b8cfaf208526940c8d37a368539fedd1b6f","algo":"pbkdf2-sha256"},{"id":"829db3233f915992","username":"admin1","name":"Two-Twenty Volt Records Admin 1","role":"admin","active":true,"createdAt":"2026-12-04T23:08:23.6078621Z","salt":"81cb4e8f18edeb458685f3e1a692ab63","hash":"a81684c72167718df66c9ee749bb9df1c268db28d38b878b46e4f917071cd0e4","algo":"pbkdf2-sha256"},{"id":"c12460de7ef0a372","username":"farhan25aljibran","email":"farhan25aljibran@gmail.com","name":"Hancifer","role":"artist","division":"Two-Twenty Volt Records","active":true,"createdAt":"2026-12-04T23:42:47.4088618Z","salt":"d97b986ecb37d916eeb3c7f7468d6ca0","hash":"5defc019b52f5dc0bc6d34dd1da65ad94d0b18d0685c20a107c8847ad9dd92c7","algo":"pbkdf2-sha256"}]
+[
+  {
+    "id": "31260462e9ede1b7",
+    "username": "admin",
+    "name": "Two-Twenty Volt Records Admin",
+    "role": "admin",
+    "active": true,
+    "createdAt": "2026-12-15T23:23:29.116Z",
+    "salt": "e950b51c4f76ae0541c690c23a16b7bc",
+    "hash": "12cf9bdcd3ec1c2003f8035c9c350dfbc1ab249f63a6b5f4fba05d93a221dded",
+    "algo": "pbkdf2-sha256",
+    "email": "admin@220vrecords.com"
+  },
+  {
+    "id": "1b120250bfc7e4f0",
+    "username": "admin1",
+    "name": "Two-Twenty Volt Records Admin 1",
+    "role": "admin",
+    "active": true,
+    "createdAt": "2026-12-15T23:23:29.196Z",
+    "salt": "265ba4b6160357cda8c760f3af2e8242",
+    "hash": "c85c3ff50f4e02509b887d8bb68efe6a7e2eca92aff21e7aff67ff402957fc49",
+    "algo": "pbkdf2-sha256",
+    "email": "admin1@220vrecords.com"
+  },
+  {
+    "id": "f8d2c91cf08c6301",
+    "username": "farhan25aljibran",
+    "email": "farhan25aljibran@gmail.com",
+    "name": "Hancifer",
+    "role": "artist",
+    "division": "Two-Twenty Volt Records",
+    "active": true,
+    "createdAt": "2026-12-15T23:24:54.613Z",
+    "salt": "a1d95194c8b830ef75c4445c0ebe7305",
+    "hash": "b3f9ffd81d9e634c264b4b71ebe36ce38de361c52222008947e3efa3c4d88b77",
+    "algo": "pbkdf2-sha256"
+  }
+]

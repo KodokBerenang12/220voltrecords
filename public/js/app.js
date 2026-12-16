@@ -1326,29 +1326,77 @@
   });
 
   // ------------------------------------------------------------------ UPLOAD HELPER & ALERTS
-  async function uploadToGoogleDrive(file) {
+  function mediaFileUrl(ref, kind = 'img', download = false) {
+    const s = String(ref || '').trim();
+    if (!s) return '';
+    const dm = /drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,120})/.exec(s);
+    const normalized = dm ? `gdrive-${kind}:${dm[1]}` : s;
+    const base = (normalized.startsWith('/files/') || normalized.startsWith('/catalog-media/') || /^https?:\/\//i.test(normalized))
+      ? normalized
+      : `/files/${normalized}`;
+    if (!download) return base;
+    return base + (base.includes('?') ? '&' : '?') + 'download=1';
+  }
+
+  async function uploadToGoogleDrive(file, onByteProgress) {
+    const kind = (file.type || '').startsWith('image/') ? 'img' : 'aud';
     const r = await apiJson('/api/drive/upload-url', {
       filename: file.name,
       mimeType: file.type || 'application/octet-stream',
       origin: window.location.origin,
     });
-    const up = await fetch(r.uploadUrl, {
-      method: 'PUT',
-      headers: { 'Content-Type': file.type || 'application/octet-stream' },
-      body: file,
+    const info = await new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('PUT', r.uploadUrl, true);
+      xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+      xhr.upload.onprogress = e => {
+        if (e.lengthComputable && onByteProgress) onByteProgress(e.loaded);
+      };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try { resolve(JSON.parse(xhr.responseText || '{}')); } catch { resolve({}); }
+        } else {
+          reject(new Error('Google Drive upload failed (' + xhr.status + ')'));
+        }
+      };
+      xhr.onerror = () => reject(new Error('Network error while uploading file to Google Drive.'));
+      xhr.send(file);
     });
-    if (!up.ok) throw new Error('Google Drive upload failed (' + up.status + ')');
-    const info = await up.json().catch(() => ({}));
-    return info.id ? `https://drive.google.com/file/d/${info.id}/view` : 'Uploaded to Google Drive';
+    if (!info || !info.id) throw new Error('Google Drive did not return a file ID.');
+    await apiJson('/api/drive/finalize', { fileId: info.id, kind }).catch(() => {});
+    return info.id;
   }
 
   async function uploadFormWithProgress(url, formData, onProgress) {
     const entries = Array.from(formData.entries());
+    const outFd = new FormData();
+    const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const largeFiles = entries.filter(([, v]) => v instanceof File && v.size > 512 * 1024);
+    const totalLargeBytes = largeFiles.reduce((acc, [, v]) => acc + v.size, 0);
+    let completedLargeBytes = 0;
+
     for (const [k, v] of entries) {
-      if (v instanceof File && v.size > 1024 * 1024) {
-        const driveLink = await uploadToGoogleDrive(v);
-        formData.delete(k);
-        formData.append(k + '_driveUrl', driveLink);
+      if (v instanceof File && v.size > 512 * 1024) {
+        try {
+          const driveId = await uploadToGoogleDrive(v, loaded => {
+            if (onProgress && totalLargeBytes > 0) {
+              const pct = Math.min(95, Math.round(((completedLargeBytes + loaded) / totalLargeBytes) * 92));
+              onProgress(pct);
+            }
+          });
+          completedLargeBytes += v.size;
+          outFd.append(k + '_driveId', driveId);
+          outFd.append(k + '_driveName', v.name);
+          outFd.append(k + '_driveSize', String(v.size));
+        } catch (err) {
+          if (isLocalHost && /not configured|Endpoint tidak ditemukan|404|503/i.test(err.message)) {
+            outFd.append(k, v);
+          } else {
+            throw err;
+          }
+        }
+      } else {
+        outFd.append(k, v);
       }
     }
     return new Promise((resolve, reject) => {
@@ -1356,7 +1404,11 @@
       xhr.open('POST', url, true);
       xhr.withCredentials = true;
       xhr.upload.onprogress = e => {
-        if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100));
+        if (e.lengthComputable && onProgress) {
+          const base = totalLargeBytes > 0 ? 92 : 0;
+          const span = totalLargeBytes > 0 ? 8 : 100;
+          onProgress(base + Math.round((e.loaded / e.total) * span));
+        }
       };
       xhr.onload = () => {
         let data = {};
@@ -1365,7 +1417,7 @@
         else reject(new Error(data.error || `Gagal mengirim data (HTTP ${xhr.status})`));
       };
       xhr.onerror = () => reject(new Error('Tidak dapat terhubung ke server Two-Twenty Volt Records. Pastikan server sudah aktif.'));
-      xhr.send(formData);
+      xhr.send(outFd);
     });
   }
 
@@ -2053,7 +2105,7 @@
         <div style="display:flex;flex-direction:column;gap:14px">
           ${list.map(item => `
             <div style="border:1px solid var(--line-strong);background:var(--obsidian);padding:20px;display:grid;grid-template-columns:84px 1fr auto;gap:20px;align-items:center">
-              <img src="/files/${esc(item.cover)}" alt="${esc(item.releaseTitle)}" style="width:84px;height:84px;object-fit:cover;border:1px solid var(--line)" />
+              ${item.cover ? `<img src="${esc(mediaFileUrl(item.cover, 'img'))}" alt="${esc(item.releaseTitle)}" style="width:84px;height:84px;object-fit:cover;border:1px solid var(--line)" />` : `<div class="mono" style="width:84px;height:84px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:0.58rem;color:var(--gray-400);border:1px solid var(--line)">DESIGN<br/>REQUEST</div>`}
               <div>
                 <div class="mono" style="color:var(--gray-400);font-size:0.66rem">${esc(item.code)} • ${esc(item.division || 'Two-Twenty Volt Records')} • ${esc(item.releaseType)} (${item.tracks} TRACK) • RILIS: ${esc(item.releaseDate)}</div>
                 <div style="font-family:var(--font-display);font-size:2rem;line-height:1;margin:4px 0">${esc(item.primaryArtist)} : ${esc(item.releaseTitle)}${item.releaseVersion ? ' (' + esc(item.releaseVersion) + ')' : ''}</div>
@@ -2139,7 +2191,7 @@
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
               <span class="status-pill ${esc(d.status)}">${esc(d.status)}</span>
-              <a href="/files/${esc(d.file)}?download=1" class="btn btn-outline btn-sm">DOWNLOAD AUDIO</a>
+              <a href="${esc(mediaFileUrl(d.file, 'aud', true))}" class="btn btn-outline btn-sm">DOWNLOAD AUDIO</a>
               <button type="button" class="btn btn-outline btn-sm" data-demo-del="${esc(d.id)}">HAPUS</button>
             </div>
           </div>
@@ -2162,7 +2214,7 @@
 
           ${d.message ? `<div style="padding:12px 14px;border-left:2px solid var(--white);background:var(--surface);font-size:0.86rem;color:var(--gray-300);margin-bottom:12px"><strong>Pesan Pengirim:</strong> ${esc(d.message)}</div>` : ''}
 
-          <audio class="admin-audio" controls preload="none" src="/files/${esc(d.file)}" style="max-width:520px;margin-bottom:14px"></audio>
+          <audio class="admin-audio" controls preload="none" src="${esc(mediaFileUrl(d.file, 'aud'))}" style="max-width:520px;margin-bottom:14px"></audio>
 
           <div style="display:grid;grid-template-columns:190px 1fr auto;gap:10px;align-items:center;padding-top:12px;border-top:1px solid var(--line)">
             <select class="select" id="dstat-${esc(d.id)}">
@@ -2235,11 +2287,11 @@
       <div class="admin-card">
         <div style="display:grid;grid-template-columns:144px 1fr;gap:22px;align-items:start">
           <div>
-            <img src="/files/${esc(r.cover)}" alt="Cover" style="width:144px;height:144px;object-fit:cover;border:1px solid var(--line-strong);margin-bottom:8px" />
+            ${r.cover ? `<img src="${esc(mediaFileUrl(r.cover, 'img'))}" alt="Cover" style="width:144px;height:144px;object-fit:cover;border:1px solid var(--line-strong);margin-bottom:8px" />` : `<div class="mono" style="width:144px;height:144px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:0.64rem;color:var(--gray-400);border:1px solid var(--line-strong);margin-bottom:8px">COVER DESIGN<br/>REQUESTED</div>`}
             <div class="mono" style="font-size:0.62rem;color:var(--gray-400);margin-bottom:6px">
               ${esc(r.coverDimensions || '1:1 ARTWORK')}${r.coverSize ? ' • ' + fmtBytes(r.coverSize) : ''}
             </div>
-            <a href="/files/${esc(r.cover)}?download=1" class="btn btn-outline btn-sm" style="width:100%;padding:7px;margin-bottom:6px">DL COVER</a>
+            ${r.cover ? `<a href="${esc(mediaFileUrl(r.cover, 'img', true))}" class="btn btn-outline btn-sm" style="width:100%;padding:7px;margin-bottom:6px">DL COVER</a>` : ''}
             <button type="button" class="btn btn-primary btn-sm" data-rel-publish="${esc(r.id)}" style="width:100%;padding:7px" title="Tampilkan langsung ke Tab Releases di Website">+ PUBLISH KE WEB</button>
           </div>
 
@@ -2309,9 +2361,9 @@
                         ${t.contributors ? `<br/>CONTRIBUTORS: ${esc(t.contributors)}` : ''}
                       </div>
                     </div>
-                    <a href="/files/${esc(t.file)}?download=1" class="btn btn-outline btn-sm">DL MASTER (${esc(t.format || 'AUDIO')} • ${fmtBytes(t.size)}${t.durationSec ? ' • ' + fmtTime(t.durationSec) : ''})</a>
+                    <a href="${esc(mediaFileUrl(t.file, 'aud', true))}" class="btn btn-outline btn-sm">DL MASTER (${esc(t.format || 'AUDIO')} • ${fmtBytes(t.size)}${t.durationSec ? ' • ' + fmtTime(t.durationSec) : ''})</a>
                   </div>
-                  <audio class="admin-audio" controls preload="none" src="/files/${esc(t.file)}" style="max-width:500px"></audio>
+                  <audio class="admin-audio" controls preload="none" src="${esc(mediaFileUrl(t.file, 'aud'))}" style="max-width:500px"></audio>
                   ${t.lyrics ? `<details style="margin-top:8px"><summary class="mono" style="cursor:pointer;color:var(--gray-400);font-size:0.66rem">LIHAT LIRIK LAGU</summary><pre style="margin-top:8px;padding:10px;background:var(--surface);font-family:var(--font-sans);font-size:0.82rem;white-space:pre-wrap;color:var(--gray-300)">${esc(t.lyrics)}</pre></details>` : ''}
                 </div>
               `).join('')}
@@ -2922,7 +2974,7 @@
     document.getElementById('adminUsersList').innerHTML = (users || []).map(u => `
       <div class="admin-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
         <div>
-          <div class="mono" style="color:var(--gray-400)">@${esc(u.username)} • ROLE: ${esc(u.role.toUpperCase())} • DIVISI: <strong style="color:var(--white)">${esc(u.division || 'Two-Twenty Volt Records')}</strong></div>
+          <div class="mono" style="color:var(--gray-400)">${esc(u.email || ('@' + u.username))} • ROLE: ${esc(u.role.toUpperCase())} • DIVISI: <strong style="color:var(--white)">${esc(u.division || 'Two-Twenty Volt Records')}</strong></div>
           <div style="font-family:var(--font-display);font-size:1.9rem;line-height:1.05">${esc(u.name)}</div>
           <span class="status-pill ${u.active ? 'approved' : ''}">${u.active ? 'AKTIF' : 'DINONAKTIFKAN'}</span>
         </div>
@@ -3058,7 +3110,7 @@
             const an = r.analytics || {};
             return `
               <div class="admin-card" style="display:grid;grid-template-columns:84px 1fr;gap:18px;align-items:center">
-                <img src="/files/${esc(r.cover)}" alt="${esc(r.releaseTitle)}" style="width:84px;height:84px;object-fit:cover;border:1px solid var(--line)" />
+                ${r.cover ? `<img src="${esc(mediaFileUrl(r.cover, 'img'))}" alt="${esc(r.releaseTitle)}" style="width:84px;height:84px;object-fit:cover;border:1px solid var(--line)" />` : `<div class="mono" style="width:84px;height:84px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:0.58rem;color:var(--gray-400);border:1px solid var(--line)">DESIGN<br/>REQUEST</div>`}
                 <div>
                   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
                     <div class="mono" style="color:var(--gray-400);font-size:0.66rem">${esc(r.code)} • ${esc(r.releaseType)} (${r.tracks} TRACKS) • ${esc(r.releaseDate)}</div>
@@ -3112,12 +3164,12 @@
     if (window.location.pathname.toLowerCase() === '/releaseform' || params.get('standalone') === '1') {
       document.documentElement.classList.add('standalone-mode');
     }
-    if (params.get('login') === 'admin' || window.location.pathname === '/login') {
-      if (currentUser && currentUser.role === 'admin') {
+    if (params.get('login') === 'admin' || params.get('login') === '1' || window.location.pathname === '/login') {
+      if (currentUser && currentUser.role === 'admin' && params.get('login') === 'admin') {
         switchTab('admin', true, false);
         return;
       }
-      openLoginModal();
+      if (!currentUser) openLoginModal();
     }
     let initialTab = params.get('tab') || PATH_TO_TAB[window.location.pathname] || 'home';
     if (initialTab === 'admin' && (!currentUser || currentUser.role !== 'admin')) {
