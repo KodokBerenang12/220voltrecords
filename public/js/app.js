@@ -1345,7 +1345,7 @@
   async function uploadFormWithProgress(url, formData, onProgress) {
     const entries = Array.from(formData.entries());
     for (const [k, v] of entries) {
-      if (v instanceof File && v.size > 3.5 * 1024 * 1024) {
+      if (v instanceof File && v.size > 1024 * 1024) {
         const driveLink = await uploadToGoogleDrive(v);
         formData.delete(k);
         formData.append(k + '_driveUrl', driveLink);
