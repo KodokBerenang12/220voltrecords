@@ -4515,45 +4515,77 @@ html.light-mode .uiv-theme-switch {
   padding: 0.58rem 1.35rem;
 }
 
-/* Neumorphic Login Modal matching Uiverse.io by adamgiebl */
+/* Phantom Card + Neumorphic Login Modal */
 #loginModal .modal-panel {
-  background: #e0e0e0;
-  color: #4d4d4d;
-  border-radius: 32px;
-  border: 2px solid rgb(206, 206, 206);
-  box-shadow: 14px 14px 28px rgba(0, 0, 0, 0.55), inset 4px 4px 10px #ffffff, inset -4px -4px 10px #bcbcbc;
+  position: relative;
+  background: #efefef;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+  background-size: 10px 10px;
+  color: #262626;
+  border-radius: 18px;
+  border: 3px solid #050505;
+  box-shadow: 10px 10px 0 #050505, -6px -6px 0 #2b2b2b;
   padding: 32px 28px;
+  max-width: min(440px, calc(100vw - 32px)) !important;
+  overflow: visible;
+}
+
+#loginModal .modal-panel::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  background: #2b2b2b;
+  clip-path: polygon(3% 0%, 100% 0%, 100% 96%, 96% 100%, 0% 100%, 0% 4%);
+  transform: rotate(1.4deg);
+  z-index: -1;
+  pointer-events: none;
+}
+
+#loginModal .modal-panel::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  background: #050505;
+  clip-path: polygon(0% 0%, 97% 0%, 100% 4%, 100% 100%, 4% 100%, 0% 96%);
+  transform: rotate(-1.4deg);
+  z-index: -2;
+  pointer-events: none;
 }
 
 #loginModal .section-title {
-  color: #1f1f1f;
+  color: #050505;
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.02em;
 }
 
 #loginModal .mono,
 #loginModal p,
 #loginModal label {
-  color: #4d4d4d !important;
+  color: #3f3f46 !important;
 }
 
 #loginModal .modal-close {
   background: #e0e0e0;
-  color: #4d4d4d;
+  color: #1f1f1f;
   border-radius: 999px;
-  border: 2px solid rgb(206, 206, 206);
-  box-shadow: inset 2px 2px 6px #bcbcbc, inset -2px -2px 6px #ffffff;
+  border: 2px solid #050505;
+  box-shadow: 2px 2px 0 #050505;
 }
 
 #loginModal .modal-close:hover {
-  box-shadow: inset 1px 1px 3px #bcbcbc, inset -1px -1px 3px #ffffff, 2px 2px 5px #bcbcbc, -2px -2px 5px #ffffff;
+  background: #050505;
+  color: #ffffff;
 }
 
 #loginModal .input {
-  background: #e0e0e0;
-  color: #262626;
+  background: #e8e8e8;
+  color: #111111;
   border-radius: 50px;
-  border: 2px solid rgb(206, 206, 206);
-  box-shadow: inset 4px 4px 10px #bcbcbc, inset -4px -4px 10px #ffffff;
+  border: 2px solid rgb(196, 196, 196);
+  box-shadow: inset 4px 4px 10px #c4c4c4, inset -4px -4px 10px #ffffff;
   padding: 13px 20px;
+  font-size: 0.92rem;
 }
 
 #loginModal .input::placeholder {
@@ -4562,7 +4594,8 @@ html.light-mode .uiv-theme-switch {
 
 #loginModal .input:focus {
   outline: none;
-  box-shadow: inset 2px 2px 5px #bcbcbc, inset -2px -2px 5px #ffffff, 2px 2px 5px #bcbcbc, -2px -2px 5px #ffffff;
+  border-color: #050505;
+  box-shadow: inset 2px 2px 5px #c4c4c4, inset -2px -2px 5px #ffffff, 0 0 0 2px rgba(5, 5, 5, 0.14);
 }
 
 #loginModal .alert-box.error {
