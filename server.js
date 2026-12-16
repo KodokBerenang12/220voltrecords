@@ -116,24 +116,33 @@ function supaHeaders(extra = {}) {
   return h;
 }
 
+const pendingSupa = [];
 function supaUpsert(key, data) {
   if (!SUPA_ON) return;
-  fetch(`${SUPA_URL}/rest/v1/kv_store?on_conflict=key`, {
+  const p = fetch(`${SUPA_URL}/rest/v1/kv_store?on_conflict=key`, {
     method: 'POST',
     headers: supaHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }),
     body: JSON.stringify({ key, data, updated_at: new Date().toISOString() }),
   }).catch(err => console.error('Supabase upsert error:', err.message));
+  pendingSupa.push(p);
 }
 
 function supaUploadMedia(filename, data) {
   if (!SUPA_ON || !filename || !data) return;
   const ext = path.extname(filename).toLowerCase();
   const ctype = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : ext === '.mp3' ? 'audio/mpeg' : ext === '.wav' ? 'audio/wav' : 'image/jpeg';
-  fetch(`${SUPA_URL}/storage/v1/object/media/${encodeURIComponent(filename)}`, {
+  const p = fetch(`${SUPA_URL}/storage/v1/object/media/${encodeURIComponent(filename)}`, {
     method: 'POST',
     headers: supaHeaders({ 'Content-Type': ctype, 'x-upsert': 'true' }),
     body: data,
   }).catch(err => console.error('Supabase storage upload error:', err.message));
+  pendingSupa.push(p);
+}
+
+async function flushSupaWrites() {
+  if (!pendingSupa.length) return;
+  const batch = pendingSupa.splice(0, pendingSupa.length);
+  await Promise.allSettled(batch);
 }
 
 async function supaSyncOnBoot() {
@@ -1658,7 +1667,8 @@ const bootReady = supaSyncOnBoot();
 if (process.env.VERCEL) {
   module.exports = async (req, res) => {
     await bootReady;
-    return handleRequest(req, res);
+    await handleRequest(req, res);
+    await flushSupaWrites();
   };
 } else {
   const server = http.createServer(handleRequest);
