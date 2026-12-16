@@ -256,10 +256,6 @@ function parseCookies(req) {
   });
   return out;
 }
-function getUser(req) {
-  if (!req.headers.cookie) return null;
-  const token = parseCookies(req).sid;
-  if (!token) return null;
 const SESSION_SECRET = process.env.SESSION_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || 'ttvr-220v-session-secret';
 function signSession(userId) {
   const payload = Buffer.from(JSON.stringify({ userId, expires: Date.now() + SESSION_TTL })).toString('base64url');
@@ -276,6 +272,10 @@ function verifySession(token) {
     return data && data.expires >= Date.now() ? data : null;
   } catch { return null; }
 }
+function getUser(req) {
+  if (!req.headers.cookie) return null;
+  const token = parseCookies(req).sid;
+  if (!token) return null;
   const s = verifySession(token) || sessions.get(token);
   if (!s || s.expires < Date.now()) { sessions.delete(token); return null; }
   const user = db.read('users', []).find(u => u.id === s.userId && u.active);
