@@ -3422,6 +3422,21 @@ body:has(.player-bar.active) .rotating-spotlight {
 /* ==========================================================================
    LIGHT / DARK MODE INVERSION & UIVERSE 3D THEME SWITCH
    ========================================================================== */
+html.theme-animating {
+  filter: invert(0) hue-rotate(0deg);
+  transition: filter 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.theme-animating img:not(.brand-logo img),
+html.theme-animating video,
+html.theme-animating iframe,
+html.theme-animating canvas,
+html.theme-animating .lang-opt svg,
+html.theme-animating .uiv-theme-switch {
+  filter: invert(0) hue-rotate(0deg);
+  transition: filter 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 html.light-mode {
   filter: invert(1) hue-rotate(180deg);
   background: #ffffff;

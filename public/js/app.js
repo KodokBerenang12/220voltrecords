@@ -622,11 +622,17 @@
 
   const themeSwitchInput = document.getElementById('themeSwitchInput');
   if (themeSwitchInput) {
+    let themeAnimTimer = null;
     themeSwitchInput.checked = localStorage.getItem('ttvr_theme') !== 'light';
     themeSwitchInput.addEventListener('change', () => {
+      const root = document.documentElement;
       const isLight = !themeSwitchInput.checked;
-      document.documentElement.classList.toggle('light-mode', isLight);
+      clearTimeout(themeAnimTimer);
+      root.classList.add('theme-animating');
+      void root.offsetWidth;
+      root.classList.toggle('light-mode', isLight);
       localStorage.setItem('ttvr_theme', isLight ? 'light' : 'dark');
+      themeAnimTimer = setTimeout(() => root.classList.remove('theme-animating'), 560);
     });
   }
 
