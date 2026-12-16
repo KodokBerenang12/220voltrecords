@@ -260,7 +260,23 @@ function getUser(req) {
   if (!req.headers.cookie) return null;
   const token = parseCookies(req).sid;
   if (!token) return null;
-  const s = sessions.get(token);
+const SESSION_SECRET = process.env.SESSION_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || 'ttvr-220v-session-secret';
+function signSession(userId) {
+  const payload = Buffer.from(JSON.stringify({ userId, expires: Date.now() + SESSION_TTL })).toString('base64url');
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+function verifySession(token) {
+  if (!token || !token.includes('.')) return null;
+  const [payload, sig] = token.split('.');
+  const expected = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  if (sig !== expected) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    return data && data.expires >= Date.now() ? data : null;
+  } catch { return null; }
+}
+  const s = verifySession(token) || sessions.get(token);
   if (!s || s.expires < Date.now()) { sessions.delete(token); return null; }
   const user = db.read('users', []).find(u => u.id === s.userId && u.active);
   return user || null;
@@ -426,7 +442,7 @@ api['POST /api/login'] = async (req, res) => {
       )
     : null;
   if (!user || !user.active || !verifyPassword(password || '', user)) return json(res, 401, { error: 'Invalid email or password.' });
-  const token = crypto.randomBytes(32).toString('hex');
+  const token = signSession(user.id);
   sessions.set(token, { userId: user.id, expires: Date.now() + SESSION_TTL });
   res.setHeader('Set-Cookie', `sid=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${SESSION_TTL / 1000}`);
   json(res, 200, { user: publicUser(user) });
