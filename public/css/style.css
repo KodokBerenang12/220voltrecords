@@ -3787,6 +3787,7 @@ html.light-mode .uiv-theme-switch {
   box-shadow: none !important;
   display: flex;
   flex-direction: column;
+  cursor: pointer;
 }
 
 .uiv-phantom-card:hover {
@@ -3837,7 +3838,7 @@ html.light-mode .uiv-theme-switch {
 }
 
 .uiv-layer-2 {
-  background: #e60012;
+  background: #2b2b2b;
   clip-path: polygon(6% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 10%);
   transform: rotate(1deg) translate(3px, 3px);
   z-index: 2;
@@ -3910,8 +3911,18 @@ html.light-mode .uiv-theme-switch {
 
 .uiv-phantom-card .release-artist,
 .uiv-phantom-card .artist-role {
-  color: #222;
+  color: #333;
   font-weight: 700;
+}
+
+.uiv-phantom-card .release-name,
+.uiv-phantom-card .artist-name {
+  font-family: var(--font-display);
+  color: #050505;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-transform: uppercase;
 }
 
 .uiv-phantom-card .release-links {
@@ -3994,7 +4005,7 @@ html.light-mode .uiv-theme-switch {
 }
 
 .uiv-phantom-card:hover .uiv-b-w {
-  background: #e60012;
+  background: #111;
   color: #fff;
 }
 
@@ -4040,7 +4051,7 @@ html.light-mode .uiv-theme-switch {
 }
 
 .uiv-card-back {
-  background: #e60012;
+  background: #fff;
   transform: rotateY(180deg);
 }
 

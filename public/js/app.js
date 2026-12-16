@@ -538,7 +538,24 @@
     const artistTrigger = e.target.closest('[data-open-artist]');
     if (artistTrigger) {
       e.preventDefault();
-      openArtistModal(artistTrigger.dataset.openArtist);
+      const art = SITE.artists.find(x => x.id === artistTrigger.dataset.openArtist);
+      if (art && art.spotify && /^https?:\/\//i.test(art.spotify)) {
+        window.open(art.spotify, '_blank', 'noopener,noreferrer');
+      } else {
+        openArtistModal(artistTrigger.dataset.openArtist);
+      }
+      return;
+    }
+    const releaseCard = e.target.closest('[data-release-card]');
+    if (releaseCard) {
+      e.preventDefault();
+      const rel = SITE.releases.find(x => x.id === releaseCard.dataset.releaseCard);
+      const targetUrl = rel && (rel.smartLinkUrl || rel.spotify || rel.appleMusic || rel.youtube);
+      if (targetUrl && /^https?:\/\//i.test(targetUrl)) {
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      } else if (rel) {
+        openStreamModal(rel.id);
+      }
     }
   });
 
@@ -614,18 +631,6 @@
   }
 
   // ------------------------------------------------------------------ RENDER SITE CATALOG, ROSTER & ABOUT
-  function phantomRansomHtml(text, maxLen = 16) {
-    const cleanTxt = String(text || '').trim().slice(0, maxLen).toUpperCase();
-    let idx = 0;
-    return `<div class="uiv-ransom-row">${Array.from(cleanTxt).map(ch => {
-      if (ch === ' ') return '<div class="uiv-ransom-spacer"></div>';
-      const cls = idx % 2 === 0 ? 'uiv-b-w' : 'uiv-b-b';
-      const html = `<div class="uiv-note-block ${cls}" style="--i:${idx}"><span class="uiv-txt">${esc(ch)}</span></div>`;
-      idx++;
-      return html;
-    }).join('')}</div>`;
-  }
-
   function phantomCallingCardHtml() {
     return `
       <div class="uiv-card-socket" aria-hidden="true">
@@ -638,7 +643,7 @@
           </div>
           <div class="uiv-card-face uiv-card-back">
             <svg class="uiv-star-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="white" stroke="black" stroke-width="2"></path>
+              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="black" stroke="black" stroke-width="2"></path>
             </svg>
           </div>
         </div>
@@ -673,11 +678,7 @@
             </div>
             <div class="release-division-badge">${esc(r.division || 'Two-Twenty Volt Records')}</div>
             <div class="release-artist">${esc(r.artist)}</div>
-            <h3 class="release-name" aria-label="${esc(r.title)}">${phantomRansomHtml(r.title)}</h3>
-            <div class="release-links">
-              <button type="button" class="primary-link" data-stream-release="${esc(r.id)}">STREAM / DL</button>
-              <button type="button" class="secondary-link" data-open-artist="${esc(r.artistId)}">VIEW ARTIST</button>
-            </div>
+            <h3 class="release-name" style="margin-top:4px">${esc(r.title)}</h3>
           </div>
         </div>
       </article>
@@ -701,10 +702,10 @@
             <div class="artist-photo">
               <img src="${esc(a.photo)}" alt="${esc(a.name)}" loading="lazy" decoding="async" />
             </div>
-            <h3 class="artist-name" aria-label="${esc(a.name)}" style="margin-top:10px">${phantomRansomHtml(a.name)}</h3>
+            <h3 class="artist-name" style="margin-top:10px">${esc(a.name)}</h3>
             <div class="artist-role" style="margin-top:4px;display:flex;justify-content:space-between;align-items:center">
               <span>${esc(a.role)}</span>
-              <span class="mono" style="color:#e60012;font-weight:800">PROFILE ↗</span>
+              <span class="mono" style="color:#000;font-weight:800">SPOTIFY ↗</span>
             </div>
           </div>
         </div>
