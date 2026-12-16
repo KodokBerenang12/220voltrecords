@@ -6,8 +6,13 @@
   <title>ARTIST HUB • Two-Twenty Volt Records</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="icon" type="image/png" href="/assets/favicon.png?v=145" />
-  <link rel="stylesheet" href="/css/style.css?v=145" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=146" />
+  <link rel="stylesheet" href="/css/style.css?v=146" />
+  <script>
+    if (localStorage.getItem('ttvr_theme') === 'light') {
+      document.documentElement.classList.add('light-mode');
+    }
+  </script>
 </head>
 <body>
   <!-- From Uiverse.io by kennyotsu - https://uiverse.io/kennyotsu/fresh-lizard-20
@@ -41,6 +46,20 @@
       </nav>
 
       <div class="nav-actions">
+        <!-- From Uiverse.io by Nawsome - https://uiverse.io/Nawsome/empty-snail-69
+             MIT License, Copyright (c) Nawsome -->
+        <div class="theme-switch-slot" title="Toggle Dark / Light Mode">
+          <label class="uiv-theme-switch" aria-label="Toggle Dark / Light Mode">
+            <input type="checkbox" id="themeSwitchInput" checked="checked" />
+            <div class="uiv-switch-btn">
+              <div class="uiv-switch-light"></div>
+              <div class="uiv-switch-dots"></div>
+              <div class="uiv-switch-chars"></div>
+              <div class="uiv-switch-shine"></div>
+              <div class="uiv-switch-shadow"></div>
+            </div>
+          </label>
+        </div>
         <a href="/" class="top-chip">MAIN SITE ↗</a>
       </div>
     </div>
@@ -184,6 +203,16 @@
         if (!orig || !letters) return;
         letters.innerHTML = Array.from(orig.textContent.trim()).map(ch => `<span>${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('');
       });
+
+      const themeSwitchInput = document.getElementById('themeSwitchInput');
+      if (themeSwitchInput) {
+        themeSwitchInput.checked = localStorage.getItem('ttvr_theme') !== 'light';
+        themeSwitchInput.addEventListener('change', () => {
+          const isLight = !themeSwitchInput.checked;
+          document.documentElement.classList.toggle('light-mode', isLight);
+          localStorage.setItem('ttvr_theme', isLight ? 'light' : 'dark');
+        });
+      }
 
       const loaderEl = document.getElementById('globalPageLoader');
       let loaderTimer = null;

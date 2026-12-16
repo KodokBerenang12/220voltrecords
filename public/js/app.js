@@ -603,6 +603,16 @@
     portalLangBtn.addEventListener('click', () => document.getElementById('langToggle').click());
   }
 
+  const themeSwitchInput = document.getElementById('themeSwitchInput');
+  if (themeSwitchInput) {
+    themeSwitchInput.checked = localStorage.getItem('ttvr_theme') !== 'light';
+    themeSwitchInput.addEventListener('change', () => {
+      const isLight = !themeSwitchInput.checked;
+      document.documentElement.classList.toggle('light-mode', isLight);
+      localStorage.setItem('ttvr_theme', isLight ? 'light' : 'dark');
+    });
+  }
+
   // ------------------------------------------------------------------ RENDER SITE CATALOG, ROSTER & ABOUT
   function releaseCardHtml(r) {
     const isPlaying = playerState.currentId === r.id && playerState.playing;
