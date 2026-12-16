@@ -219,7 +219,7 @@ function verifyPassword(pw, user) {
 }
 const newId = () => crypto.randomBytes(8).toString('hex');
 
-(function seedInitialData() {
+function seedInitialData() {
   const usersFile = db.file('users');
   const firstRun = !fs.existsSync(usersFile);
   const users = db.read('users', []);
@@ -254,7 +254,7 @@ const newId = () => crypto.randomBytes(8).toString('hex');
   if (!fs.existsSync(db.file('site'))) {
     db.write('site', DEFAULT_SITE);
   }
-})();
+}
 
 const sessions = new Map();
 function parseCookies(req) {
@@ -1662,7 +1662,7 @@ const handleRequest = async (req, res) => {
   }
 };
 
-const bootReady = supaSyncOnBoot();
+const bootReady = supaSyncOnBoot().finally(() => seedInitialData());
 
 if (process.env.VERCEL) {
   module.exports = async (req, res) => {
