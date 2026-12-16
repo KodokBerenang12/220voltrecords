@@ -2157,17 +2157,30 @@
     ];
     if (!allArtists.length) allArtists.push({ name: 'Primary Artist', role: 'Primary Artist' });
     box.innerHTML = allArtists.map((a, idx) => `
-      <div class="admin-card" style="padding:14px 16px;margin-bottom:0">
-        <div class="mono" style="color:var(--white);font-size:0.68rem;margin-bottom:10px">${esc(a.name)} (${esc(a.role)})</div>
-        <div class="field-grid">
+      <div class="admin-card" data-aprofile-card="${idx}" style="padding:14px 16px;margin-bottom:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <div class="mono" style="color:var(--white);font-size:0.68rem">${esc(a.name)} (${esc(a.role)})</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-outline btn-sm" data-aprofile-search="${idx}" data-q="${esc(a.name)}" style="padding:4px 10px;font-size:0.62rem">AUTO SEARCH</button>
+            <button type="button" class="btn btn-outline btn-sm" data-aprofile-new="${idx}" style="padding:4px 10px;font-size:0.62rem">NEW ARTIST</button>
+          </div>
+        </div>
+        <div id="aprofileSearchResults_${idx}" style="display:none;margin-bottom:10px"></div>
+        <div class="field-grid" id="aprofileFields_${idx}">
           <div class="field" style="margin:0">
-            <label>SPOTIFY PROFILE LINK</label>
-            <input type="url" class="input" data-aprofile-sp="${idx}" data-aname="${esc(a.name)}" placeholder="https://open.spotify.com/artist/... (leave blank if new)" />
+            <label style="display:flex;justify-content:space-between;align-items:center">
+              <span>SPOTIFY PROFILE LINK</span>
+              <a href="https://open.spotify.com/search/${encodeURIComponent(a.name)}/artists" target="_blank" rel="noreferrer" class="mono" style="font-size:0.58rem;color:var(--gray-300);text-decoration:underline">CARI DI SPOTIFY ↗</a>
+            </label>
+            <input type="url" class="input" data-aprofile-sp="${idx}" data-aname="${esc(a.name)}" placeholder="https://open.spotify.com/artist/..." />
           </div>
           <div class="field" style="margin:0">
             <label>APPLE MUSIC PROFILE LINK</label>
-            <input type="url" class="input" data-aprofile-ap="${idx}" data-aname="${esc(a.name)}" placeholder="https://music.apple.com/artist/... (leave blank if new)" />
+            <input type="url" class="input" data-aprofile-ap="${idx}" data-aname="${esc(a.name)}" placeholder="https://music.apple.com/artist/..." />
           </div>
+        </div>
+        <div class="mono" id="aprofileNewNote_${idx}" style="display:none;font-size:0.64rem;color:var(--white);padding:8px 10px;border:1px solid var(--line);border-radius:8px">
+          ✓ NEW ARTIST — Profil Spotify &amp; Apple Music baru akan dibuat otomatis saat rilis.
         </div>
       </div>
     `).join('');
@@ -2177,6 +2190,84 @@
   if (relPrimInp) relPrimInp.addEventListener('blur', renderArtistProfileInputs);
   if (relFeatInp) relFeatInp.addEventListener('blur', renderArtistProfileInputs);
   renderArtistProfileInputs();
+
+  const artistProfilesBox = document.getElementById('artistProfilesContainer');
+  if (artistProfilesBox) {
+    artistProfilesBox.addEventListener('click', async e => {
+      const newBtn = e.target.closest('[data-aprofile-new]');
+      if (newBtn) {
+        const idx = newBtn.dataset.aprofileNew;
+        const card = artistProfilesBox.querySelector(`[data-aprofile-card="${idx}"]`);
+        const fieldsWrap = document.getElementById(`aprofileFields_${idx}`);
+        const note = document.getElementById(`aprofileNewNote_${idx}`);
+        const spInp = artistProfilesBox.querySelector(`[data-aprofile-sp="${idx}"]`);
+        const apInp = artistProfilesBox.querySelector(`[data-aprofile-ap="${idx}"]`);
+        const isNew = card.dataset.isNew === '1';
+        if (isNew) {
+          card.dataset.isNew = '0';
+          fieldsWrap.style.display = '';
+          note.style.display = 'none';
+          if (spInp) spInp.disabled = false;
+          if (apInp) apInp.disabled = false;
+          newBtn.textContent = 'NEW ARTIST';
+        } else {
+          card.dataset.isNew = '1';
+          fieldsWrap.style.display = 'none';
+          note.style.display = 'block';
+          if (spInp) { spInp.value = ''; spInp.disabled = true; }
+          if (apInp) { apInp.value = ''; apInp.disabled = true; }
+          newBtn.textContent = '✓ NEW ARTIST';
+        }
+        return;
+      }
+
+      const srchBtn = e.target.closest('[data-aprofile-search]');
+      if (srchBtn) {
+        const idx = srchBtn.dataset.aprofileSearch;
+        const q = (srchBtn.dataset.q || '').trim();
+        const resBox = document.getElementById(`aprofileSearchResults_${idx}`);
+        if (!q || q === 'Primary Artist') return;
+        resBox.style.display = 'block';
+        resBox.innerHTML = '<div class="mono" style="font-size:0.62rem;color:var(--gray-400)">Mencari artist di Spotify &amp; Apple Music...</div>';
+        try {
+          const d = await apiJson(`/api/search-artist?q=${encodeURIComponent(q)}`);
+          const sp = d.spotify || [];
+          const ap = d.apple || [];
+          if (!sp.length && !ap.length) {
+            resBox.innerHTML = `<div class="mono" style="font-size:0.62rem;color:var(--gray-400)">Tidak ditemukan otomatis. Gunakan <strong>CARI DI SPOTIFY ↗</strong> atau klik <strong>NEW ARTIST</strong>.</div>`;
+            return;
+          }
+          resBox.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px">
+              ${sp.length ? `<div class="mono" style="font-size:0.58rem;color:var(--gray-400)">SPOTIFY (KLIK UNTUK PILIH):</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px">
+                  ${sp.map(x => `<button type="button" class="btn btn-outline btn-sm" data-pick-sp="${idx}" data-url="${esc(x.url)}" style="padding:4px 10px;font-size:0.62rem">${esc(x.name)} • ${esc(x.genre)}</button>`).join('')}
+                </div>` : ''}
+              ${ap.length ? `<div class="mono" style="font-size:0.58rem;color:var(--gray-400);margin-top:4px">APPLE MUSIC (KLIK UNTUK PILIH):</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px">
+                  ${ap.map(x => `<button type="button" class="btn btn-outline btn-sm" data-pick-ap="${idx}" data-url="${esc(x.url)}" style="padding:4px 10px;font-size:0.62rem">${esc(x.name)} • ${esc(x.genre)}</button>`).join('')}
+                </div>` : ''}
+            </div>
+          `;
+        } catch {
+          resBox.innerHTML = '<div class="mono" style="font-size:0.62rem;color:#ef4444">Gagal mencari artist.</div>';
+        }
+        return;
+      }
+
+      const pickSp = e.target.closest('[data-pick-sp]');
+      if (pickSp) {
+        const inp = artistProfilesBox.querySelector(`[data-aprofile-sp="${pickSp.dataset.pickSp}"]`);
+        if (inp) inp.value = pickSp.dataset.url;
+        return;
+      }
+      const pickAp = e.target.closest('[data-pick-ap]');
+      if (pickAp) {
+        const inp = artistProfilesBox.querySelector(`[data-aprofile-ap="${pickAp.dataset.pickAp}"]`);
+        if (inp) inp.value = pickAp.dataset.url;
+      }
+    });
+  }
   // Cover Artwork Preview & 1:1 Validation
   document.getElementById('releaseCoverInput').addEventListener('change', e => {
     const file = e.target.files[0];
@@ -2376,8 +2467,15 @@
     const profiles = [];
     document.querySelectorAll('[data-aprofile-sp]').forEach(spInp => {
       const idx = spInp.dataset.aprofileSp;
+      const card = document.querySelector(`[data-aprofile-card="${idx}"]`);
       const apInp = document.querySelector(`[data-aprofile-ap="${idx}"]`);
-      profiles.push({ name: spInp.dataset.aname, spotify: spInp.value.trim(), appleMusic: apInp ? apInp.value.trim() : '' });
+      const isNew = Boolean(card && card.dataset.isNew === '1');
+      profiles.push({
+        name: spInp.dataset.aname,
+        isNew,
+        spotify: isNew ? 'NEW_ARTIST' : spInp.value.trim(),
+        appleMusic: isNew ? 'NEW_ARTIST' : (apInp ? apInp.value.trim() : ''),
+      });
     });
     document.getElementById('artistProfilesJsonInput').value = JSON.stringify(profiles);
 

@@ -1162,6 +1162,78 @@ api['POST /api/artist-hub/mv'] = async (req, res, user) => {
   json(res, 200, { ok: true });
 };
 
+api['GET /api/search-artist'] = async (req, res, user) => {
+  if (!user) return json(res, 401, { error: 'Login required.' });
+  const u = new URL(req.url, 'http://localhost');
+  const q = clean(u.searchParams.get('q'), 120);
+  if (!q || q.length < 2) return json(res, 200, { apple: [], spotify: [] });
+
+  const ql = q.toLowerCase();
+  const site = db.readSite();
+  const localSpotify = (site.artists || [])
+    .filter(a => a.name && a.name.toLowerCase().includes(ql) && a.spotify)
+    .slice(0, 4)
+    .map(a => ({ name: a.name, genre: a.role || 'Label Roster', url: a.spotify }));
+
+  let apple = [];
+  try {
+    const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=musicArtist&limit=6`, {
+      signal: AbortSignal.timeout(4500),
+    });
+    if (r.ok) {
+      const d = await r.json();
+      apple = (d.results || [])
+        .filter(x => x.artistLinkUrl)
+        .map(x => ({
+          id: x.artistId,
+          name: x.artistName,
+          genre: x.primaryGenreName || 'Artist',
+          url: x.artistLinkUrl,
+        }));
+    }
+  } catch {}
+
+  let spotify = [...localSpotify];
+  const spCid = process.env.SPOTIFY_CLIENT_ID || '';
+  const spSec = process.env.SPOTIFY_CLIENT_SECRET || '';
+  if (spCid && spSec) {
+    try {
+      const tokRes = await fetch('https://accounts.spotify.com/api/token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Authorization': 'Basic ' + Buffer.from(`${spCid}:${spSec}`).toString('base64'),
+        },
+        body: 'grant_type=client_credentials',
+        signal: AbortSignal.timeout(4000),
+      });
+      if (tokRes.ok) {
+        const tok = await tokRes.json();
+        if (tok.access_token) {
+          const sRes = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=artist&limit=5`, {
+            headers: { 'Authorization': `Bearer ${tok.access_token}` },
+            signal: AbortSignal.timeout(4000),
+          });
+          if (sRes.ok) {
+            const sJson = await sRes.json();
+            const items = ((sJson.artists && sJson.artists.items) || []).map(x => ({
+              name: x.name,
+              genre: (x.genres && x.genres[0]) || 'Spotify Artist',
+              url: x.external_urls && x.external_urls.spotify,
+            })).filter(x => x.url);
+            const seen = new Set(spotify.map(x => x.url));
+            for (const it of items) {
+              if (!seen.has(it.url)) { spotify.push(it); seen.add(it.url); }
+            }
+          }
+        }
+      }
+    } catch {}
+  }
+
+  json(res, 200, { apple, spotify });
+};
+
 api['GET /api/artist-hub/my-submissions'] = async (req, res, user) => {
   if (!user) return json(res, 401, { error: 'Login required.' });
   const isAdmin = user.role === 'admin';
