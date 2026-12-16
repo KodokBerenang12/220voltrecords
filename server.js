@@ -1274,21 +1274,52 @@ api['GET /api/search-artist'] = async (req, res, user) => {
   }
 
   async function fetchSpotifyArtistById(artistId, token) {
-    if (!artistId || !token) return null;
-    const arRes = await fetch(`https://api.spotify.com/v1/artists/${encodeURIComponent(artistId)}`, {
-      headers: { 'Authorization': `Bearer ${token}` },
-      signal: AbortSignal.timeout(4000),
-    });
-    if (!arRes.ok) return null;
-    const x = await arRes.json();
-    if (!x || !x.id) return null;
-    return {
-      name: x.name,
-      genre: (x.genres && x.genres[0]) || 'Spotify Artist',
-      url: (x.external_urls && x.external_urls.spotify) || `https://open.spotify.com/artist/${x.id}`,
-      image: (x.images && x.images[0] && x.images[0].url) || '',
-      sub: x.followers && typeof x.followers.total === 'number' ? `${x.followers.total.toLocaleString()} followers` : '',
-    };
+    if (!artistId) return null;
+    if (token) {
+      try {
+        const arRes = await fetch(`https://api.spotify.com/v1/artists/${encodeURIComponent(artistId)}`, {
+          headers: { 'Authorization': `Bearer ${token}` },
+          signal: AbortSignal.timeout(4000),
+        });
+        if (arRes.ok) {
+          const x = await arRes.json();
+          if (x && x.id) {
+            return {
+              name: x.name,
+              genre: (x.genres && x.genres[0]) || 'Spotify Artist',
+              url: (x.external_urls && x.external_urls.spotify) || `https://open.spotify.com/artist/${x.id}`,
+              image: (x.images && x.images[0] && x.images[0].url) || '',
+              sub: x.followers && typeof x.followers.total === 'number' ? `${x.followers.total.toLocaleString()} followers` : '',
+            };
+          }
+        }
+      } catch {}
+    }
+    try {
+      const emRes = await fetch(`https://open.spotify.com/embed/artist/${encodeURIComponent(artistId)}`, {
+        headers: { 'User-Agent': 'Mozilla/5.0' },
+        signal: AbortSignal.timeout(4000),
+      });
+      if (emRes.ok) {
+        const emHtml = await emRes.text();
+        const ndMatch = /<script[^>]+id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i.exec(emHtml);
+        if (ndMatch) {
+          const nd = JSON.parse(ndMatch[1]);
+          const ent = nd && nd.props && nd.props.pageProps && nd.props.pageProps.state && nd.props.pageProps.state.data && nd.props.pageProps.state.data.entity;
+          if (ent && ent.name) {
+            const imgs = ent.visualIdentity && ent.visualIdentity.image;
+            return {
+              name: ent.name,
+              genre: 'Spotify Artist',
+              url: `https://open.spotify.com/artist/${artistId}`,
+              image: (Array.isArray(imgs) && imgs[0] && imgs[0].url) || '',
+              sub: 'Spotify Artist Profile',
+            };
+          }
+        }
+      }
+    } catch {}
+    return null;
   }
 
   const directSpMatch = /open\.spotify\.com\/artist\/([A-Za-z0-9]{15,30})/.exec(q)
@@ -1333,101 +1364,38 @@ api['GET /api/search-artist'] = async (req, res, user) => {
     spotifyNote = 'SPOTIFY_CLIENT_ID / SECRET belum aktif di server.';
   }
 
-  // Fallback when Spotify Web API /v1/search is restricted (e.g. HTTP 403 Dev Mode):
-  // Resolve track via Odesli -> get artistId via /v1/tracks or Embed -> fetch full profile via /v1/artists/{id}
-  if (!directSpMatch && spotify.length <= localSpotify.length && apple.length) {
-    const candidates = apple.filter(a => a.trackUrl).slice(0, 2);
-    const diag = [];
-    const resolved = await Promise.all(candidates.map(async cand => {
-      try {
-        const odRes = await fetch(`https://api.song.link/v1-alpha.1/links?url=${encodeURIComponent(cand.trackUrl)}`, {
-          signal: AbortSignal.timeout(4500),
-        });
-        if (!odRes.ok) { diag.push(`Odesli ${odRes.status}`); return null; }
-        const od = await odRes.json();
-        const spTrackUrl = od && od.linksByPlatform && od.linksByPlatform.spotify && od.linksByPlatform.spotify.url;
-        if (!spTrackUrl) { diag.push('Odesli no spotify'); return null; }
-        const trMatch = /open\.spotify\.com\/track\/([A-Za-z0-9]+)/.exec(spTrackUrl);
-        if (!trMatch) { diag.push('Bad track URL'); return null; }
-
-        let spArtistId = '';
-        let spName = cand.name;
-        let spImg = cand.image || '';
-        const spSub = cand.sub || 'Spotify Artist';
-
-        if (spToken) {
-          try {
-            const trApi = await fetch(`https://api.spotify.com/v1/tracks/${encodeURIComponent(trMatch[1])}`, {
-              headers: { 'Authorization': `Bearer ${spToken}` },
-              signal: AbortSignal.timeout(3500),
-            });
-            if (trApi.ok) {
-              const tj = await trApi.json();
-              const tArts = (tj && tj.artists) || [];
-              const matchA = tArts.find(a => a.name && a.name.toLowerCase() === ql) || tArts[0];
-              if (matchA && matchA.id) spArtistId = matchA.id;
-            }
-          } catch {}
-        }
-
-        if (!spArtistId) {
-          const emRes = await fetch(`https://open.spotify.com/embed/track/${trMatch[1]}`, {
-            headers: { 'User-Agent': 'Mozilla/5.0' },
+  // Fallback when Spotify Web API /v1/search is restricted (HTTP 403 Dev Mode):
+  // Resolve Spotify Artist URLs via MusicBrainz public database -> fetch full profile via /v1/artists/{id} or Embed
+  if (!directSpMatch && spotify.length <= localSpotify.length) {
+    try {
+      const mbRes = await fetch(`https://musicbrainz.org/ws/2/artist?query=artist:${encodeURIComponent(q)}&fmt=json&limit=4`, {
+        headers: { 'User-Agent': 'TwoTwentyVoltRecords/2.0 (https://220voltrecords.asia)' },
+        signal: AbortSignal.timeout(4000),
+      });
+      if (mbRes.ok) {
+        const mb = await mbRes.json();
+        const mbArtists = (mb && mb.artists) || [];
+        if (mbArtists.length) {
+          const topMb = mbArtists[0];
+          const relRes = await fetch(`https://musicbrainz.org/ws/2/artist/${encodeURIComponent(topMb.id)}?inc=url-rels&fmt=json`, {
+            headers: { 'User-Agent': 'TwoTwentyVoltRecords/2.0 (https://220voltrecords.asia)' },
             signal: AbortSignal.timeout(4000),
           });
-          if (emRes.ok) {
-            const emHtml = await emRes.text();
-            const ndMatch = /<script[^>]+id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i.exec(emHtml);
-            if (ndMatch) {
-              try {
-                const nd = JSON.parse(ndMatch[1]);
-                const ent = nd && nd.props && nd.props.pageProps && nd.props.pageProps.state && nd.props.pageProps.state.data && nd.props.pageProps.state.data.entity;
-                const artists = (ent && ent.artists) || [];
-                const targetArt = artists.find(a => a.name && a.name.toLowerCase() === ql) || artists[0];
-                if (targetArt && targetArt.uri) {
-                  const um = /spotify:artist:([A-Za-z0-9]+)/.exec(targetArt.uri);
-                  if (um) spArtistId = um[1];
-                  if (targetArt.name) spName = targetArt.name;
-                }
-                const imgs = ent && ent.visualIdentity && ent.visualIdentity.image;
-                if (Array.isArray(imgs) && imgs[0] && imgs[0].url) spImg = imgs[0].url;
-              } catch {}
+          if (relRes.ok) {
+            const relJson = await relRes.json();
+            for (const rel of (relJson.relations || [])) {
+              const u = rel && rel.url && rel.url.resource;
+              const sm = /open\.spotify\.com\/artist\/([A-Za-z0-9]{15,30})/.exec(u || '');
+              if (sm) {
+                const prof = await fetchSpotifyArtistById(sm[1], spToken);
+                if (prof) spotify.push(prof);
+              }
             }
-            if (!spArtistId) {
-              const m = /spotify:artist:([A-Za-z0-9]{15,30})/.exec(emHtml);
-              if (m) spArtistId = m[1];
-            }
-          } else {
-            diag.push(`Embed ${emRes.status}`);
           }
         }
-        if (!spArtistId) { diag.push('No artistId'); return null; }
-
-        if (spToken) {
-          const full = await fetchSpotifyArtistById(spArtistId, spToken);
-          if (full) return full;
-        }
-        return {
-          name: spName,
-          genre: cand.genre || 'Spotify Artist',
-          url: `https://open.spotify.com/artist/${spArtistId}`,
-          image: spImg,
-          sub: spSub,
-        };
-      } catch (err) {
-        diag.push(err.message);
-        return null;
       }
-    }));
-    const seen = new Set(spotify.map(x => x.url));
-    for (const r of resolved) {
-      if (r && r.url && !seen.has(r.url)) {
-        spotify.push(r);
-        seen.add(r.url);
-      }
-    }
+    } catch {}
     if (spotify.length > localSpotify.length) spotifyNote = '';
-    else if (diag.length) spotifyNote = `${spotifyNote} | ${diag[0]}`;
   }
 
   spotify.sort(rankByName);
