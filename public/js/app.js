@@ -436,10 +436,6 @@
     const dir = nextIdx >= prevIdx ? 1 : -1;
     currentTab = tabName;
 
-    if (animate && prevTab !== tabName) {
-      flashPageLoader(420);
-    }
-
     const prevPanel = document.getElementById('panel-' + prevTab);
     const nextPanel = document.getElementById('panel-' + tabName);
 
@@ -536,14 +532,12 @@
     const streamBtn = e.target.closest('[data-stream-release]');
     if (streamBtn) {
       e.preventDefault();
-      flashPageLoader(260);
       openStreamModal(streamBtn.dataset.streamRelease);
       return;
     }
     const artistTrigger = e.target.closest('[data-open-artist]');
     if (artistTrigger) {
       e.preventDefault();
-      flashPageLoader(260);
       openArtistModal(artistTrigger.dataset.openArtist);
     }
   });
@@ -1760,7 +1754,6 @@
     btn.addEventListener('click', () => {
       const target = btn.dataset.rsub;
       if (target === activeReleaseSub) return;
-      flashPageLoader(320);
       const dir = RSUB_ORDER.indexOf(target) >= RSUB_ORDER.indexOf(activeReleaseSub) ? 1 : -1;
       activeReleaseSub = target;
       document.querySelectorAll('[data-rsub]').forEach(b => b.classList.toggle('active', b === btn));

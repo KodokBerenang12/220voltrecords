@@ -6,9 +6,8 @@
   <title>ARTIST HUB • Two-Twenty Volt Records</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="icon" type="image/png" href="/assets/favicon.png?v=142" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&display=swap" />
-  <link rel="stylesheet" href="/css/style.css?v=142" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=143" />
+  <link rel="stylesheet" href="/css/style.css?v=143" />
 </head>
 <body>
   <!-- From Uiverse.io by kennyotsu - https://uiverse.io/kennyotsu/fresh-lizard-20
@@ -181,7 +180,6 @@
         const btn = e.target.closest('[data-htab]');
         if (!btn) return;
         const t = btn.dataset.htab;
-        flashLoader(420);
         document.querySelectorAll('#hubTabs .nav-tab').forEach(b => b.classList.toggle('active', b === btn));
         document.querySelectorAll('.subview-panel').forEach(p => p.classList.toggle('active', p.id === 'htab-' + t));
       });
