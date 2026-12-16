@@ -1326,7 +1326,31 @@
   });
 
   // ------------------------------------------------------------------ UPLOAD HELPER & ALERTS
-  function uploadFormWithProgress(url, formData, onProgress) {
+  async function uploadToGoogleDrive(file) {
+    const r = await apiJson('/api/drive/upload-url', {
+      filename: file.name,
+      mimeType: file.type || 'application/octet-stream',
+      origin: window.location.origin,
+    });
+    const up = await fetch(r.uploadUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': file.type || 'application/octet-stream' },
+      body: file,
+    });
+    if (!up.ok) throw new Error('Google Drive upload failed (' + up.status + ')');
+    const info = await up.json().catch(() => ({}));
+    return info.id ? `https://drive.google.com/file/d/${info.id}/view` : 'Uploaded to Google Drive';
+  }
+
+  async function uploadFormWithProgress(url, formData, onProgress) {
+    const entries = Array.from(formData.entries());
+    for (const [k, v] of entries) {
+      if (v instanceof File && v.size > 3.5 * 1024 * 1024) {
+        const driveLink = await uploadToGoogleDrive(v);
+        formData.delete(k);
+        formData.append(k + '_driveUrl', driveLink);
+      }
+    }
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open('POST', url, true);
