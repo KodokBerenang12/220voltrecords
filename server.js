@@ -226,7 +226,7 @@ const newId = () => crypto.randomBytes(8).toString('hex');
   if (!users.some(u => u.role === 'admin')) {
     const pw = process.env.ADMIN_PASSWORD || 'hanciferganteng';
     users.push({
-      id: newId(), username: 'admin', name: 'Two-Twenty Volt Records Admin', role: 'admin', active: true,
+      id: 'admin-root', username: 'admin', name: 'Two-Twenty Volt Records Admin', role: 'admin', active: true,
       createdAt: new Date().toISOString(), ...hashPassword(pw),
     });
     console.log('\n  [!] Admin account ready   ->  username: admin | password: ' + pw);
