@@ -614,28 +614,71 @@
   }
 
   // ------------------------------------------------------------------ RENDER SITE CATALOG, ROSTER & ABOUT
+  function phantomRansomHtml(text, maxLen = 16) {
+    const cleanTxt = String(text || '').trim().slice(0, maxLen).toUpperCase();
+    let idx = 0;
+    return `<div class="uiv-ransom-row">${Array.from(cleanTxt).map(ch => {
+      if (ch === ' ') return '<div class="uiv-ransom-spacer"></div>';
+      const cls = idx % 2 === 0 ? 'uiv-b-w' : 'uiv-b-b';
+      const html = `<div class="uiv-note-block ${cls}" style="--i:${idx}"><span class="uiv-txt">${esc(ch)}</span></div>`;
+      idx++;
+      return html;
+    }).join('')}</div>`;
+  }
+
+  function phantomCallingCardHtml() {
+    return `
+      <div class="uiv-card-socket" aria-hidden="true">
+        <div class="uiv-calling-card">
+          <div class="uiv-card-face uiv-card-front">
+            <svg class="uiv-mask-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M2 12C2 12 5 5 12 5C19 5 22 12 22 12C22 12 19 19 12 19C5 19 2 12 2 12Z" stroke="black" stroke-width="3" fill="white"></path>
+              <circle cx="12" cy="12" r="3" fill="black"></circle>
+            </svg>
+          </div>
+          <div class="uiv-card-face uiv-card-back">
+            <svg class="uiv-star-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="white" stroke="black" stroke-width="2"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  const PHANTOM_TRIGGERS_HTML = Array.from({ length: 9 }, (_, i) => `<div class="uiv-ptrig uiv-p-${i + 1}"></div>`).join('');
+
   function releaseCardHtml(r) {
     const isPlaying = playerState.currentId === r.id && playerState.playing;
     return `
-      <article class="release-card ${isPlaying ? 'playing' : ''}" data-release-card="${esc(r.id)}">
-        <div class="release-card-top mono">
-          <span>${esc(r.cat)}</span>
-          <span>${esc(r.type)}</span>
-        </div>
-        <div class="release-art">
-          <img src="${esc(r.cover)}" alt="${esc(r.artist)} • ${esc(r.title)}" loading="lazy" decoding="async" />
-          <div class="play-overlay">
-            <button type="button" class="play-circle" data-play-release="${esc(r.id)}" aria-label="Play Preview">
-              ${isPlaying ? '❚❚' : '▶'}
-            </button>
+      <article class="release-card uiv-phantom-card ${isPlaying ? 'playing' : ''}" data-release-card="${esc(r.id)}">
+        ${PHANTOM_TRIGGERS_HTML}
+        <div class="uiv-phantom-wrapper">
+          <div class="uiv-shard-layer uiv-layer-1"></div>
+          <div class="uiv-shard-layer uiv-layer-2"></div>
+          <div class="uiv-shard-layer uiv-layer-3"></div>
+          <div class="uiv-action-star"></div>
+          <div class="uiv-heist-content">
+            <div class="uiv-heist-head">
+              <span class="uiv-heist-meta">${esc(r.cat)} • ${esc(r.type)}</span>
+              ${phantomCallingCardHtml()}
+            </div>
+            <div class="release-art">
+              <img src="${esc(r.cover)}" alt="${esc(r.artist)} • ${esc(r.title)}" loading="lazy" decoding="async" />
+              <div class="play-overlay">
+                <button type="button" class="play-circle" data-play-release="${esc(r.id)}" aria-label="Play Preview">
+                  ${isPlaying ? '❚❚' : '▶'}
+                </button>
+              </div>
+            </div>
+            <div class="release-division-badge">${esc(r.division || 'Two-Twenty Volt Records')}</div>
+            <div class="release-artist">${esc(r.artist)}</div>
+            <h3 class="release-name" aria-label="${esc(r.title)}">${phantomRansomHtml(r.title)}</h3>
+            <div class="release-links">
+              <button type="button" class="primary-link" data-stream-release="${esc(r.id)}">STREAM / DL</button>
+              <button type="button" class="secondary-link" data-open-artist="${esc(r.artistId)}">VIEW ARTIST</button>
+            </div>
           </div>
-        </div>
-        <div class="release-division-badge">${esc(r.division || 'Two-Twenty Volt Records')}</div>
-        <div class="release-artist">${esc(r.artist)}</div>
-        <h3 class="release-name">${esc(r.title)}</h3>
-        <div class="release-links">
-          <button type="button" class="primary-link" data-stream-release="${esc(r.id)}">STREAM / DL</button>
-          <button type="button" class="secondary-link" data-open-artist="${esc(r.artistId)}">VIEW ARTIST</button>
         </div>
       </article>
     `;
@@ -643,16 +686,26 @@
 
   function artistCardHtml(a) {
     return `
-      <article class="artist-card" data-open-artist="${esc(a.id)}">
-        <span class="artist-division-tag">${esc(a.division || 'Two-Twenty Volt Records')}</span>
-        <div class="artist-photo">
-          <img src="${esc(a.photo)}" alt="${esc(a.name)}" loading="lazy" decoding="async" />
-        </div>
-        <div class="artist-info">
-          <h3 class="artist-name">${esc(a.name)}</h3>
-          <div class="artist-role">
-            <span>${esc(a.role)}</span>
-            <span class="mono">PROFILE ↗</span>
+      <article class="artist-card uiv-phantom-card" data-open-artist="${esc(a.id)}">
+        ${PHANTOM_TRIGGERS_HTML}
+        <div class="uiv-phantom-wrapper">
+          <div class="uiv-shard-layer uiv-layer-1"></div>
+          <div class="uiv-shard-layer uiv-layer-2"></div>
+          <div class="uiv-shard-layer uiv-layer-3"></div>
+          <div class="uiv-action-star"></div>
+          <div class="uiv-heist-content">
+            <div class="uiv-heist-head">
+              <span class="uiv-heist-meta">${esc(a.division || 'Two-Twenty Volt Records')}</span>
+              ${phantomCallingCardHtml()}
+            </div>
+            <div class="artist-photo">
+              <img src="${esc(a.photo)}" alt="${esc(a.name)}" loading="lazy" decoding="async" />
+            </div>
+            <h3 class="artist-name" aria-label="${esc(a.name)}" style="margin-top:10px">${phantomRansomHtml(a.name)}</h3>
+            <div class="artist-role" style="margin-top:4px;display:flex;justify-content:space-between;align-items:center">
+              <span>${esc(a.role)}</span>
+              <span class="mono" style="color:#e60012;font-weight:800">PROFILE ↗</span>
+            </div>
           </div>
         </div>
       </article>

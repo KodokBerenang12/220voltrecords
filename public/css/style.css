@@ -3768,3 +3768,352 @@ html.light-mode .uiv-theme-switch {
 .uiv-orb-btn:active .uiv-orb-icon {
   transform: scale(0.98);
 }
+
+/* From Uiverse.io by chandrasek_6406 - https://uiverse.io/chandrasek_6406/slippery-dodo-78
+   MIT License, Copyright (c) chandrasek_6406 (Chandu Icon) */
+.releases-grid,
+.artists-grid {
+  gap: 24px !important;
+  border: none !important;
+}
+
+.uiv-phantom-card {
+  position: relative;
+  background: transparent !important;
+  border: none !important;
+  padding: 10px !important;
+  perspective: 1000px;
+  overflow: visible !important;
+  box-shadow: none !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.uiv-phantom-card:hover {
+  background: transparent !important;
+  transform: none !important;
+  box-shadow: none !important;
+  z-index: 25;
+}
+
+.uiv-ptrig {
+  position: absolute;
+  z-index: 15;
+  width: 33.33%;
+  height: 33.33%;
+}
+.uiv-p-1 { top: 0; left: 0; }
+.uiv-p-2 { top: 0; left: 33.33%; }
+.uiv-p-3 { top: 0; right: 0; }
+.uiv-p-4 { top: 33.33%; left: 0; }
+.uiv-p-5 { top: 33.33%; left: 33.33%; }
+.uiv-p-6 { top: 33.33%; right: 0; }
+.uiv-p-7 { bottom: 0; left: 0; }
+.uiv-p-8 { bottom: 0; left: 33.33%; }
+.uiv-p-9 { bottom: 0; right: 0; }
+
+.uiv-phantom-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  transform-style: preserve-3d;
+  transition: transform 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.uiv-shard-layer {
+  position: absolute;
+  inset: -6px;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  pointer-events: none;
+}
+
+.uiv-layer-1 {
+  background: #000;
+  clip-path: polygon(0% 0%, 100% 0%, 100% 90%, 88% 100%, 0% 100%);
+  transform: rotate(-1.6deg);
+  z-index: 1;
+}
+
+.uiv-layer-2 {
+  background: #e60012;
+  clip-path: polygon(6% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 10%);
+  transform: rotate(1deg) translate(3px, 3px);
+  z-index: 2;
+}
+
+.uiv-layer-3 {
+  background: #fff;
+  border: 3px solid #000;
+  clip-path: polygon(0% 0%, 96% 0%, 100% 6%, 100% 100%, 4% 100%, 0% 94%);
+  transform: rotate(0deg);
+  z-index: 3;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.16) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+.uiv-phantom-card:hover .uiv-layer-1 {
+  transform: rotate(-3deg) scale(1.03) translate(-6px, -4px);
+}
+
+.uiv-phantom-card:hover .uiv-layer-2 {
+  transform: rotate(2.2deg) scale(1.03) translate(6px, 4px);
+}
+
+.uiv-phantom-card:hover .uiv-layer-3 {
+  transform: scale(1.015);
+}
+
+.uiv-heist-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 16px;
+  z-index: 10;
+  transform-style: preserve-3d;
+  color: #000;
+}
+
+.uiv-heist-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.uiv-heist-meta {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000;
+}
+
+.uiv-phantom-card .release-art,
+.uiv-phantom-card .artist-photo {
+  border: 3px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  position: relative;
+  z-index: 22;
+}
+
+.uiv-phantom-card .release-division-badge,
+.uiv-phantom-card .artist-division-tag {
+  background: #000;
+  color: #fff;
+  border-color: #000;
+  font-weight: 800;
+}
+
+.uiv-phantom-card .release-artist,
+.uiv-phantom-card .artist-role {
+  color: #222;
+  font-weight: 700;
+}
+
+.uiv-phantom-card .release-links {
+  position: relative;
+  z-index: 25;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.uiv-phantom-card .primary-link {
+  background: #000;
+  color: #fff;
+  border-color: #000;
+}
+
+.uiv-phantom-card .primary-link:hover {
+  background: #e60012;
+  border-color: #e60012;
+  color: #fff;
+}
+
+.uiv-phantom-card .secondary-link {
+  border-color: #000;
+  color: #000;
+  background: #fff;
+}
+
+.uiv-phantom-card .secondary-link:hover {
+  background: #000;
+  color: #fff;
+}
+
+.uiv-ransom-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  align-items: center;
+  margin: 8px 0 6px;
+  transform-style: preserve-3d;
+}
+
+.uiv-ransom-spacer {
+  width: 6px;
+}
+
+.uiv-note-block {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 5px;
+  border: 2px solid #000;
+  transform: rotate(calc(var(--i) * 2deg - 8deg));
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, color 0.2s ease;
+  box-shadow: 2px 2px 0 #000;
+}
+
+.uiv-b-w {
+  background: #fff;
+  color: #000;
+}
+
+.uiv-b-b {
+  background: #000;
+  color: #fff;
+  transform: rotate(calc(var(--i) * -1.6deg + 6deg)) translateY(2px);
+}
+
+.uiv-txt {
+  font-family: Impact, "Arial Black", var(--font-display), sans-serif;
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.uiv-phantom-card:hover .uiv-note-block {
+  transform: rotate(0deg) translateY(0);
+  animation: uiv-ransomShake 0.4s infinite alternate;
+  animation-delay: calc(var(--i) * 0.04s);
+}
+
+.uiv-phantom-card:hover .uiv-b-w {
+  background: #e60012;
+  color: #fff;
+}
+
+@keyframes uiv-ransomShake {
+  0% {
+    transform: translateY(0) rotate(4deg) scale(1);
+  }
+  100% {
+    transform: translateY(-3px) rotate(-4deg) scale(1.07);
+  }
+}
+
+.uiv-card-socket {
+  width: 38px;
+  height: 26px;
+  position: relative;
+  perspective: 600px;
+  flex-shrink: 0;
+}
+
+.uiv-calling-card {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: center center;
+}
+
+.uiv-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border: 2px solid #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.uiv-card-front {
+  background: #000;
+  transform: rotateY(0deg);
+}
+
+.uiv-card-back {
+  background: #e60012;
+  transform: rotateY(180deg);
+}
+
+.uiv-mask-icon,
+.uiv-star-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.uiv-phantom-card:hover .uiv-calling-card {
+  transform: rotateY(180deg) scale(1.16) rotateZ(10deg);
+}
+
+.uiv-action-star {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 130px;
+  height: 130px;
+  background: #000;
+  clip-path: polygon(
+    50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%,
+    50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%
+  );
+  transform: translate(-50%, -50%) scale(0) rotate(0deg);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.uiv-phantom-card:hover .uiv-action-star {
+  transform: translate(-50%, -50%) scale(1.25) rotate(180deg);
+}
+
+.uiv-phantom-card:has(.uiv-p-1:hover) .uiv-phantom-wrapper { transform: rotateX(9deg) rotateY(-9deg); }
+.uiv-phantom-card:has(.uiv-p-1:hover) .uiv-layer-1 { transform: translate(10px, 10px); }
+.uiv-phantom-card:has(.uiv-p-1:hover) .uiv-layer-2 { transform: translate(6px, 6px); }
+
+.uiv-phantom-card:has(.uiv-p-2:hover) .uiv-phantom-wrapper { transform: rotateX(9deg); }
+.uiv-phantom-card:has(.uiv-p-2:hover) .uiv-layer-1 { transform: translateY(10px); }
+
+.uiv-phantom-card:has(.uiv-p-3:hover) .uiv-phantom-wrapper { transform: rotateX(9deg) rotateY(9deg); }
+.uiv-phantom-card:has(.uiv-p-3:hover) .uiv-layer-1 { transform: translate(-10px, 10px); }
+.uiv-phantom-card:has(.uiv-p-3:hover) .uiv-layer-2 { transform: translate(-6px, 6px); }
+
+.uiv-phantom-card:has(.uiv-p-4:hover) .uiv-phantom-wrapper { transform: rotateY(-9deg); }
+.uiv-phantom-card:has(.uiv-p-4:hover) .uiv-layer-1 { transform: translateX(10px); }
+
+.uiv-phantom-card:has(.uiv-p-5:hover) .uiv-phantom-wrapper { transform: scale(1.025); }
+
+.uiv-phantom-card:has(.uiv-p-6:hover) .uiv-phantom-wrapper { transform: rotateY(9deg); }
+.uiv-phantom-card:has(.uiv-p-6:hover) .uiv-layer-1 { transform: translateX(-10px); }
+
+.uiv-phantom-card:has(.uiv-p-7:hover) .uiv-phantom-wrapper { transform: rotateX(-9deg) rotateY(-9deg); }
+.uiv-phantom-card:has(.uiv-p-7:hover) .uiv-layer-1 { transform: translate(10px, -10px); }
+.uiv-phantom-card:has(.uiv-p-7:hover) .uiv-layer-2 { transform: translate(6px, -6px); }
+
+.uiv-phantom-card:has(.uiv-p-8:hover) .uiv-phantom-wrapper { transform: rotateX(-9deg); }
+.uiv-phantom-card:has(.uiv-p-8:hover) .uiv-layer-1 { transform: translateY(-10px); }
+
+.uiv-phantom-card:has(.uiv-p-9:hover) .uiv-phantom-wrapper { transform: rotateX(-9deg) rotateY(9deg); }
+.uiv-phantom-card:has(.uiv-p-9:hover) .uiv-layer-1 { transform: translate(-10px, -10px); }
+.uiv-phantom-card:has(.uiv-p-9:hover) .uiv-layer-2 { transform: translate(-6px, -6px); }
+
+.uiv-phantom-card:active .uiv-phantom-wrapper {
+  transform: scale(0.97) !important;
+}
+
+.uiv-phantom-card:active .uiv-note-block {
+  animation: none;
+  transform: rotate(0) !important;
+}
+
+.uiv-phantom-card:active .uiv-calling-card {
+  transform: rotateY(180deg) scale(0.88);
+}
