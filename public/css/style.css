@@ -3303,3 +3303,118 @@ body:has(.player-bar.active) .rotating-spotlight {
 .btn-17:hover:after {
   --progress: -102%;
 }
+
+/* From Uiverse.io by doniaskima - https://uiverse.io/doniaskima/happy-turtle-32
+   MIT License, Copyright (c) doniaskima (doniaskima) */
+.btn-53,
+.btn-53 *,
+.btn-53 :after,
+.btn-53 :before,
+.btn-53:after,
+.btn-53:before {
+  border: 0 solid;
+  box-sizing: border-box;
+}
+
+.btn-53 {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-appearance: button;
+  appearance: button;
+  background-color: #000;
+  background-image: none;
+  color: #fff;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  margin: 0;
+  -webkit-mask-image: -webkit-radial-gradient(#000, #fff);
+  mask-image: radial-gradient(#000, #fff);
+  border: 1px solid #fff;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  overflow: hidden;
+  padding: 0.85rem 2.2rem;
+  position: relative;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.btn-53.btn-sm {
+  padding: 0.58rem 1.35rem;
+  font-size: 0.72rem;
+}
+
+.btn-53:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.btn-53:-moz-focusring {
+  outline: auto;
+}
+
+.btn-53 svg {
+  display: block;
+  vertical-align: middle;
+}
+
+.btn-53 [hidden] {
+  display: none;
+}
+
+.btn-53 .btn-53-original {
+  background: #fff;
+  color: #000;
+  display: grid;
+  inset: 0;
+  place-content: center;
+  position: absolute;
+  padding: 0 12px;
+  white-space: nowrap;
+  transition: transform 0.2s cubic-bezier(0.87, 0, 0.13, 1);
+}
+
+.btn-53:hover .btn-53-original {
+  transform: translateY(100%);
+}
+
+.btn-53 .btn-53-letters {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.btn-53 .btn-53-letters span {
+  opacity: 0;
+  transform: translateY(-15px);
+  transition: transform 0.2s cubic-bezier(0.87, 0, 0.13, 1), opacity 0.2s;
+}
+
+.btn-53 .btn-53-letters span:nth-child(2n) {
+  transform: translateY(15px);
+}
+
+.btn-53:hover .btn-53-letters span {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.btn-53:hover .btn-53-letters span:nth-child(2) { transition-delay: 0.03s; }
+.btn-53:hover .btn-53-letters span:nth-child(3) { transition-delay: 0.06s; }
+.btn-53:hover .btn-53-letters span:nth-child(4) { transition-delay: 0.09s; }
+.btn-53:hover .btn-53-letters span:nth-child(5) { transition-delay: 0.12s; }
+.btn-53:hover .btn-53-letters span:nth-child(6) { transition-delay: 0.15s; }
+.btn-53:hover .btn-53-letters span:nth-child(7) { transition-delay: 0.18s; }
+.btn-53:hover .btn-53-letters span:nth-child(8) { transition-delay: 0.21s; }
+.btn-53:hover .btn-53-letters span:nth-child(9) { transition-delay: 0.24s; }
+.btn-53:hover .btn-53-letters span:nth-child(10) { transition-delay: 0.27s; }
+.btn-53:hover .btn-53-letters span:nth-child(11) { transition-delay: 0.30s; }
+.btn-53:hover .btn-53-letters span:nth-child(12) { transition-delay: 0.33s; }
+.btn-53:hover .btn-53-letters span:nth-child(13) { transition-delay: 0.36s; }
+.btn-53:hover .btn-53-letters span:nth-child(14) { transition-delay: 0.39s; }
+.btn-53:hover .btn-53-letters span:nth-child(15) { transition-delay: 0.42s; }
+.btn-53:hover .btn-53-letters span:nth-child(n+16) { transition-delay: 0.45s; }

@@ -551,6 +551,30 @@
     document.getElementById('mainNavTabs').classList.toggle('open');
   });
 
+  function syncBtn53Letters(root = document) {
+    root.querySelectorAll('.btn-53').forEach(btn => {
+      const orig = btn.querySelector('.btn-53-original');
+      const letters = btn.querySelector('.btn-53-letters');
+      if (!orig || !letters) return;
+      const txt = orig.textContent.trim();
+      letters.innerHTML = Array.from(txt).map(ch => `<span>${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('');
+    });
+  }
+
+  function setBtnText(btn, label) {
+    if (!btn) return;
+    const orig = btn.querySelector('.btn-53-original');
+    const txt17 = btn.querySelector('.btn-17-text');
+    if (orig) {
+      orig.textContent = label;
+      syncBtn53Letters(btn.parentElement || document);
+    } else if (txt17) {
+      txt17.textContent = label;
+    } else {
+      btn.textContent = label;
+    }
+  }
+
   // ------------------------------------------------------------------ COMPACT LANGUAGE SWITCHER
   function applyLang() {
     const dict = I18N[currentLang] || I18N.id;
@@ -566,6 +590,7 @@
     document.querySelectorAll('[data-lang-ind]').forEach(el => {
       el.classList.toggle('active', el.dataset.langInd === currentLang);
     });
+    syncBtn53Letters();
     requestAnimationFrame(syncNavGlider);
   }
   document.getElementById('langToggle').addEventListener('click', () => {
@@ -1013,9 +1038,10 @@
     const email = document.getElementById('contactEmailDisplay').textContent.trim();
     navigator.clipboard.writeText(email);
     const btn = document.getElementById('copyContactEmailBtn');
-    const prev = btn.textContent;
-    btn.textContent = currentLang === 'en' ? '✓ COPIED' : '✓ TERSALIN';
-    setTimeout(() => { btn.textContent = prev; }, 1600);
+    const orig = btn.querySelector('.btn-53-original');
+    const prev = orig ? orig.textContent : btn.textContent;
+    setBtnText(btn, currentLang === 'en' ? '✓ COPIED' : '✓ TERSALIN');
+    setTimeout(() => { setBtnText(btn, prev); }, 1600);
   });
 
   // Lightweight in-place playing state toggle (avoids DOM rebuilds during playback!)
@@ -2840,7 +2866,7 @@
     const btn = document.getElementById('cmsFetch220LinkBtn');
     if (!url) return showAlert(alertEl, 'error', 'Masukkan URL 220link.my.id terlebih dahulu.');
     btn.disabled = true;
-    btn.textContent = 'FETCHING...';
+    setBtnText(btn, 'FETCHING...');
     try {
       const d = await apiJson('/api/admin/fetch-220link', { url });
       if (d.title) document.getElementById('cmsRelTitle').value = d.title;
@@ -2856,7 +2882,7 @@
       showAlert(alertEl, 'error', esc(err.message));
     } finally {
       btn.disabled = false;
-      btn.textContent = 'FETCH 220LINK';
+      setBtnText(btn, 'FETCH 220LINK');
     }
   });
 
@@ -3075,8 +3101,9 @@
 
   document.getElementById('copyCredBtn').addEventListener('click', () => {
     navigator.clipboard.writeText(document.getElementById('credShareText').textContent);
-    document.getElementById('copyCredBtn').textContent = '✓ TERSALIN';
-    setTimeout(() => { document.getElementById('copyCredBtn').textContent = 'SALIN AKSES LOGIN'; }, 1800);
+    const btn = document.getElementById('copyCredBtn');
+    setBtnText(btn, '✓ TERSALIN');
+    setTimeout(() => { setBtnText(btn, 'SALIN AKSES LOGIN'); }, 1800);
   });
 
   document.getElementById('adminPwForm').addEventListener('submit', async e => {
