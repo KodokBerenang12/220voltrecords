@@ -460,6 +460,20 @@ api['POST /api/logout'] = async (req, res) => {
 api['GET /api/me'] = async (req, res, user) => json(res, 200, { user: publicUser(user) });
 
 async function getGoogleDriveToken() {
+  const cid = process.env.GOOGLE_OAUTH_CLIENT_ID || '';
+  const csec = process.env.GOOGLE_OAUTH_CLIENT_SECRET || '';
+  const rtok = process.env.GOOGLE_OAUTH_REFRESH_TOKEN || '';
+  if (cid && csec && rtok) {
+    const r = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: `client_id=${encodeURIComponent(cid)}&client_secret=${encodeURIComponent(csec)}&refresh_token=${encodeURIComponent(rtok)}&grant_type=refresh_token`,
+    });
+    if (r.ok) {
+      const d = await r.json();
+      if (d.access_token) return d.access_token;
+    }
+  }
   const email = process.env.GOOGLE_CLIENT_EMAIL || '';
   const key = (process.env.GOOGLE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
   if (!email || !key) return null;
@@ -482,6 +496,24 @@ async function getGoogleDriveToken() {
   const d = await r.json();
   return d.access_token || null;
 }
+
+api['POST /api/storage/upload-url'] = async (req, res) => {
+  const { filename } = await readJson(req);
+  if (!SUPA_ON) return json(res, 503, { error: 'Storage not configured.' });
+  const ext = path.extname(String(filename || '')).toLowerCase() || '.bin';
+  const safeName = `up_${Date.now()}_${crypto.randomBytes(4).toString('hex')}${ext}`;
+  const r = await fetch(`${SUPA_URL}/storage/v1/object/upload/sign/media/${encodeURIComponent(safeName)}`, {
+    method: 'POST',
+    headers: supaHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({}),
+  });
+  if (!r.ok) return json(res, 500, { error: 'Failed to create storage upload URL.' });
+  const d = await r.json();
+  const signedUrl = d.url ? `${SUPA_URL}/storage/v1${d.url}` : '';
+  const publicUrl = `${SUPA_URL}/storage/v1/object/public/media/${encodeURIComponent(safeName)}`;
+  if (!signedUrl) return json(res, 500, { error: 'Invalid storage upload URL.' });
+  json(res, 200, { signedUrl, publicUrl });
+};
 
 api['POST /api/drive/upload-url'] = async (req, res) => {
   const { filename, mimeType, origin } = await readJson(req);
