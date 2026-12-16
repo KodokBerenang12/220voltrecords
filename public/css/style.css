@@ -3590,3 +3590,181 @@ html.light-mode .uiv-theme-switch {
     opacity: 0;
   }
 }
+
+/* From Uiverse.io by Surush0098 - https://uiverse.io/Surush0098/curvy-cat-31
+   MIT License, Copyright (c) Surush0098 (so) */
+@keyframes uiv-staticFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.uiv-orb-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  outline: none;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.uiv-orb-sphere-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  transition: transform 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+}
+
+.uiv-orb-btn:hover .uiv-orb-sphere-wrap {
+  transform: translateX(34px) scale(0.97) rotate(180deg);
+}
+
+.uiv-orb-btn:active .uiv-orb-sphere-wrap {
+  transform: translateX(28px) rotate(135deg) scale(0.95);
+  transition-duration: 0.1s;
+}
+
+.uiv-orb-sphere {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: #111;
+  box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.9),
+              inset 4px 4px 9px rgba(255, 255, 255, 0.15),
+              0 8px 14px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.uiv-orb-sphere-hi1 {
+  position: absolute;
+  top: 8%;
+  left: 10%;
+  width: 65%;
+  height: 35%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, transparent 100%);
+  transform: rotate(-25deg);
+  filter: blur(1px);
+}
+
+.uiv-orb-sphere-hi2 {
+  position: absolute;
+  bottom: 8%;
+  right: 10%;
+  width: 55%;
+  height: 25%;
+  border-radius: 50%;
+  background: linear-gradient(315deg, rgba(255, 255, 255, 0.15) 0%, transparent 100%);
+  transform: rotate(-25deg);
+  filter: blur(1px);
+}
+
+.uiv-orb-glass-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  animation: uiv-staticFloat 4s ease-in-out infinite;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.uiv-orb-glass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 9999px;
+  backdrop-filter: blur(15px) saturate(1.8);
+  -webkit-backdrop-filter: blur(15px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3),
+              inset 0 -1px 2px rgba(0, 0, 0, 0.3),
+              0 4px 15px rgba(0, 0, 0, 0.2);
+  transition: box-shadow 0.5s ease-in-out;
+}
+
+.uiv-orb-btn:hover .uiv-orb-glass {
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5),
+              inset 0 -2px 6px rgba(0, 0, 0, 0.2),
+              0 10px 30px rgba(255, 255, 255, 0.08),
+              0 15px 35px rgba(0, 0, 0, 0.3);
+}
+
+.uiv-orb-glass-tint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.02));
+  transition: background 0.5s ease;
+}
+
+.uiv-orb-btn:hover .uiv-orb-glass-tint {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.05));
+}
+
+.uiv-orb-glass-shine {
+  position: absolute;
+  top: 3px;
+  left: 7px;
+  width: 65%;
+  height: 25%;
+  border-radius: 9999px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.5), transparent);
+  filter: blur(2px);
+}
+
+.uiv-orb-glass-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.03;
+  mix-blend-mode: overlay;
+  background-image: radial-gradient(#fff 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+
+.uiv-orb-glass-sweep {
+  position: absolute;
+  inset: -50%;
+  background: linear-gradient(130deg, transparent 40%, rgba(255, 255, 255, 0.5) 50%, transparent 60%);
+  transform: translateX(-150%) rotate(25deg);
+  transition: transform 1s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.uiv-orb-btn:hover .uiv-orb-glass-sweep {
+  transform: translateX(150%) rotate(25deg);
+}
+
+.uiv-orb-icon-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+}
+
+.uiv-orb-icon {
+  width: 19px;
+  height: 19px;
+  color: #ffffff;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+  transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.uiv-orb-btn:hover .uiv-orb-icon {
+  transform: scale(1.05) translateY(-2px);
+  filter: drop-shadow(0 8px 15px rgba(0, 0, 0, 0.5));
+}
+
+.uiv-orb-btn:active .uiv-orb-icon {
+  transform: scale(0.98);
+}

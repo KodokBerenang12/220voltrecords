@@ -1602,12 +1602,37 @@
     ftAdmin.style.display = isAdmin ? 'list-item' : 'none';
     ftLogin.style.display = currentUser ? 'none' : 'list-item';
 
+    function accountOrbBtnHtml(id, title) {
+      return `
+        <button type="button" class="uiv-orb-btn" id="${esc(id)}" title="${esc(title)}" aria-label="${esc(title)}">
+          <div class="uiv-orb-sphere-wrap">
+            <div class="uiv-orb-sphere">
+              <div class="uiv-orb-sphere-hi1"></div>
+              <div class="uiv-orb-sphere-hi2"></div>
+            </div>
+          </div>
+          <div class="uiv-orb-glass-wrap">
+            <div class="uiv-orb-glass">
+              <div class="uiv-orb-glass-tint"></div>
+              <div class="uiv-orb-glass-shine"></div>
+              <div class="uiv-orb-glass-grain"></div>
+              <div class="uiv-orb-glass-sweep"></div>
+              <div class="uiv-orb-icon-wrap">
+                <svg class="uiv-orb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </button>
+      `;
+    }
+
     if (currentUser) {
       navUserArea.innerHTML = `
         <div class="account-menu-wrap" style="position:relative">
-          <button type="button" class="btn btn-outline btn-sm" id="accountProfileBtn" title="${esc(currentUser.name)}" style="padding:7px 10px;display:inline-flex;align-items:center;justify-content:center">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          </button>
+          ${accountOrbBtnHtml('accountProfileBtn', currentUser.name || 'Account')}
           <div id="accountDropdown" style="display:none;position:absolute;right:0;top:calc(100% + 8px);min-width:220px;background:#0d0d0d;border:1px solid var(--line-strong);border-radius:12px;padding:14px;z-index:200;box-shadow:0 12px 32px rgba(0,0,0,0.65)">
             <div style="font-weight:700;font-size:0.86rem;color:var(--white);margin-bottom:2px">${esc(currentUser.name)}</div>
             <div class="mono" style="font-size:0.68rem;color:var(--gray-400);margin-bottom:8px;word-break:break-all">${esc(currentUser.email || currentUser.username)}</div>
@@ -1623,13 +1648,13 @@
         profDrop.style.display = profDrop.style.display === 'none' ? 'block' : 'none';
       });
       document.addEventListener('click', e => {
-        if (profDrop && !profDrop.contains(e.target) && e.target !== profBtn) {
+        if (profDrop && !profDrop.contains(e.target) && !profBtn.contains(e.target)) {
           profDrop.style.display = 'none';
         }
       });
       document.getElementById('topLogoutBtn').addEventListener('click', performLogout);
     } else {
-      navUserArea.innerHTML = `<button type="button" class="top-chip account-login-chip" id="openLoginModalBtn">${esc((I18N[currentLang] || I18N.id).nav_login)}</button>`;
+      navUserArea.innerHTML = accountOrbBtnHtml('openLoginModalBtn', (I18N[currentLang] || I18N.id).nav_login || 'Login');
       document.getElementById('openLoginModalBtn').addEventListener('click', openLoginModal);
     }
 
