@@ -5667,3 +5667,139 @@ html.light-mode .mv-thumb::after {
     grid-template-columns: 1fr !important;
   }
 }
+
+/* ==========================================================================
+   ELEGANT MOTION SYSTEM (BOOT INTRO • TAB REVEAL • SCROLL REVEAL • VOLT LINE)
+   Uses individual `translate` / `scale` properties so it never conflicts
+   with existing `transform` rules (hover tilt, 3D phantom cards, etc.).
+   ========================================================================== */
+:root {
+  --ttvr-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Boot state (hidden behind the loader until intro starts) */
+html.ttvr-booting .site-header,
+html.ttvr-booting .hero-bg img,
+html.ttvr-booting .hero-title,
+html.ttvr-booting .hero-sub,
+html.ttvr-booting .hero-ctas,
+html.ttvr-booting .rotating-spotlight {
+  opacity: 0;
+}
+
+/* Loader exit: words lift, blur and dissolve */
+.uiv-loader-card {
+  transition: opacity 0.38s var(--ttvr-ease), scale 0.38s var(--ttvr-ease), filter 0.38s var(--ttvr-ease);
+}
+
+.uiv-loader-overlay:not(.is-active) .uiv-loader-card {
+  opacity: 0;
+  scale: 1.08;
+  filter: blur(8px);
+}
+
+/* Boot intro choreography */
+html.ttvr-intro .site-header {
+  animation: ttvrDrop 0.9s var(--ttvr-ease) both;
+}
+
+html.ttvr-intro .hero-bg img {
+  animation: ttvrZoomOut 1.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.ttvr-intro .hero-title {
+  animation: ttvrClipUp 1.05s var(--ttvr-ease) 0.15s both;
+}
+
+html.ttvr-intro .hero-sub {
+  animation: ttvrRise 0.9s var(--ttvr-ease) 0.38s both;
+}
+
+html.ttvr-intro .hero-ctas {
+  animation: ttvrRise 0.9s var(--ttvr-ease) 0.52s both;
+}
+
+html.ttvr-intro .rotating-spotlight {
+  animation: ttvrWipe 0.95s var(--ttvr-ease) 0.62s both;
+}
+
+/* Staggered reveal (tab switch + scroll) */
+.ttvr-rv:not(.ttvr-rv-in) {
+  opacity: 0;
+}
+
+.ttvr-rv.ttvr-rv-in {
+  animation: ttvrRise 0.85s var(--ttvr-ease) var(--ttvr-d, 0ms) both;
+}
+
+/* Voltage line sweep (signature transition accent) */
+.ttvr-volt {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  z-index: 10001;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.15) 20%, #ffffff 50%, rgba(255, 255, 255, 0.15) 80%, transparent 100%);
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.75), 0 0 2px rgba(255, 255, 255, 0.9);
+}
+
+.ttvr-volt.run {
+  animation: ttvrVolt 0.9s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+/* Soft exit on reload / leaving page */
+html.ttvr-leaving body {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+
+@keyframes ttvrRise {
+  0% { opacity: 0; translate: 0 26px; filter: blur(8px); }
+  100% { opacity: 1; translate: 0 0; filter: none; }
+}
+
+@keyframes ttvrDrop {
+  0% { opacity: 0; translate: 0 -100%; }
+  100% { opacity: 1; translate: 0 0; }
+}
+
+@keyframes ttvrZoomOut {
+  0% { opacity: 0; scale: 1.14; }
+  100% { opacity: 1; scale: 1; }
+}
+
+@keyframes ttvrClipUp {
+  0% { opacity: 0; translate: 0 38px; clip-path: inset(100% -6% -12% -6%); }
+  100% { opacity: 1; translate: 0 0; clip-path: inset(-12% -6% -12% -6%); }
+}
+
+@keyframes ttvrWipe {
+  0% { opacity: 0; clip-path: inset(0 50% 0 50%); }
+  100% { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
+@keyframes ttvrVolt {
+  0% { opacity: 0; translate: -100% 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; translate: 100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.ttvr-booting .site-header,
+  html.ttvr-booting .hero-bg img,
+  html.ttvr-booting .hero-title,
+  html.ttvr-booting .hero-sub,
+  html.ttvr-booting .hero-ctas,
+  html.ttvr-booting .rotating-spotlight,
+  .ttvr-rv:not(.ttvr-rv-in) {
+    opacity: 1;
+  }
+
+  .ttvr-volt {
+    display: none;
+  }
+}
