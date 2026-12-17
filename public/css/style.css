@@ -3493,6 +3493,15 @@ html.light-mode .mv-cinema-scrim {
   background: rgba(5, 5, 5, 0.08);
 }
 
+html.light-mode .mv-cinema-section {
+  background: #ffffff !important;
+  border-bottom-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html.light-mode .rotating-spotlight {
+  border-bottom-color: rgba(255, 255, 255, 0.18) !important;
+}
+
 html.light-mode .mv-thumb::after {
   background: linear-gradient(180deg, transparent 62%, rgba(5, 5, 5, 0.45) 100%);
 }
