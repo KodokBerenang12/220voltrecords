@@ -1710,6 +1710,41 @@ api['POST /api/admin/releases/update'] = requireAdmin(async (req, res) => {
   json(res, 200, { ok: true });
 });
 
+api['POST /api/admin/fetch-spotify-artist'] = requireAdmin(async (req, res) => {
+  const { url } = await readJson(req);
+  const m = /open\.spotify\.com\/artist\/([A-Za-z0-9]{15,30})/.exec(String(url || '').trim())
+    || /spotify:artist:([A-Za-z0-9]{15,30})/.exec(String(url || '').trim());
+  if (!m) return json(res, 400, { error: 'Masukkan link Spotify Artist yang valid (contoh: https://open.spotify.com/artist/...).' });
+  const spId = m[1];
+  const prof = await fetchSpotifyArtistById(spId);
+  let bio = '';
+  try {
+    const pageRes = await fetch(`https://open.spotify.com/artist/${encodeURIComponent(spId)}`, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36' },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (pageRes.ok) {
+      const html = await pageRes.text();
+      const ogDesc = /<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i.exec(html)
+        || /<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i.exec(html);
+      if (ogDesc && ogDesc[1]) {
+        bio = ogDesc[1].replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim();
+      }
+    }
+  } catch {}
+  if (!prof) return json(res, 404, { error: 'Profil artist Spotify tidak ditemukan.' });
+  json(res, 200, {
+    ok: true,
+    id: spId,
+    name: prof.name || '',
+    image: prof.image || '',
+    genre: prof.genre || '',
+    sub: prof.sub || '',
+    bio: bio || (prof.sub ? `${prof.name} on Spotify (${prof.sub}).` : ''),
+    url: prof.url || `https://open.spotify.com/artist/${spId}`,
+  });
+});
+
 // Admin CMS: Fetch metadata & DSP links from https://220link.my.id/<slug>
 api['POST /api/admin/fetch-220link'] = requireAdmin(async (req, res) => {
   const { url } = await readJson(req);

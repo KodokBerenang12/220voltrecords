@@ -3469,12 +3469,61 @@
   function resetCmsArtistForm() {
     document.getElementById('cmsArtistForm').reset();
     document.getElementById('cmsArtId').value = '';
+    const purl = document.getElementById('cmsArtPhotoUrl');
+    if (purl) purl.value = '';
+    const pwrap = document.getElementById('cmsArtPreviewWrap');
+    if (pwrap) pwrap.style.display = 'none';
     document.getElementById('cmsArtFormHeading').textContent = 'TAMBAH ARTIST BARU';
     document.getElementById('cmsArtClearAudioWrap').style.display = 'none';
     document.getElementById('cmsArtAlert').className = 'alert-box';
     syncArtSpotifyToggleUI();
   }
   document.getElementById('cmsArtResetBtn').addEventListener('click', resetCmsArtistForm);
+
+  async function runCmsSpotifyArtistFetch(silent = false) {
+    const spInp = document.getElementById('cmsArtSpotify');
+    const alertEl = document.getElementById('cmsArtAlert');
+    const btn = document.getElementById('cmsFetchSpotifyArtBtn');
+    const url = (spInp && spInp.value || '').trim();
+    if (!url) {
+      if (!silent) showAlert(alertEl, 'error', 'Masukkan link Spotify Artist terlebih dahulu.');
+      return;
+    }
+    if (!/open\.spotify\.com\/artist\/|spotify:artist:/i.test(url)) {
+      if (!silent) showAlert(alertEl, 'error', 'Link harus berupa URL profil artist Spotify (open.spotify.com/artist/...).');
+      return;
+    }
+    if (btn) { btn.disabled = true; setBtnText(btn, 'FETCHING...'); }
+    try {
+      const d = await apiJson('/api/admin/fetch-spotify-artist', { url });
+      if (d.name) document.getElementById('cmsArtName').value = d.name;
+      if (d.genre && !document.getElementById('cmsArtRole').value.trim()) {
+        document.getElementById('cmsArtRole').value = d.genre;
+      }
+      if (d.bio) document.getElementById('cmsArtBio').value = d.bio;
+      if (d.image) {
+        const purl = document.getElementById('cmsArtPhotoUrl');
+        const pimg = document.getElementById('cmsArtPhotoPreview');
+        const pwrap = document.getElementById('cmsArtPreviewWrap');
+        if (purl) purl.value = d.image;
+        if (pimg) pimg.src = d.image;
+        if (pwrap) pwrap.style.display = 'flex';
+      }
+      showAlert(alertEl, 'success', `✓ Data Spotify Artist "${esc(d.name)}" berhasil dideteksi (Nama, Foto &amp; Bio)!`);
+    } catch (err) {
+      if (!silent) showAlert(alertEl, 'error', esc(err.message));
+    } finally {
+      if (btn) { btn.disabled = false; setBtnText(btn, 'FETCH SPOTIFY'); }
+    }
+  }
+  const fetchSpArtBtn = document.getElementById('cmsFetchSpotifyArtBtn');
+  if (fetchSpArtBtn) fetchSpArtBtn.addEventListener('click', () => runCmsSpotifyArtistFetch(false));
+  const cmsArtSpInp = document.getElementById('cmsArtSpotify');
+  if (cmsArtSpInp) {
+    cmsArtSpInp.addEventListener('change', () => {
+      if (/open\.spotify\.com\/artist\//i.test(cmsArtSpInp.value)) runCmsSpotifyArtistFetch(true);
+    });
+  }
 
   document.getElementById('cmsArtistsList').addEventListener('click', async e => {
     const mvBtn = e.target.closest('[data-cms-art-move]');
@@ -3500,6 +3549,12 @@
       document.getElementById('cmsArtRole').value = a.role || '';
       document.getElementById('cmsArtIg').value = a.ig || '';
       document.getElementById('cmsArtSpotify').value = a.spotify || '';
+      const purl = document.getElementById('cmsArtPhotoUrl');
+      const pimg = document.getElementById('cmsArtPhotoPreview');
+      const pwrap = document.getElementById('cmsArtPreviewWrap');
+      if (purl) purl.value = a.photo || '';
+      if (pimg && a.photo) pimg.src = a.photo;
+      if (pwrap) pwrap.style.display = a.photo ? 'flex' : 'none';
       const syncChk = document.getElementById('cmsArtSyncSpotify');
       if (syncChk) syncChk.checked = Boolean(a.syncSpotify);
       syncArtSpotifyToggleUI();

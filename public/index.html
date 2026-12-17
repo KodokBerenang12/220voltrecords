@@ -1316,6 +1316,7 @@
 
                   <form id="cmsArtistForm">
                     <input type="hidden" name="id" id="cmsArtId" value="" />
+                    <input type="hidden" name="photoUrl" id="cmsArtPhotoUrl" value="" />
                     <div class="field-grid">
                       <div class="field">
                         <label>NAMA ARTIST <span class="req">*</span></label>
@@ -1342,8 +1343,19 @@
                     </div>
 
                     <div class="field">
-                      <label>SPOTIFY / PROFILE URL</label>
-                      <input type="url" class="input" name="spotify" id="cmsArtSpotify" placeholder="https://open.spotify.com/artist/..." />
+                      <label>SPOTIFY / PROFILE URL (OTOMATIS DETEKSI NAMA, FOTO &amp; BIO)</label>
+                      <div style="display:flex;gap:8px;align-items:center">
+                        <input type="url" class="input" name="spotify" id="cmsArtSpotify" placeholder="https://open.spotify.com/artist/..." />
+                        <button type="button" class="btn-53 btn-sm" id="cmsFetchSpotifyArtBtn" style="flex-shrink:0">
+                          <div class="btn-53-original">FETCH SPOTIFY</div>
+                          <div class="btn-53-letters" aria-hidden="true"></div>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div id="cmsArtPreviewWrap" style="display:none;align-items:center;gap:12px;margin-bottom:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
+                      <img id="cmsArtPhotoPreview" src="" alt="Preview" style="width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line)" />
+                      <div class="mono" style="font-size:0.64rem;color:var(--gray-300)">Foto profil terdeteksi dari Spotify / aktif</div>
                     </div>
 
                     <label class="check-card" style="margin-bottom:14px">
@@ -1806,6 +1818,6 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=112"></script>
+  <script src="/js/app.js?v=113"></script>
 </body>
 </html>
