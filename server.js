@@ -465,9 +465,112 @@ function sameOrigin(req) {
 
 const api = {};
 
-// Public Site CMS Data
+let cachedSpotifyTok = { token: '', exp: 0 };
+const spArtistSyncCache = new Map();
+
+async function getSpotifyToken() {
+  const spCid = (process.env.SPOTIFY_CLIENT_ID || '').trim();
+  const spSec = (process.env.SPOTIFY_CLIENT_SECRET || '').trim();
+  if (!spCid || !spSec) return '';
+  if (cachedSpotifyTok.token && cachedSpotifyTok.exp > Date.now()) return cachedSpotifyTok.token;
+  try {
+    const tokRes = await fetch('https://accounts.spotify.com/api/token', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Authorization': 'Basic ' + Buffer.from(`${spCid}:${spSec}`).toString('base64'),
+      },
+      body: 'grant_type=client_credentials',
+      signal: AbortSignal.timeout(4500),
+    });
+    if (tokRes.ok) {
+      const tok = await tokRes.json();
+      if (tok.access_token) {
+        cachedSpotifyTok = { token: tok.access_token, exp: Date.now() + 50 * 60 * 1000 };
+        return tok.access_token;
+      }
+    }
+  } catch {}
+  return '';
+}
+
+async function fetchSpotifyArtistById(artistId, tokenOverride = '') {
+  if (!artistId) return null;
+  const token = tokenOverride || await getSpotifyToken();
+  if (token) {
+    try {
+      const arRes = await fetch(`https://api.spotify.com/v1/artists/${encodeURIComponent(artistId)}`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+        signal: AbortSignal.timeout(4000),
+      });
+      if (arRes.ok) {
+        const x = await arRes.json();
+        if (x && x.id) {
+          return {
+            name: x.name,
+            genre: (x.genres && x.genres[0]) || 'Spotify Artist',
+            url: (x.external_urls && x.external_urls.spotify) || `https://open.spotify.com/artist/${x.id}`,
+            image: (x.images && x.images[0] && x.images[0].url) || '',
+            sub: x.followers && typeof x.followers.total === 'number' ? `${x.followers.total.toLocaleString()} followers` : '',
+          };
+        }
+      }
+    } catch {}
+  }
+  try {
+    const emRes = await fetch(`https://open.spotify.com/embed/artist/${encodeURIComponent(artistId)}`, {
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (emRes.ok) {
+      const emHtml = await emRes.text();
+      const ndMatch = /<script[^>]+id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i.exec(emHtml);
+      if (ndMatch) {
+        const nd = JSON.parse(ndMatch[1]);
+        const ent = nd && nd.props && nd.props.pageProps && nd.props.pageProps.state && nd.props.pageProps.state.data && nd.props.pageProps.state.data.entity;
+        if (ent && ent.name) {
+          const imgs = ent.visualIdentity && ent.visualIdentity.image;
+          return {
+            name: ent.name,
+            genre: 'Spotify Artist',
+            url: `https://open.spotify.com/artist/${artistId}`,
+            image: (Array.isArray(imgs) && imgs[0] && imgs[0].url) || '',
+            sub: 'Spotify Artist Profile',
+          };
+        }
+      }
+    }
+  } catch {}
+  return null;
+}
+
+// Public Site CMS Data (with 15-min cached auto-sync for Spotify-linked roster artists)
 api['GET /api/site'] = async (req, res) => {
-  json(res, 200, db.readSite());
+  const site = db.readSite();
+  const synced = (site.artists || []).filter(a => a.syncSpotify && a.spotify);
+  if (synced.length) {
+    let changed = false;
+    const now = Date.now();
+    await Promise.all(synced.map(async a => {
+      const m = /open\.spotify\.com\/artist\/([A-Za-z0-9]{15,30})/.exec(a.spotify);
+      if (!m) return;
+      const spId = m[1];
+      const cached = spArtistSyncCache.get(spId);
+      if (cached && cached.exp > now) {
+        if (cached.image && a.photo !== cached.image) { a.photo = cached.image; changed = true; }
+        return;
+      }
+      const prof = await fetchSpotifyArtistById(spId).catch(() => null);
+      if (prof && prof.image) {
+        spArtistSyncCache.set(spId, { image: prof.image, exp: now + 15 * 60 * 1000 });
+        if (a.photo !== prof.image) { a.photo = prof.image; changed = true; }
+      } else {
+        spArtistSyncCache.set(spId, { image: '', exp: now + 3 * 60 * 1000 });
+      }
+    }));
+    if (changed) db.write('site', site);
+  }
+  json(res, 200, site);
 };
 
 // Authentication
@@ -1162,8 +1265,6 @@ api['POST /api/artist-hub/mv'] = async (req, res, user) => {
   json(res, 200, { ok: true });
 };
 
-let cachedSpotifyTok = { token: '', exp: 0 };
-
 api['GET /api/search-artist'] = async (req, res, user) => {
   if (!user) return json(res, 401, { error: 'Login required.' });
   const u = new URL(req.url, 'http://localhost');
@@ -1248,79 +1349,6 @@ api['GET /api/search-artist'] = async (req, res, user) => {
   let spToken = '';
   const spCid = (process.env.SPOTIFY_CLIENT_ID || '').trim();
   const spSec = (process.env.SPOTIFY_CLIENT_SECRET || '').trim();
-
-  async function getSpotifyToken() {
-    if (!spCid || !spSec) return '';
-    if (cachedSpotifyTok.token && cachedSpotifyTok.exp > Date.now()) return cachedSpotifyTok.token;
-    const tokRes = await fetch('https://accounts.spotify.com/api/token', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'Authorization': 'Basic ' + Buffer.from(`${spCid}:${spSec}`).toString('base64'),
-      },
-      body: 'grant_type=client_credentials',
-      signal: AbortSignal.timeout(4500),
-    });
-    if (tokRes.ok) {
-      const tok = await tokRes.json();
-      if (tok.access_token) {
-        cachedSpotifyTok = { token: tok.access_token, exp: Date.now() + 50 * 60 * 1000 };
-        return tok.access_token;
-      }
-    } else {
-      spotifyNote = `Spotify Auth HTTP ${tokRes.status}`;
-    }
-    return '';
-  }
-
-  async function fetchSpotifyArtistById(artistId, token) {
-    if (!artistId) return null;
-    if (token) {
-      try {
-        const arRes = await fetch(`https://api.spotify.com/v1/artists/${encodeURIComponent(artistId)}`, {
-          headers: { 'Authorization': `Bearer ${token}` },
-          signal: AbortSignal.timeout(4000),
-        });
-        if (arRes.ok) {
-          const x = await arRes.json();
-          if (x && x.id) {
-            return {
-              name: x.name,
-              genre: (x.genres && x.genres[0]) || 'Spotify Artist',
-              url: (x.external_urls && x.external_urls.spotify) || `https://open.spotify.com/artist/${x.id}`,
-              image: (x.images && x.images[0] && x.images[0].url) || '',
-              sub: x.followers && typeof x.followers.total === 'number' ? `${x.followers.total.toLocaleString()} followers` : '',
-            };
-          }
-        }
-      } catch {}
-    }
-    try {
-      const emRes = await fetch(`https://open.spotify.com/embed/artist/${encodeURIComponent(artistId)}`, {
-        headers: { 'User-Agent': 'Mozilla/5.0' },
-        signal: AbortSignal.timeout(4000),
-      });
-      if (emRes.ok) {
-        const emHtml = await emRes.text();
-        const ndMatch = /<script[^>]+id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i.exec(emHtml);
-        if (ndMatch) {
-          const nd = JSON.parse(ndMatch[1]);
-          const ent = nd && nd.props && nd.props.pageProps && nd.props.pageProps.state && nd.props.pageProps.state.data && nd.props.pageProps.state.data.entity;
-          if (ent && ent.name) {
-            const imgs = ent.visualIdentity && ent.visualIdentity.image;
-            return {
-              name: ent.name,
-              genre: 'Spotify Artist',
-              url: `https://open.spotify.com/artist/${artistId}`,
-              image: (Array.isArray(imgs) && imgs[0] && imgs[0].url) || '',
-              sub: 'Spotify Artist Profile',
-            };
-          }
-        }
-      }
-    } catch {}
-    return null;
-  }
 
   const directSpMatch = /open\.spotify\.com\/artist\/([A-Za-z0-9]{15,30})/.exec(q)
     || /spotify:artist:([A-Za-z0-9]{15,30})/.exec(q)
@@ -1875,15 +1903,28 @@ api['POST /api/admin/site/artist'] = requireAdmin(async (req, res) => {
   const id = f('id', 60) || ('art_' + newId());
   const existing = site.artists.find(x => x.id === id);
 
+  const syncSpotify = f('syncSpotify') === 'yes';
+  const spotifyUrl = f('spotify', 400);
   let photoUrl = existing ? existing.photo : '/assets/img/artist1.jpg';
-  const photoMedia = await resolveUploadedMedia({
-    field: 'photo', files, fields, kind: 'img', prefix: `artist_${id}`, isCatalog: true,
-  });
-  if (photoMedia) {
-    if (!photoMedia.ok) return json(res, 400, { error: 'Foto artist harus JPG, PNG, atau WEBP.' });
-    photoUrl = photoMedia.ref;
-  } else if (f('photoUrl')) {
-    photoUrl = normalizeCatalogUrl(f('photoUrl', 400), 'img');
+  if (syncSpotify && spotifyUrl) {
+    const sm = /open\.spotify\.com\/artist\/([A-Za-z0-9]{15,30})/.exec(spotifyUrl);
+    if (sm) {
+      const prof = await fetchSpotifyArtistById(sm[1]).catch(() => null);
+      if (prof && prof.image) {
+        photoUrl = prof.image;
+        spArtistSyncCache.set(sm[1], { image: prof.image, exp: Date.now() + 15 * 60 * 1000 });
+      }
+    }
+  } else {
+    const photoMedia = await resolveUploadedMedia({
+      field: 'photo', files, fields, kind: 'img', prefix: `artist_${id}`, isCatalog: true,
+    });
+    if (photoMedia) {
+      if (!photoMedia.ok) return json(res, 400, { error: 'Foto artist harus JPG, PNG, atau WEBP.' });
+      photoUrl = photoMedia.ref;
+    } else if (f('photoUrl')) {
+      photoUrl = normalizeCatalogUrl(f('photoUrl', 400), 'img');
+    }
   }
 
   let audioUrl = existing ? (existing.audioUrl || '') : '';
@@ -1909,7 +1950,8 @@ api['POST /api/admin/site/artist'] = requireAdmin(async (req, res) => {
     role: f('role', 140) || 'Recording Artist',
     photo: photoUrl,
     ig: f('ig', 120),
-    spotify: f('spotify', 400),
+    spotify: spotifyUrl,
+    syncSpotify,
     audioUrl,
     bio: f('bio', 2500),
     tracks,

@@ -663,7 +663,7 @@
           <div class="uiv-action-star"></div>
           <div class="uiv-heist-content">
             <div class="uiv-heist-head">
-              <span class="uiv-heist-meta">${esc(r.cat)} • ${esc(r.type)}</span>
+              <span class="uiv-heist-meta">${esc(r.type)}</span>
               ${phantomCallingCardHtml()}
             </div>
             <div class="release-art">
@@ -2998,6 +2998,7 @@
         <div>
           <div class="mono" style="color:var(--gray-400);font-size:0.65rem">
             #${idx + 1} • ${esc(a.division || 'Two-Twenty Volt Records')} • ${esc(a.role)}
+            ${a.syncSpotify ? ' • <strong style="color:var(--white)">SPOTIFY AUTO-SYNC</strong>' : ''}
             ${a.audioUrl ? ' • <strong style="color:var(--white)">♫ AUDIO SAMPLE</strong>' : ''}
           </div>
           <div style="font-family:var(--font-display);font-size:1.95rem;line-height:1">${esc(a.name)}</div>
@@ -3454,12 +3455,24 @@
     }
   });
 
+  function syncArtSpotifyToggleUI() {
+    const chk = document.getElementById('cmsArtSyncSpotify');
+    const wrap = document.getElementById('cmsArtPhotoFieldWrap');
+    const inp = document.getElementById('cmsArtPhotoFile');
+    if (!chk || !wrap || !inp) return;
+    inp.disabled = chk.checked;
+    wrap.style.opacity = chk.checked ? '0.45' : '1';
+  }
+  const cmsArtSyncChk = document.getElementById('cmsArtSyncSpotify');
+  if (cmsArtSyncChk) cmsArtSyncChk.addEventListener('change', syncArtSpotifyToggleUI);
+
   function resetCmsArtistForm() {
     document.getElementById('cmsArtistForm').reset();
     document.getElementById('cmsArtId').value = '';
     document.getElementById('cmsArtFormHeading').textContent = 'TAMBAH ARTIST BARU';
     document.getElementById('cmsArtClearAudioWrap').style.display = 'none';
     document.getElementById('cmsArtAlert').className = 'alert-box';
+    syncArtSpotifyToggleUI();
   }
   document.getElementById('cmsArtResetBtn').addEventListener('click', resetCmsArtistForm);
 
@@ -3487,6 +3500,9 @@
       document.getElementById('cmsArtRole').value = a.role || '';
       document.getElementById('cmsArtIg').value = a.ig || '';
       document.getElementById('cmsArtSpotify').value = a.spotify || '';
+      const syncChk = document.getElementById('cmsArtSyncSpotify');
+      if (syncChk) syncChk.checked = Boolean(a.syncSpotify);
+      syncArtSpotifyToggleUI();
       document.getElementById('cmsArtBio').value = a.bio || '';
       document.getElementById('cmsArtTracks').value = Array.isArray(a.tracks) ? a.tracks.join('\n') : '';
       document.getElementById('cmsArtClearAudioWrap').style.display = a.audioUrl ? 'flex' : 'none';

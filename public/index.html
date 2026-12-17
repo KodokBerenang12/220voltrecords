@@ -1346,8 +1346,13 @@
                       <input type="url" class="input" name="spotify" id="cmsArtSpotify" placeholder="https://open.spotify.com/artist/..." />
                     </div>
 
+                    <label class="check-card" style="margin-bottom:14px">
+                      <input type="checkbox" name="syncSpotify" id="cmsArtSyncSpotify" value="yes" />
+                      <span>Auto-sync foto profil dari Spotify Artist (uncheck untuk pakai foto upload custom sendiri)</span>
+                    </label>
+
                     <div class="field-grid">
-                      <div class="field">
+                      <div class="field" id="cmsArtPhotoFieldWrap">
                         <label>GANTI / UPLOAD FOTO ARTIST (JPG/PNG/WEBP)</label>
                         <input type="file" class="input" name="photo" id="cmsArtPhotoFile" accept=".jpg,.jpeg,.png,.webp,image/*" />
                       </div>
@@ -1801,6 +1806,6 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=111"></script>
+  <script src="/js/app.js?v=112"></script>
 </body>
 </html>
