@@ -4690,3 +4690,977 @@ html.light-mode .mv-thumb::after {
   color: #86efac;
   border-color: rgba(34, 197, 94, 0.45);
 }
+
+/* ==========================================================================
+   MOBILE & PHONE OPTIMIZATION SUITE (<= 768px ONLY — ZERO DESKTOP CHANGES)
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* 1. Strict Viewport Fit & Zero Horizontal Overflow */
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip !important;
+  }
+
+  .stage-viewport,
+  .tab-panel,
+  .portal-shell,
+  .site-footer {
+    max-width: 100vw;
+    overflow-x: clip !important;
+  }
+
+  .container {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+
+  .section {
+    padding: 38px 0 !important;
+  }
+
+  .section-head {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    margin-bottom: 20px !important;
+  }
+
+  .section-eyebrow {
+    font-size: 0.58rem !important;
+    letter-spacing: 0.12em !important;
+  }
+
+  .section-title {
+    font-size: clamp(1.62rem, 7.2vw, 2.2rem) !important;
+    line-height: 1.05 !important;
+    word-break: break-word;
+  }
+
+  /* 2. Mobile Sticky Header, Theme Switch, Account Orb & Slide-Out Drawer */
+  .site-header {
+    height: auto !important;
+    min-height: 58px !important;
+  }
+
+  .nav-inner {
+    height: auto !important;
+    min-height: 58px !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+  }
+
+  .brand-logo {
+    gap: 8px !important;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .brand-logo img {
+    width: 32px !important;
+    height: 32px !important;
+    flex-shrink: 0;
+  }
+
+  .brand-region {
+    display: block !important;
+    font-size: 0.55rem !important;
+    line-height: 1.15 !important;
+    letter-spacing: 0.08em !important;
+  }
+
+  .nav-actions {
+    gap: 8px !important;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .theme-switch-slot {
+    width: 26px !important;
+    height: 32px !important;
+  }
+
+  .theme-switch-slot .uiv-theme-switch {
+    transform: scale(0.165) !important;
+  }
+
+  .uiv-orb-btn {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .uiv-orb-btn:hover .uiv-orb-sphere-wrap,
+  .uiv-orb-btn:active .uiv-orb-sphere-wrap {
+    transform: translateX(10px) scale(0.92) rotate(140deg) !important;
+  }
+
+  #accountDropdown {
+    right: -36px !important;
+    min-width: 204px !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+
+  .mobile-toggle {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+    flex-shrink: 0;
+  }
+
+  #mainNavTabs {
+    top: 58px !important;
+    width: min(84vw, 308px) !important;
+    height: calc(100dvh - 58px) !important;
+    padding: 18px 14px 32px !important;
+    background: rgba(8, 8, 8, 0.96) !important;
+    backdrop-filter: blur(22px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+    border-left: 1px solid var(--line-strong) !important;
+    box-shadow: -16px 0 40px rgba(0, 0, 0, 0.75) !important;
+    gap: 4px !important;
+    overflow-y: auto !important;
+  }
+
+  #mainNavTabs .nav-tab {
+    width: 100% !important;
+    height: auto !important;
+    justify-content: flex-start !important;
+    padding: 13px 14px !important;
+    border-radius: 10px !important;
+    font-size: 0.76rem !important;
+    letter-spacing: 0.12em !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  }
+
+  #mainNavTabs .nav-tab.active {
+    background: rgba(255, 255, 255, 0.11) !important;
+  }
+
+  /* Artist Hub Top Navigation Pill Bar (No Hamburger Needed) */
+  #hubTabs {
+    position: static !important;
+    transform: none !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    order: 3;
+    width: calc(100% + 28px) !important;
+    height: auto !important;
+    margin: 0 -14px !important;
+    padding: 8px 14px 10px !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    background: rgba(10, 10, 10, 0.94) !important;
+    border-top: 1px solid var(--line) !important;
+    border-left: 0 !important;
+    box-shadow: none !important;
+  }
+
+  #hubTabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  #hubTabs .nav-tab {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    height: 31px !important;
+    padding: 0 12px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--line-strong) !important;
+    font-size: 0.62rem !important;
+    letter-spacing: 0.09em !important;
+  }
+
+  #hubTabs .nav-tab.active {
+    background: var(--white) !important;
+    color: var(--black) !important;
+    border-color: var(--white) !important;
+  }
+
+  /* 3. Mobile Hero & Always-Expanded Touch Vinyl Media Player */
+  .hero {
+    min-height: auto !important;
+    padding: 26px 0 30px !important;
+    align-items: flex-start !important;
+  }
+
+  .hero-content {
+    width: 100% !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+
+  .hero-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 20px !important;
+    width: 100% !important;
+  }
+
+  .hero-title {
+    font-size: clamp(2.02rem, 9.2vw, 2.85rem) !important;
+    line-height: 0.98 !important;
+    -webkit-text-stroke: 1.15px #000000 !important;
+    margin-bottom: 12px !important;
+    word-break: break-word;
+  }
+
+  html.light-mode .hero-title {
+    -webkit-text-stroke: 1.15px #000000 !important;
+  }
+
+  .hero-title .stroke-text {
+    -webkit-text-stroke: 1.35px var(--white) !important;
+  }
+
+  .hero-sub {
+    font-size: 0.84rem !important;
+    line-height: 1.55 !important;
+    margin-bottom: 18px !important;
+    max-width: 100% !important;
+  }
+
+  .hero-ctas {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .hero-ctas .btn-17,
+  .hero-ctas .btn-53 {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 0.78rem 0.55rem !important;
+    font-size: 0.65rem !important;
+  }
+
+  #heroArtistPortalBtn {
+    grid-column: 1 / -1 !important;
+  }
+
+  #heroSpotlightBox {
+    position: relative !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-top: 4px !important;
+    display: flex !important;
+    justify-content: center !important;
+    z-index: 20 !important;
+  }
+
+  .uiv-vp-wrap {
+    width: 100% !important;
+    max-width: 336px !important;
+    margin: 0 auto !important;
+  }
+
+  .uiv-vp-top-disc {
+    display: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+  }
+
+  .uiv-vp-card,
+  .uiv-vp-wrap:hover .uiv-vp-card,
+  .uiv-vp-wrap.is-open .uiv-vp-card {
+    width: 100% !important;
+    height: 146px !important;
+    border-radius: 16px !important;
+  }
+
+  .uiv-vp-header,
+  .uiv-vp-wrap:hover .uiv-vp-header,
+  .uiv-vp-wrap.is-open .uiv-vp-header {
+    height: 70px !important;
+    align-items: center !important;
+  }
+
+  .uiv-vp-mini-disc,
+  .uiv-vp-wrap:hover .uiv-vp-mini-disc,
+  .uiv-vp-wrap.is-open .uiv-vp-mini-disc {
+    opacity: 1 !important;
+    width: 74px !important;
+    height: 74px !important;
+    top: -10px !important;
+    left: -6px !important;
+  }
+
+  .uiv-vp-mini-disc svg {
+    width: 74px !important;
+    height: 74px !important;
+    border-width: 3px !important;
+  }
+
+  .uiv-vp-mini-hole {
+    width: 18px !important;
+    height: 18px !important;
+    border-width: 3px !important;
+    top: 28px !important;
+    left: 28px !important;
+  }
+
+  .uiv-vp-meta,
+  .uiv-vp-wrap:hover .uiv-vp-meta,
+  .uiv-vp-wrap.is-open .uiv-vp-meta {
+    margin-left: -2px !important;
+    padding: 4px 12px 0 6px !important;
+    text-align: left !important;
+    min-width: 0 !important;
+  }
+
+  .uiv-vp-title {
+    font-size: 0.9rem !important;
+  }
+
+  .uiv-vp-artist {
+    font-size: 0.73rem !important;
+  }
+
+  .uiv-vp-progress-row,
+  .uiv-vp-wrap:hover .uiv-vp-progress-row,
+  .uiv-vp-wrap.is-open .uiv-vp-progress-row {
+    margin: 0 12px !important;
+    min-height: 18px !important;
+  }
+
+  .uiv-vp-time,
+  .uiv-vp-wrap:hover .uiv-vp-time,
+  .uiv-vp-wrap.is-open .uiv-vp-time {
+    display: inline-block !important;
+    font-size: 0.68rem !important;
+    padding: 0 7px !important;
+  }
+
+  .uiv-vp-range,
+  .uiv-vp-wrap:hover .uiv-vp-range,
+  .uiv-vp-wrap.is-open .uiv-vp-range {
+    width: 100% !important;
+  }
+
+  .uiv-vp-controls {
+    gap: 10px !important;
+    margin: 0 10px !important;
+  }
+
+  .uiv-vp-ctrl-btn.is-secondary,
+  .uiv-vp-wrap:hover .uiv-vp-ctrl-btn.is-secondary,
+  .uiv-vp-wrap.is-open .uiv-vp-ctrl-btn.is-secondary {
+    width: 34px !important;
+  }
+
+  .uiv-vp-playlist {
+    width: 100% !important;
+    left: 0 !important;
+    right: 0 !important;
+    max-height: 196px !important;
+  }
+
+  /* Rotating Spotlight Banner */
+  .rotating-spotlight {
+    min-height: 46px !important;
+    padding: 8px 0 !important;
+  }
+
+  .rotating-spotlight-inner {
+    gap: 10px !important;
+    padding: 0 12px !important;
+  }
+
+  .rotating-spotlight-png {
+    max-height: 24px !important;
+    max-width: 110px !important;
+  }
+
+  .rotating-spotlight-text {
+    font-size: 0.63rem !important;
+    letter-spacing: 0.12em !important;
+    line-height: 1.35 !important;
+  }
+
+  /* 4. Mobile Music Video Spotlight (Unobstructed 16:9 Stage + Snap Carousel) */
+  .mv-cinema-stage {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    min-height: 0 !important;
+    height: auto !important;
+    aspect-ratio: auto !important;
+    background: #070707 !important;
+  }
+
+  .mv-bg-player-slot:not(.is-floating-mini) {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    overflow: hidden !important;
+    background: #000000 !important;
+    flex-shrink: 0 !important;
+  }
+
+  .mv-bg-player-slot:not(.is-floating-mini) iframe {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    width: 102% !important;
+    height: 102% !important;
+    min-width: 102% !important;
+    min-height: 102% !important;
+    transform: translate(-50%, -50%) !important;
+  }
+
+  .mv-cinema-scrim {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    background: rgba(0, 0, 0, 0.12) !important;
+    z-index: 2 !important;
+  }
+
+  .mv-frame-header,
+  .mv-frame-header.is-hidden {
+    position: relative !important;
+    z-index: 3 !important;
+    opacity: 1 !important;
+    transform: none !important;
+    padding: 14px 14px 10px !important;
+    pointer-events: auto !important;
+    background: #070707 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px 12px !important;
+  }
+
+  #mvSpotlightArtist {
+    width: 100% !important;
+    font-size: 0.72rem !important;
+    margin-bottom: -4px !important;
+  }
+
+  .mv-frame-title {
+    font-size: clamp(1.04rem, 4.8vw, 1.32rem) !important;
+    margin-top: 0 !important;
+    flex: 1 1 170px !important;
+    min-width: 0 !important;
+  }
+
+  .mv-watch-pill {
+    margin-top: 0 !important;
+    padding: 7px 13px !important;
+    font-size: 0.62rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  .mv-inframe-dock,
+  .mv-inframe-dock.is-compact {
+    position: relative !important;
+    z-index: 3 !important;
+    opacity: 1 !important;
+    transform: none !important;
+    padding: 2px 14px 16px !important;
+    pointer-events: auto !important;
+    background: #070707 !important;
+  }
+
+  .mv-dock-grid {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+    overflow-x: auto !important;
+    padding-bottom: 4px !important;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .mv-dock-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mv-dock-grid .mv-card {
+    flex: 0 0 158px !important;
+    width: 158px !important;
+    height: auto !important;
+    border-radius: 10px !important;
+    scroll-snap-align: start;
+    overflow: hidden !important;
+  }
+
+  .mv-dock-grid .mv-thumb {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+  }
+
+  .mv-dock-grid .mv-card-inframe {
+    display: flex !important;
+    padding: 14px 8px 7px !important;
+  }
+
+  .mv-bg-player-slot.is-floating-mini {
+    width: 168px !important;
+    height: 95px !important;
+    right: 12px !important;
+    left: auto !important;
+    bottom: 72px !important;
+    border-radius: 10px !important;
+  }
+
+  /* 5. Mobile 2-Column Phantom Cards (Fresh Releases & Official Artists) */
+  #homeReleasesGrid,
+  .releases-grid,
+  #homeArtistsGrid,
+  .artists-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    width: 100% !important;
+  }
+
+  .uiv-phantom-card {
+    padding: 4px !important;
+    min-width: 0 !important;
+  }
+
+  .uiv-ptrig {
+    display: none !important;
+  }
+
+  .uiv-shard-layer {
+    inset: -3px !important;
+  }
+
+  .uiv-layer-3 {
+    border-width: 2px !important;
+  }
+
+  .uiv-heist-content {
+    padding: 9px !important;
+    min-width: 0 !important;
+  }
+
+  .uiv-heist-head {
+    margin-bottom: 6px !important;
+    gap: 4px !important;
+  }
+
+  .uiv-heist-meta {
+    font-size: 0.52rem !important;
+    letter-spacing: 0.05em !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    min-width: 0 !important;
+  }
+
+  .uiv-card-socket {
+    width: 24px !important;
+    height: 17px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .uiv-mask-icon,
+  .uiv-star-icon {
+    width: 11px !important;
+    height: 11px !important;
+  }
+
+  .uiv-phantom-card .release-art,
+  .uiv-phantom-card .artist-photo {
+    border-width: 2px !important;
+    box-shadow: 2px 2px 0 #000000 !important;
+    margin-bottom: 7px !important;
+  }
+
+  .uiv-phantom-card .release-art .play-overlay {
+    opacity: 1 !important;
+    background: linear-gradient(180deg, transparent 58%, rgba(0, 0, 0, 0.44) 100%) !important;
+    align-items: flex-end !important;
+    justify-content: flex-end !important;
+    padding: 6px !important;
+  }
+
+  .uiv-phantom-card .play-circle {
+    width: 30px !important;
+    height: 30px !important;
+    font-size: 0.72rem !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45) !important;
+  }
+
+  .uiv-phantom-card .release-division-badge {
+    display: inline-block !important;
+    align-self: flex-start !important;
+    font-size: 0.45rem !important;
+    padding: 2px 5px !important;
+    margin-bottom: 4px !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .uiv-phantom-card .release-artist {
+    font-size: 0.6rem !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .uiv-phantom-card .release-name,
+  .uiv-phantom-card .artist-name {
+    font-size: 0.82rem !important;
+    line-height: 1.18 !important;
+    margin-top: 3px !important;
+    margin-bottom: 0 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    word-break: break-word !important;
+  }
+
+  .uiv-phantom-card .artist-role {
+    font-size: 0.54rem !important;
+    gap: 4px !important;
+    flex-wrap: wrap !important;
+    margin-top: 4px !important;
+  }
+
+  /* 6. Mobile Buttons, Horizontal Filter Rails, Demo Banner, About, Contact & Footer */
+  .btn-17,
+  .btn-53 {
+    max-width: 100% !important;
+    padding: 0.76rem 1.15rem !important;
+    font-size: 0.7rem !important;
+  }
+
+  .btn-17 .btn-17-text {
+    white-space: normal !important;
+    line-height: 1.2 !important;
+    text-align: center !important;
+  }
+
+  .btn-53 .btn-53-original {
+    padding: 0 10px !important;
+    font-size: 0.68rem !important;
+    white-space: normal !important;
+    line-height: 1.15 !important;
+    text-align: center !important;
+  }
+
+  .btn-53.btn-sm {
+    padding: 0.56rem 1rem !important;
+    font-size: 0.64rem !important;
+  }
+
+  .filter-bar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    max-width: 100% !important;
+    gap: 6px !important;
+    padding-bottom: 4px !important;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-chip {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    padding: 7px 13px !important;
+    font-size: 0.64rem !important;
+  }
+
+  .demo-banner {
+    padding: 30px 0 !important;
+  }
+
+  .demo-banner-inner {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    text-align: left !important;
+    gap: 16px !important;
+  }
+
+  .demo-banner-logo img {
+    width: 58px !important;
+    height: 58px !important;
+  }
+
+  .demo-banner .btn-17,
+  .demo-banner .btn-53 {
+    width: 100% !important;
+  }
+
+  .about-grid,
+  .division-split {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .stats-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .division-card {
+    padding: 20px 16px !important;
+  }
+
+  .contact-minimal-card {
+    padding: 30px 16px !important;
+  }
+
+  .contact-email-display {
+    font-size: clamp(0.98rem, 5.2vw, 1.48rem) !important;
+    word-break: break-all !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .site-footer {
+    padding: 38px 0 28px !important;
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 22px 16px !important;
+    padding-bottom: 26px !important;
+  }
+
+  .footer-grid > .footer-col:first-child {
+    grid-column: 1 / -1 !important;
+  }
+
+  .footer-bottom {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    text-align: left !important;
+  }
+
+  /* 7. Mobile Forms, Modals, Sticky Bottom Player, Admin Console & Artist Hub */
+  .portal-shell {
+    padding: 20px 0 72px !important;
+  }
+
+  .portal-topbar {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+
+  .form-card {
+    padding: 18px 14px !important;
+    border-radius: 12px !important;
+  }
+
+  .field-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .field label {
+    flex-wrap: wrap !important;
+    font-size: 0.64rem !important;
+  }
+
+  .input,
+  .select,
+  .textarea,
+  #loginModal .input {
+    font-size: 16px !important;
+    max-width: 100% !important;
+  }
+
+  #panel-release-form .check-grid,
+  .check-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+
+  .check-card {
+    padding: 9px 10px !important;
+    font-size: 0.74rem !important;
+    min-width: 0 !important;
+    word-break: break-word !important;
+  }
+
+  .dropzone {
+    padding: 18px 12px !important;
+  }
+
+  .modal-backdrop {
+    padding: 12px !important;
+  }
+
+  .modal-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 88dvh !important;
+    padding: 20px 16px !important;
+  }
+
+  #loginModal .modal-panel {
+    max-width: 100% !important;
+    padding: 22px 18px !important;
+    box-shadow: 5px 5px 0 #ffffff, -4px -4px 0 #2a2a2a !important;
+  }
+
+  #modalBody [style*="grid-template-columns:176px 1fr"],
+  #modalBody [style*="grid-template-columns:126px 1fr"] {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  #modalBody iframe {
+    height: 66dvh !important;
+    min-height: 340px !important;
+  }
+
+  /* Sticky Bottom Audio Bar */
+  .player-bar {
+    height: 62px !important;
+    padding: 0 !important;
+  }
+
+  .player-inner {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    height: 62px !important;
+  }
+
+  .player-track {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 9px !important;
+  }
+
+  .vinyl-disc {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  .player-center.player-hide-sm {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    gap: 6px !important;
+  }
+
+  #playerToggleBtn {
+    min-width: 74px !important;
+    padding: 6px 10px !important;
+    font-size: 0.62rem !important;
+  }
+
+  #playerEq,
+  #playerScrubberWrap,
+  #playerStatusText {
+    display: none !important;
+  }
+
+  #playerBar .player-inner > div:last-child {
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+  }
+
+  #playerBar .player-inner > div:last-child > div:first-child {
+    display: none !important;
+  }
+
+  #playerStreamBtn {
+    padding: 6px 9px !important;
+    font-size: 0.6rem !important;
+  }
+
+  #playerCloseBtn {
+    padding: 6px 9px !important;
+    min-width: 30px !important;
+  }
+
+  /* Admin Console & Artist Hub Responsive Cards */
+  .admin-kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .admin-kpi {
+    padding: 14px 12px !important;
+  }
+
+  .admin-kpi .num {
+    font-size: 1.55rem !important;
+  }
+
+  #cmsReleasesList [style*="grid-template-columns"],
+  #cmsArtistsList [style*="grid-template-columns"],
+  #cmsSlidesList [style*="grid-template-columns"],
+  #cmsPlayerTracksList [style*="grid-template-columns"],
+  #adminReleasesList [style*="grid-template-columns"],
+  #adminDemosList [style*="grid-template-columns"],
+  #catalogMyReleasesList [style*="grid-template-columns"],
+  #htab-mv [style*="grid-template-columns:120px 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-region {
+    font-size: 0.5rem !important;
+  }
+
+  #homeReleasesGrid,
+  .releases-grid,
+  #homeArtistsGrid,
+  .artists-grid {
+    gap: 10px !important;
+  }
+
+  .uiv-heist-content {
+    padding: 7px !important;
+  }
+
+  .uiv-phantom-card .release-name,
+  .uiv-phantom-card .artist-name {
+    font-size: 0.76rem !important;
+  }
+
+  #playerStreamBtn {
+    display: none !important;
+  }
+}
+
+@media (max-width: 360px) {
+  #panel-release-form .check-grid,
+  .check-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

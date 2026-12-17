@@ -564,8 +564,29 @@
     switchTab(t, false, true);
   });
 
-  document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+  document.getElementById('mobileMenuBtn').addEventListener('click', e => {
+    e.stopPropagation();
     document.getElementById('mainNavTabs').classList.toggle('open');
+  });
+
+  document.addEventListener('click', e => {
+    const navTabs = document.getElementById('mainNavTabs');
+    if (navTabs && navTabs.classList.contains('open')) {
+      if (!e.target.closest('#mainNavTabs') && !e.target.closest('#mobileMenuBtn')) {
+        navTabs.classList.remove('open');
+      }
+    }
+    if (window.innerWidth <= 768 && vpState.listOpen && !e.target.closest('#uivVinylPlayer')) {
+      vpState.listOpen = false;
+      syncVinylPlayerUI();
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      const navTabs = document.getElementById('mainNavTabs');
+      if (navTabs) navTabs.classList.remove('open');
+    }
   });
 
   function syncBtn53Letters(root = document) {
@@ -863,6 +884,18 @@
   vinylAudio.addEventListener('play', () => { vpState.playing = true; syncVinylPlayerUI(); });
   vinylAudio.addEventListener('pause', () => { vpState.playing = false; syncVinylPlayerUI(); });
 
+  function syncHeroSpotlightPlacement() {
+    const box = document.getElementById('heroSpotlightBox');
+    if (!box) return;
+    if (window.innerWidth > 768) {
+      if (box.parentElement !== document.body) document.body.appendChild(box);
+    } else {
+      const heroGrid = document.querySelector('.hero-grid');
+      if (heroGrid && box.parentElement !== heroGrid) heroGrid.appendChild(box);
+    }
+  }
+  window.addEventListener('resize', syncHeroSpotlightPlacement, { passive: true });
+
   function renderHeroSpotlight() {
     const box = document.getElementById('heroSpotlightBox');
     if (!box) return;
@@ -872,7 +905,7 @@
       return;
     }
     if (vpState.index >= tracks.length) vpState.index = 0;
-    if (window.innerWidth > 768 && box.parentElement !== document.body) document.body.appendChild(box);
+    syncHeroSpotlightPlacement();
     box.innerHTML = `
       <!-- From Uiverse.io by hoshikawamaki - https://uiverse.io/hoshikawamaki/pretty-panther-5
            MIT License, Copyright (c) hoshikawamaki (Haruhi Yunona) -->
