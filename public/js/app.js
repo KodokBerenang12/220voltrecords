@@ -443,6 +443,8 @@
       btn.classList.toggle('active', btn.dataset.tab === tabName);
     });
     document.getElementById('mainNavTabs').classList.remove('open');
+    const mobBtn = document.getElementById('mobileMenuBtn');
+    if (mobBtn) mobBtn.classList.remove('is-open');
     syncNavGlider();
     syncFloatingMvMiniPlayer();
 
@@ -566,7 +568,9 @@
 
   document.getElementById('mobileMenuBtn').addEventListener('click', e => {
     e.stopPropagation();
-    document.getElementById('mainNavTabs').classList.toggle('open');
+    const navTabs = document.getElementById('mainNavTabs');
+    const isOpen = navTabs.classList.toggle('open');
+    document.getElementById('mobileMenuBtn').classList.toggle('is-open', isOpen);
   });
 
   document.addEventListener('click', e => {
@@ -574,11 +578,9 @@
     if (navTabs && navTabs.classList.contains('open')) {
       if (!e.target.closest('#mainNavTabs') && !e.target.closest('#mobileMenuBtn')) {
         navTabs.classList.remove('open');
+        const mobBtn = document.getElementById('mobileMenuBtn');
+        if (mobBtn) mobBtn.classList.remove('is-open');
       }
-    }
-    if (window.innerWidth <= 768 && vpState.listOpen && !e.target.closest('#uivVinylPlayer')) {
-      vpState.listOpen = false;
-      syncVinylPlayerUI();
     }
   });
 
@@ -586,6 +588,8 @@
     if (e.key === 'Escape') {
       const navTabs = document.getElementById('mainNavTabs');
       if (navTabs) navTabs.classList.remove('open');
+      const mobBtn = document.getElementById('mobileMenuBtn');
+      if (mobBtn) mobBtn.classList.remove('is-open');
     }
   });
 
@@ -890,6 +894,11 @@
     if (window.innerWidth > 768) {
       if (box.parentElement !== document.body) document.body.appendChild(box);
     } else {
+      if (vpState.playing) {
+        vinylAudio.pause();
+        vpState.playing = false;
+        syncVinylPlayerUI();
+      }
       const heroGrid = document.querySelector('.hero-grid');
       if (heroGrid && box.parentElement !== heroGrid) heroGrid.appendChild(box);
     }

@@ -4695,7 +4695,11 @@ html.light-mode .mv-thumb::after {
    MOBILE & PHONE OPTIMIZATION SUITE (<= 768px ONLY — ZERO DESKTOP CHANGES)
    ========================================================================== */
 @media (max-width: 768px) {
-  /* 1. Strict Viewport Fit & Zero Horizontal Overflow */
+  :root {
+    --nav-h: 58px;
+  }
+
+  /* 1. Strict Viewport Fit, Airy Mobile Spacing & Zero Horizontal Overflow */
   html,
   body {
     max-width: 100%;
@@ -4713,19 +4717,19 @@ html.light-mode .mv-thumb::after {
   .container {
     width: 100% !important;
     max-width: 100% !important;
-    padding-left: 14px !important;
-    padding-right: 14px !important;
+    padding-left: 18px !important;
+    padding-right: 18px !important;
   }
 
   .section {
-    padding: 38px 0 !important;
+    padding: 46px 0 !important;
   }
 
   .section-head {
     flex-direction: column !important;
     align-items: flex-start !important;
-    gap: 12px !important;
-    margin-bottom: 20px !important;
+    gap: 14px !important;
+    margin-bottom: 24px !important;
   }
 
   .section-eyebrow {
@@ -4734,14 +4738,19 @@ html.light-mode .mv-thumb::after {
   }
 
   .section-title {
-    font-size: clamp(1.62rem, 7.2vw, 2.2rem) !important;
+    font-size: clamp(1.65rem, 7.2vw, 2.2rem) !important;
     line-height: 1.05 !important;
     word-break: break-word;
   }
 
-  /* 2. Mobile Sticky Header, Theme Switch, Account Orb & Slide-Out Drawer */
+  /* 2. Mobile Sticky Header (Exact 58px Flush Height) & Compact Floating Menu */
   .site-header {
     height: auto !important;
+    min-height: 58px !important;
+  }
+
+  .site-header:not(:has(#hubTabs)) {
+    height: 58px !important;
     min-height: 58px !important;
   }
 
@@ -4750,6 +4759,12 @@ html.light-mode .mv-thumb::after {
     min-height: 58px !important;
     gap: 8px !important;
     flex-wrap: wrap !important;
+  }
+
+  .site-header:not(:has(#hubTabs)) .nav-inner {
+    height: 58px !important;
+    min-height: 58px !important;
+    flex-wrap: nowrap !important;
   }
 
   .brand-logo {
@@ -4766,7 +4781,7 @@ html.light-mode .mv-thumb::after {
 
   .brand-region {
     display: block !important;
-    font-size: 0.55rem !important;
+    font-size: 0.54rem !important;
     line-height: 1.15 !important;
     letter-spacing: 0.08em !important;
   }
@@ -4809,33 +4824,68 @@ html.light-mode .mv-thumb::after {
     flex-shrink: 0;
   }
 
+  .mobile-toggle.is-open span:nth-child(1) {
+    transform: translateY(5.5px) rotate(45deg) !important;
+  }
+
+  .mobile-toggle.is-open span:nth-child(2) {
+    opacity: 0 !important;
+  }
+
+  .mobile-toggle.is-open span:nth-child(3) {
+    transform: translateY(-5.5px) rotate(-45deg) !important;
+  }
+
+  /* Compact Top-Right Floating Popup Menu (100% Hidden Off-Screen When Closed) */
   #mainNavTabs {
-    top: 58px !important;
-    width: min(84vw, 308px) !important;
-    height: calc(100dvh - 58px) !important;
-    padding: 18px 14px 32px !important;
-    background: rgba(8, 8, 8, 0.96) !important;
+    position: fixed !important;
+    top: 64px !important;
+    right: 14px !important;
+    left: auto !important;
+    bottom: auto !important;
+    width: 214px !important;
+    height: auto !important;
+    max-height: calc(100dvh - 78px) !important;
+    padding: 8px !important;
+    border-radius: 16px !important;
+    background: rgba(12, 12, 12, 0.98) !important;
     backdrop-filter: blur(22px) saturate(160%) !important;
     -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
-    border-left: 1px solid var(--line-strong) !important;
-    box-shadow: -16px 0 40px rgba(0, 0, 0, 0.75) !important;
-    gap: 4px !important;
+    border: 1px solid var(--line-strong) !important;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.78) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
     overflow-y: auto !important;
+    z-index: 620 !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translate3d(0, -10px, 0) scale(0.95) !important;
+    transition: opacity 0.2s ease, transform 0.22s var(--ease-out), visibility 0.2s !important;
+  }
+
+  #mainNavTabs.open {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translate3d(0, 0, 0) scale(1) !important;
   }
 
   #mainNavTabs .nav-tab {
     width: 100% !important;
     height: auto !important;
     justify-content: flex-start !important;
-    padding: 13px 14px !important;
+    padding: 10px 13px !important;
     border-radius: 10px !important;
-    font-size: 0.76rem !important;
-    letter-spacing: 0.12em !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    font-size: 0.72rem !important;
+    letter-spacing: 0.11em !important;
+    border-bottom: none !important;
   }
 
   #mainNavTabs .nav-tab.active {
-    background: rgba(255, 255, 255, 0.11) !important;
+    background: var(--white) !important;
+    color: var(--black) !important;
   }
 
   /* Artist Hub Top Navigation Pill Bar (No Hamburger Needed) */
@@ -4843,12 +4893,13 @@ html.light-mode .mv-thumb::after {
     position: static !important;
     transform: none !important;
     opacity: 1 !important;
+    visibility: visible !important;
     pointer-events: auto !important;
     order: 3;
-    width: calc(100% + 28px) !important;
+    width: calc(100% + 36px) !important;
     height: auto !important;
-    margin: 0 -14px !important;
-    padding: 8px 14px 10px !important;
+    margin: 0 -18px !important;
+    padding: 8px 18px 10px !important;
     flex-direction: row !important;
     align-items: center !important;
     gap: 6px !important;
@@ -4884,31 +4935,36 @@ html.light-mode .mv-thumb::after {
     border-color: var(--white) !important;
   }
 
-  /* 3. Mobile Hero & Always-Expanded Touch Vinyl Media Player */
+  /* 3. Clean Airy Mobile Hero (Vinyl Mini Music Player Hidden on Mobile) */
+  #heroSpotlightBox,
+  #uivVinylPlayer {
+    display: none !important;
+  }
+
   .hero {
-    min-height: auto !important;
-    padding: 26px 0 30px !important;
-    align-items: flex-start !important;
+    min-height: 52svh !important;
+    padding: 40px 0 42px !important;
+    align-items: center !important;
   }
 
   .hero-content {
     width: 100% !important;
-    padding-top: 4px !important;
-    padding-bottom: 4px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
   }
 
   .hero-grid {
     display: flex !important;
     flex-direction: column !important;
-    gap: 20px !important;
+    gap: 18px !important;
     width: 100% !important;
   }
 
   .hero-title {
-    font-size: clamp(2.02rem, 9.2vw, 2.85rem) !important;
-    line-height: 0.98 !important;
+    font-size: clamp(2.05rem, 9.2vw, 2.85rem) !important;
+    line-height: 1.02 !important;
     -webkit-text-stroke: 1.15px #000000 !important;
-    margin-bottom: 12px !important;
+    margin-bottom: 14px !important;
     word-break: break-word;
   }
 
@@ -4921,16 +4977,16 @@ html.light-mode .mv-thumb::after {
   }
 
   .hero-sub {
-    font-size: 0.84rem !important;
-    line-height: 1.55 !important;
-    margin-bottom: 18px !important;
+    font-size: 0.86rem !important;
+    line-height: 1.62 !important;
+    margin-bottom: 22px !important;
     max-width: 100% !important;
   }
 
   .hero-ctas {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 10px !important;
+    gap: 12px !important;
     width: 100% !important;
   }
 
@@ -4938,158 +4994,43 @@ html.light-mode .mv-thumb::after {
   .hero-ctas .btn-53 {
     width: 100% !important;
     min-width: 0 !important;
-    padding: 0.78rem 0.55rem !important;
-    font-size: 0.65rem !important;
+    padding: 0.82rem 0.6rem !important;
+    font-size: 0.66rem !important;
   }
 
   #heroArtistPortalBtn {
     grid-column: 1 / -1 !important;
   }
 
-  #heroSpotlightBox {
-    position: relative !important;
-    right: auto !important;
+  /* Rotating Spotlight Banner — Flush Against 58px Sticky Header (Zero Top Gap) */
+  .rotating-spotlight,
+  body:has(.player-bar.active) .rotating-spotlight {
+    position: sticky !important;
+    top: 57px !important;
     bottom: auto !important;
-    left: auto !important;
-    top: auto !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    margin-top: 4px !important;
-    display: flex !important;
-    justify-content: center !important;
-    z-index: 20 !important;
-  }
-
-  .uiv-vp-wrap {
-    width: 100% !important;
-    max-width: 336px !important;
-    margin: 0 auto !important;
-  }
-
-  .uiv-vp-top-disc {
-    display: none !important;
-    height: 0 !important;
-    margin: 0 !important;
-  }
-
-  .uiv-vp-card,
-  .uiv-vp-wrap:hover .uiv-vp-card,
-  .uiv-vp-wrap.is-open .uiv-vp-card {
-    width: 100% !important;
-    height: 146px !important;
-    border-radius: 16px !important;
-  }
-
-  .uiv-vp-header,
-  .uiv-vp-wrap:hover .uiv-vp-header,
-  .uiv-vp-wrap.is-open .uiv-vp-header {
-    height: 70px !important;
-    align-items: center !important;
-  }
-
-  .uiv-vp-mini-disc,
-  .uiv-vp-wrap:hover .uiv-vp-mini-disc,
-  .uiv-vp-wrap.is-open .uiv-vp-mini-disc {
-    opacity: 1 !important;
-    width: 74px !important;
-    height: 74px !important;
-    top: -10px !important;
-    left: -6px !important;
-  }
-
-  .uiv-vp-mini-disc svg {
-    width: 74px !important;
-    height: 74px !important;
-    border-width: 3px !important;
-  }
-
-  .uiv-vp-mini-hole {
-    width: 18px !important;
-    height: 18px !important;
-    border-width: 3px !important;
-    top: 28px !important;
-    left: 28px !important;
-  }
-
-  .uiv-vp-meta,
-  .uiv-vp-wrap:hover .uiv-vp-meta,
-  .uiv-vp-wrap.is-open .uiv-vp-meta {
-    margin-left: -2px !important;
-    padding: 4px 12px 0 6px !important;
-    text-align: left !important;
-    min-width: 0 !important;
-  }
-
-  .uiv-vp-title {
-    font-size: 0.9rem !important;
-  }
-
-  .uiv-vp-artist {
-    font-size: 0.73rem !important;
-  }
-
-  .uiv-vp-progress-row,
-  .uiv-vp-wrap:hover .uiv-vp-progress-row,
-  .uiv-vp-wrap.is-open .uiv-vp-progress-row {
-    margin: 0 12px !important;
-    min-height: 18px !important;
-  }
-
-  .uiv-vp-time,
-  .uiv-vp-wrap:hover .uiv-vp-time,
-  .uiv-vp-wrap.is-open .uiv-vp-time {
-    display: inline-block !important;
-    font-size: 0.68rem !important;
-    padding: 0 7px !important;
-  }
-
-  .uiv-vp-range,
-  .uiv-vp-wrap:hover .uiv-vp-range,
-  .uiv-vp-wrap.is-open .uiv-vp-range {
-    width: 100% !important;
-  }
-
-  .uiv-vp-controls {
-    gap: 10px !important;
-    margin: 0 10px !important;
-  }
-
-  .uiv-vp-ctrl-btn.is-secondary,
-  .uiv-vp-wrap:hover .uiv-vp-ctrl-btn.is-secondary,
-  .uiv-vp-wrap.is-open .uiv-vp-ctrl-btn.is-secondary {
-    width: 34px !important;
-  }
-
-  .uiv-vp-playlist {
-    width: 100% !important;
-    left: 0 !important;
-    right: 0 !important;
-    max-height: 196px !important;
-  }
-
-  /* Rotating Spotlight Banner */
-  .rotating-spotlight {
-    min-height: 46px !important;
-    padding: 8px 0 !important;
+    margin-top: 0 !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 !important;
   }
 
   .rotating-spotlight-inner {
     gap: 10px !important;
-    padding: 0 12px !important;
+    padding: 0 14px !important;
   }
 
   .rotating-spotlight-png {
-    max-height: 24px !important;
+    max-height: 22px !important;
     max-width: 110px !important;
   }
 
   .rotating-spotlight-text {
-    font-size: 0.63rem !important;
+    font-size: 0.62rem !important;
     letter-spacing: 0.12em !important;
-    line-height: 1.35 !important;
+    line-height: 1.2 !important;
   }
 
-  /* 4. Mobile Music Video Spotlight (Unobstructed 16:9 Stage + Snap Carousel) */
+  /* 4. Mobile Music Video Spotlight (Unobstructed 16:9 Stage + Light Mode Contrast) */
   .mv-cinema-stage {
     display: flex !important;
     flex-direction: column !important;
@@ -5097,7 +5038,7 @@ html.light-mode .mv-thumb::after {
     min-height: 0 !important;
     height: auto !important;
     aspect-ratio: auto !important;
-    background: #070707 !important;
+    background: #050505 !important;
   }
 
   .mv-bg-player-slot:not(.is-floating-mini) {
@@ -5141,9 +5082,9 @@ html.light-mode .mv-thumb::after {
     z-index: 3 !important;
     opacity: 1 !important;
     transform: none !important;
-    padding: 14px 14px 10px !important;
+    padding: 18px 18px 12px !important;
     pointer-events: auto !important;
-    background: #070707 !important;
+    background: #050505 !important;
     display: flex !important;
     flex-wrap: wrap !important;
     align-items: center !important;
@@ -5153,12 +5094,12 @@ html.light-mode .mv-thumb::after {
 
   #mvSpotlightArtist {
     width: 100% !important;
-    font-size: 0.72rem !important;
-    margin-bottom: -4px !important;
+    font-size: 0.74rem !important;
+    margin-bottom: -2px !important;
   }
 
   .mv-frame-title {
-    font-size: clamp(1.04rem, 4.8vw, 1.32rem) !important;
+    font-size: clamp(1.08rem, 4.8vw, 1.36rem) !important;
     margin-top: 0 !important;
     flex: 1 1 170px !important;
     min-width: 0 !important;
@@ -5166,7 +5107,7 @@ html.light-mode .mv-thumb::after {
 
   .mv-watch-pill {
     margin-top: 0 !important;
-    padding: 7px 13px !important;
+    padding: 8px 14px !important;
     font-size: 0.62rem !important;
     flex-shrink: 0 !important;
   }
@@ -5177,15 +5118,43 @@ html.light-mode .mv-thumb::after {
     z-index: 3 !important;
     opacity: 1 !important;
     transform: none !important;
-    padding: 2px 14px 16px !important;
+    padding: 2px 18px 20px !important;
     pointer-events: auto !important;
-    background: #070707 !important;
+    background: #050505 !important;
+  }
+
+  /* Light Mode Contrast Fix for Below-Video Mobile MV Texts (html.light-mode uses invert(1)) */
+  html.light-mode .mv-cinema-stage,
+  html.light-mode .mv-frame-header,
+  html.light-mode .mv-inframe-dock {
+    background: #050505 !important;
+  }
+
+  html.light-mode .mv-frame-header,
+  html.light-mode .mv-frame-title {
+    color: #f5f5f5 !important;
+    text-shadow: none !important;
+  }
+
+  html.light-mode #mvSpotlightArtist,
+  html.light-mode .mv-inframe-dock > .mono {
+    color: #a8a8b3 !important;
+    text-shadow: none !important;
+  }
+
+  html.light-mode .mv-watch-pill,
+  html.light-mode .mv-watch-pill * {
+    background: #e6e6e6 !important;
+    color: #0a0a0a !important;
+    border: 1.5px solid #cccccc !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
   }
 
   .mv-dock-grid {
     display: flex !important;
     flex-wrap: nowrap !important;
-    gap: 10px !important;
+    gap: 12px !important;
     overflow-x: auto !important;
     padding-bottom: 4px !important;
     scroll-snap-type: x mandatory;
@@ -5198,8 +5167,8 @@ html.light-mode .mv-thumb::after {
   }
 
   .mv-dock-grid .mv-card {
-    flex: 0 0 158px !important;
-    width: 158px !important;
+    flex: 0 0 162px !important;
+    width: 162px !important;
     height: auto !important;
     border-radius: 10px !important;
     scroll-snap-align: start;
@@ -5218,8 +5187,8 @@ html.light-mode .mv-thumb::after {
   }
 
   .mv-bg-player-slot.is-floating-mini {
-    width: 168px !important;
-    height: 95px !important;
+    width: 156px !important;
+    height: 88px !important;
     right: 12px !important;
     left: auto !important;
     bottom: 72px !important;
@@ -5233,7 +5202,7 @@ html.light-mode .mv-thumb::after {
   .artists-grid {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 14px !important;
+    gap: 16px !important;
     width: 100% !important;
   }
 
