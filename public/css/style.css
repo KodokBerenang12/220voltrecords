@@ -3463,16 +3463,38 @@ html.light-mode .artist-card:hover .artist-photo img {
 
 html.light-mode .hero-bg::after {
   background:
-    linear-gradient(180deg, rgba(5,5,5,0.06) 0%, rgba(5,5,5,0.02) 55%, rgba(5,5,5,0.68) 100%),
-    linear-gradient(90deg, rgba(5,5,5,0.38) 0%, rgba(5,5,5,0.05) 60%, rgba(5,5,5,0.18) 100%);
+    linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.22) 45%, rgba(255,255,255,0.78) 100%),
+    linear-gradient(90deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.25) 65%, rgba(255,255,255,0.5) 100%);
+}
+
+html.light-mode .hero-title,
+html.light-mode .hero-sub {
+  color: #050505;
+}
+
+html.light-mode .hero-title .stroke-text {
+  color: #ffffff;
+  -webkit-text-stroke: 2px #050505;
 }
 
 html.light-mode .mv-cinema-scrim {
-  background: rgba(5, 5, 5, 0.18);
+  background: rgba(255, 255, 255, 0.52);
+}
+
+html.light-mode .mv-frame-header,
+html.light-mode .mv-frame-title,
+html.light-mode .mv-frame-header .section-eyebrow,
+html.light-mode .mv-more-bar .mono {
+  color: #050505 !important;
 }
 
 html.light-mode .mv-thumb::after {
-  background: linear-gradient(180deg, transparent 55%, rgba(5, 5, 5, 0.75) 100%);
+  background: linear-gradient(180deg, transparent 35%, rgba(255, 255, 255, 0.88) 100%);
+}
+
+html.light-mode .mv-card-inframe,
+html.light-mode .mv-card-inframe * {
+  color: #050505 !important;
 }
 
 .theme-switch-slot {
