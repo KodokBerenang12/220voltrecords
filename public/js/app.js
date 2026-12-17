@@ -2963,18 +2963,20 @@
       SITE.artists.map(a => `<option value="${esc(a.id)}">${esc(a.name)} (${esc(a.division)})</option>`).join('');
 
     // CMS Releases List
-    document.getElementById('cmsReleasesList').innerHTML = SITE.releases.map(r => `
+    document.getElementById('cmsReleasesList').innerHTML = SITE.releases.map((r, idx) => `
       <div class="admin-card" style="display:grid;grid-template-columns:76px 1fr auto;gap:16px;align-items:center">
         <img src="${esc(r.cover)}" alt="${esc(r.title)}" style="width:76px;height:76px;object-fit:cover;border:1px solid var(--line)" />
         <div>
           <div class="mono" style="color:var(--gray-400);font-size:0.65rem">
-            ${esc(r.cat)} • ${esc(r.type)} • ${esc(r.division || 'Two-Twenty Volt Records')}
+            #${idx + 1} • ${esc(r.cat)} • ${esc(r.type)} • ${esc(r.division || 'Two-Twenty Volt Records')}
             ${r.featured ? ' • <strong style="color:var(--white)">★ HERO SPOTLIGHT</strong>' : ''}
             ${r.audioUrl ? ' • <strong style="color:var(--white)">♫ CUSTOM AUDIO</strong>' : ' • STUDIO BEAT'}
           </div>
           <div style="font-family:var(--font-display);font-size:1.85rem;line-height:1">${esc(r.artist)} : ${esc(r.title)}</div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn btn-outline btn-sm" data-cms-rel-move="up" data-id="${esc(r.id)}" ${idx === 0 ? 'disabled' : ''} title="Naikkan posisi" style="padding:6px 10px">↑</button>
+          <button type="button" class="btn btn-outline btn-sm" data-cms-rel-move="down" data-id="${esc(r.id)}" ${idx === SITE.releases.length - 1 ? 'disabled' : ''} title="Turunkan posisi" style="padding:6px 10px">↓</button>
           <button type="button" class="btn btn-outline btn-sm" data-cms-rel-edit="${esc(r.id)}">EDIT</button>
           <button type="button" class="btn btn-outline btn-sm" data-cms-rel-del="${esc(r.id)}">HAPUS</button>
         </div>
@@ -2982,18 +2984,20 @@
     `).join('');
 
     // CMS Artists List
-    document.getElementById('cmsArtistsList').innerHTML = SITE.artists.map(a => `
+    document.getElementById('cmsArtistsList').innerHTML = SITE.artists.map((a, idx) => `
       <div class="admin-card" style="display:grid;grid-template-columns:68px 1fr auto;gap:16px;align-items:center">
         <img src="${esc(a.photo)}" alt="${esc(a.name)}" style="width:68px;height:84px;object-fit:cover;border:1px solid var(--line)" />
         <div>
           <div class="mono" style="color:var(--gray-400);font-size:0.65rem">
-            ${esc(a.division || 'Two-Twenty Volt Records')} • ${esc(a.role)}
+            #${idx + 1} • ${esc(a.division || 'Two-Twenty Volt Records')} • ${esc(a.role)}
             ${a.audioUrl ? ' • <strong style="color:var(--white)">♫ AUDIO SAMPLE</strong>' : ''}
           </div>
           <div style="font-family:var(--font-display);font-size:1.95rem;line-height:1">${esc(a.name)}</div>
           <div class="mono" style="color:var(--gray-500);font-size:0.64rem">${esc(a.ig || '')}</div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn btn-outline btn-sm" data-cms-art-move="up" data-id="${esc(a.id)}" ${idx === 0 ? 'disabled' : ''} title="Naikkan posisi" style="padding:6px 10px">↑</button>
+          <button type="button" class="btn btn-outline btn-sm" data-cms-art-move="down" data-id="${esc(a.id)}" ${idx === SITE.artists.length - 1 ? 'disabled' : ''} title="Turunkan posisi" style="padding:6px 10px">↓</button>
           <button type="button" class="btn btn-outline btn-sm" data-cms-art-edit="${esc(a.id)}">EDIT</button>
           <button type="button" class="btn btn-outline btn-sm" data-cms-art-del="${esc(a.id)}">HAPUS</button>
         </div>
@@ -3310,6 +3314,17 @@
   document.getElementById('cmsRelResetBtn').addEventListener('click', resetCmsReleaseForm);
 
   document.getElementById('cmsReleasesList').addEventListener('click', async e => {
+    const mvBtn = e.target.closest('[data-cms-rel-move]');
+    if (mvBtn) {
+      mvBtn.disabled = true;
+      const res = await apiJson('/api/admin/site/reorder', {
+        type: 'releases', id: mvBtn.dataset.id, direction: mvBtn.dataset.cmsRelMove,
+      });
+      SITE = res.site;
+      renderCatalogs();
+      renderAdminCmsLists();
+      return;
+    }
     const editBtn = e.target.closest('[data-cms-rel-edit]');
     if (editBtn) {
       const r = SITE.releases.find(x => x.id === editBtn.dataset.cmsRelEdit);
@@ -3414,6 +3429,17 @@
   document.getElementById('cmsArtResetBtn').addEventListener('click', resetCmsArtistForm);
 
   document.getElementById('cmsArtistsList').addEventListener('click', async e => {
+    const mvBtn = e.target.closest('[data-cms-art-move]');
+    if (mvBtn) {
+      mvBtn.disabled = true;
+      const res = await apiJson('/api/admin/site/reorder', {
+        type: 'artists', id: mvBtn.dataset.id, direction: mvBtn.dataset.cmsArtMove,
+      });
+      SITE = res.site;
+      renderCatalogs();
+      renderAdminCmsLists();
+      return;
+    }
     const editBtn = e.target.closest('[data-cms-art-edit]');
     if (editBtn) {
       const a = SITE.artists.find(x => x.id === editBtn.dataset.cmsArtEdit);

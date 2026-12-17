@@ -1931,6 +1931,24 @@ api['POST /api/admin/site/artist/delete'] = requireAdmin(async (req, res) => {
   json(res, 200, { ok: true, site });
 });
 
+api['POST /api/admin/site/reorder'] = requireAdmin(async (req, res) => {
+  const { type, id, direction } = await readJson(req);
+  if (!['releases', 'artists'].includes(type) || !id || !['up', 'down'].includes(direction)) {
+    return json(res, 400, { error: 'Parameter reorder tidak valid.' });
+  }
+  const site = db.readSite();
+  const list = Array.isArray(site[type]) ? site[type] : [];
+  const idx = list.findIndex(x => x.id === id);
+  if (idx === -1) return json(res, 404, { error: 'Item tidak ditemukan.' });
+  const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+  if (targetIdx >= 0 && targetIdx < list.length) {
+    [list[idx], list[targetIdx]] = [list[targetIdx], list[idx]];
+    site[type] = list;
+    db.write('site', site);
+  }
+  json(res, 200, { ok: true, site });
+});
+
 // Admin CMS: Update About Tab & Label Contact Info
 api['POST /api/admin/site/about'] = requireAdmin(async (req, res) => {
   const body = await readJson(req);
