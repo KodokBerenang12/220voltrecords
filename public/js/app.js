@@ -631,13 +631,15 @@
       const endRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
 
       if (typeof document.startViewTransition === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const transition = document.startViewTransition(() => applyThemeState());
-        transition.ready.then(() => {
-          root.animate(
-            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`] },
-            { duration: 650, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
-          );
-        }).catch(() => {});
+        requestAnimationFrame(() => {
+          const transition = document.startViewTransition(() => applyThemeState());
+          transition.ready.then(() => {
+            root.animate(
+              { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`] },
+              { duration: 520, easing: 'cubic-bezier(0.25, 1, 0.5, 1)', pseudoElement: '::view-transition-new(root)' }
+            );
+          }).catch(() => {});
+        });
       } else {
         clearTimeout(themeAnimTimer);
         root.classList.add('theme-animating');
