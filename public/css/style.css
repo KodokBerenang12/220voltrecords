@@ -3420,6 +3420,20 @@ body:has(.player-bar.active) .rotating-spotlight {
 /* ==========================================================================
    LIGHT / DARK MODE INVERSION & UIVERSE 3D THEME SWITCH
    ========================================================================== */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
 html.theme-animating {
   filter: invert(0) hue-rotate(0deg);
   transition: filter 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.5s cubic-bezier(0.22, 1, 0.36, 1);
