@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ARTIST HUB â€¢ Two-Twenty Volt Records</title>
+  <title>ARTIST HUB • Two-Twenty Volt Records</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="icon" type="image/png" href="/assets/favicon.png?v=174" />
@@ -40,7 +40,7 @@
 
       <nav class="nav-tabs" id="hubTabs">
         <button type="button" class="nav-tab active" data-htab="catalog">CATALOG &amp; ANALYTICS</button>
-        <a href="/releaseform" target="_blank" rel="noreferrer" class="nav-tab">MUSIC DISTRIBUTION â†—</a>
+        <a href="/releaseform" target="_blank" rel="noreferrer" class="nav-tab">MUSIC DISTRIBUTION ↗</a>
         <button type="button" class="nav-tab" data-htab="oac">SUBMIT OAC</button>
         <button type="button" class="nav-tab" data-htab="mv">SUBMIT MV</button>
       </nav>
@@ -60,7 +60,7 @@
             </div>
           </label>
         </div>
-        <a href="/" class="top-chip">MAIN SITE â†—</a>
+        <a href="/" class="top-chip">MAIN SITE ↗</a>
       </div>
     </div>
   </header>
@@ -112,7 +112,7 @@
             <div class="field"><label>NOTES (OPTIONAL)</label><textarea class="textarea" name="notes" style="min-height:74px"></textarea></div>
             <button type="submit" class="btn-17" style="width:100%;margin-top:8px">
               <span class="btn-17-text-container">
-                <span class="btn-17-text">SUBMIT OAC REQUEST â†—</span>
+                <span class="btn-17-text">SUBMIT OAC REQUEST ↗</span>
               </span>
             </button>
           </form>
@@ -161,7 +161,7 @@
             <div class="field"><label>NOTES (OPTIONAL)</label><textarea class="textarea" name="notes" style="min-height:74px"></textarea></div>
             <button type="submit" class="btn-17" style="width:100%;margin-top:8px">
               <span class="btn-17-text-container">
-                <span class="btn-17-text">SUBMIT MUSIC VIDEO â†—</span>
+                <span class="btn-17-text">SUBMIT MUSIC VIDEO ↗</span>
               </span>
             </button>
           </form>
@@ -284,7 +284,7 @@
                     ${r.cover ? `<img src="${esc(coverUrl(r.cover))}" alt="${esc(r.releaseTitle)}" style="width:84px;height:84px;object-fit:cover;border:1px solid var(--line)" />` : `<div class="mono" style="width:84px;height:84px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:0.58rem;color:var(--gray-400);border:1px solid var(--line)">DESIGN<br/>REQUEST</div>`}
                     <div>
                       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-                        <div class="mono" style="color:var(--gray-400);font-size:0.66rem">${esc(r.code)} â€¢ ${esc(r.releaseType)} (${r.tracks} TRACKS) â€¢ ${esc(r.releaseDate)}</div>
+                        <div class="mono" style="color:var(--gray-400);font-size:0.66rem">${esc(r.code)} • ${esc(r.releaseType)} (${r.tracks} TRACKS) • ${esc(r.releaseDate)}</div>
                         <span class="status-pill ${esc(r.status)}">${esc(r.status)}</span>
                       </div>
                       <div style="font-family:var(--font-display);font-size:1.3rem;font-weight:800;line-height:1.2;margin:4px 0">${esc(r.primaryArtist)} : ${esc(r.releaseTitle)}</div>
@@ -305,7 +305,7 @@
             ? demos.map(dm => `
                 <div class="admin-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
                   <div>
-                    <div class="mono" style="color:var(--gray-400);font-size:0.65rem">${esc(dm.code)} â€¢ ${esc(dm.division)} â€¢ ${fmtDate(dm.createdAt)}</div>
+                    <div class="mono" style="color:var(--gray-400);font-size:0.65rem">${esc(dm.code)} • ${esc(dm.division)} • ${fmtDate(dm.createdAt)}</div>
                     <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;line-height:1.2;margin:4px 0">${esc(dm.artistName)} : ${esc(dm.title)}</div>
                     ${dm.adminNote ? `<div style="font-size:0.82rem;color:var(--gray-300)"><strong>A&amp;R Note:</strong> ${esc(dm.adminNote)}</div>` : ''}
                   </div>
@@ -331,7 +331,7 @@
                   <div>
                     <div class="mono" style="color:var(--gray-400);font-size:0.65rem">${fmtDate(o.createdAt)}</div>
                     <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;line-height:1.2;margin:4px 0">${esc(o.artistName)}</div>
-                    <div class="mono" style="font-size:0.66rem;color:var(--gray-300)">Channel: ${esc(o.channelUrl)} â€¢ Topic: ${esc(o.topicUrl)}</div>
+                    <div class="mono" style="font-size:0.66rem;color:var(--gray-300)">Channel: ${esc(o.channelUrl)} • Topic: ${esc(o.topicUrl)}</div>
                     ${o.adminNote ? `<div style="margin-top:6px;font-size:0.84rem;color:var(--gray-300)"><strong>Admin Note:</strong> ${esc(o.adminNote)}</div>` : ''}
                   </div>
                   <span class="status-pill ${esc(o.status)}">${esc(o.status)}</span>
@@ -343,7 +343,7 @@
             ? mvs.map(m => `
                 <div class="admin-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
                   <div>
-                    <div class="mono" style="color:var(--gray-400);font-size:0.65rem">${fmtDate(m.createdAt)} â€¢ PLATFORMS: ${esc((m.platforms || []).join(', ') || '-')}</div>
+                    <div class="mono" style="color:var(--gray-400);font-size:0.65rem">${fmtDate(m.createdAt)} • PLATFORMS: ${esc((m.platforms || []).join(', ') || '-')}</div>
                     <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;line-height:1.2;margin:4px 0">${esc(m.artist)} : ${esc(m.title)}</div>
                     ${m.adminNote ? `<div style="margin-top:6px;font-size:0.84rem;color:var(--gray-300)"><strong>Admin Note:</strong> ${esc(m.adminNote)}</div>` : ''}
                   </div>
@@ -373,7 +373,7 @@
           });
           f.reset();
           al.className = 'alert-box show success';
-          al.textContent = 'âœ“ OAC request submitted successfully!';
+          al.textContent = '✓ OAC request submitted successfully!';
           loadHubSubmissions();
         } catch (err) {
           al.className = 'alert-box show error';
@@ -402,7 +402,7 @@
           });
           f.reset();
           al.className = 'alert-box show success';
-          al.textContent = 'âœ“ Music Video submitted successfully!';
+          al.textContent = '✓ Music Video submitted successfully!';
           loadHubSubmissions();
         } catch (err) {
           al.className = 'alert-box show error';
