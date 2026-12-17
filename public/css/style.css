@@ -5829,23 +5829,23 @@ html.ttvr-leaving body {
    ========================================================================== */
 @media (hover: hover) and (pointer: fine) {
   .hero {
-    perspective: 1400px;
+    perspective: 1600px;
   }
 
   html.ttvr-gyro-on:not(.ttvr-booting):not(.ttvr-intro) .hero-bg img {
-    scale: 1.03;
-    translate: calc(var(--gx, 0) * -6px) calc(var(--gy, 0) * -4px);
-    transform: perspective(1400px) rotateX(calc(var(--gy, 0) * 0.7deg)) rotateY(calc(var(--gx, 0) * -1deg));
+    scale: 1.02;
+    translate: calc(var(--hx, 0) * -3px) calc(var(--hy, 0) * -2px);
+    transform: perspective(1600px) rotateX(calc(var(--hy, 0) * 0.35deg)) rotateY(calc(var(--hx, 0) * -0.45deg));
   }
 
   html.ttvr-gyro-on:not(.ttvr-booting):not(.ttvr-intro) .hero-content {
     transform-style: preserve-3d;
-    translate: calc(var(--gx, 0) * 4px) calc(var(--gy, 0) * 3px);
-    transform: perspective(1300px) rotateX(calc(var(--gy, 0) * -0.9deg)) rotateY(calc(var(--gx, 0) * 1.2deg));
+    translate: calc(var(--hx, 0) * 2px) calc(var(--hy, 0) * 1.5px);
+    transform: perspective(1500px) rotateX(calc(var(--hy, 0) * -0.4deg)) rotateY(calc(var(--hx, 0) * 0.55deg));
   }
 
   html.ttvr-gyro-on:not(.ttvr-booting):not(.ttvr-intro) .hero-title {
-    translate: calc(var(--gx, 0) * 2.5px) calc(var(--gy, 0) * 1.5px);
+    translate: calc(var(--hx, 0) * 1.5px) calc(var(--hy, 0) * 1px);
   }
 
   /* Release & Artist Cards: Spatial 3D Depth + Smooth Continuous Tilt */
