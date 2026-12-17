@@ -3440,7 +3440,7 @@ html.light-mode {
   background: #ffffff;
 }
 
-html.light-mode img:not(.brand-logo img),
+html.light-mode img:not(.brand-logo img):not(.artist-photo img),
 html.light-mode video,
 html.light-mode iframe,
 html.light-mode canvas,
@@ -3453,10 +3453,12 @@ html.light-mode .hero-bg img {
   filter: invert(1) hue-rotate(180deg) brightness(0.9) !important;
 }
 
+html.light-mode .uiv-phantom-card .artist-photo img,
 html.light-mode .artist-photo img {
   filter: invert(1) hue-rotate(180deg) grayscale(100%) contrast(1.1) !important;
 }
 
+html.light-mode .uiv-phantom-card:hover .artist-photo img,
 html.light-mode .artist-card:hover .artist-photo img {
   filter: invert(1) hue-rotate(180deg) grayscale(0%) contrast(1.04) !important;
 }
@@ -3475,11 +3477,20 @@ html.light-mode .mv-thumb::after {
   background: linear-gradient(180deg, transparent 62%, rgba(5, 5, 5, 0.45) 100%);
 }
 
+html.light-mode .hero-sub {
+  color: #050505 !important;
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.72);
+}
+
 html.light-mode .mv-frame-header,
 html.light-mode .mv-frame-title,
 html.light-mode .mv-frame-header .section-eyebrow,
-html.light-mode .mv-more-bar .mono {
-  text-shadow: 0 1px 10px rgba(5, 5, 5, 0.75);
+html.light-mode .mv-more-bar,
+html.light-mode .mv-more-bar .mono,
+html.light-mode .mv-card-inframe,
+html.light-mode .mv-card-inframe * {
+  color: #050505 !important;
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.8);
 }
 
 .theme-switch-slot {
