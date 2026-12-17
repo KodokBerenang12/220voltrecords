@@ -5829,23 +5829,47 @@ html.ttvr-leaving body {
    ========================================================================== */
 @media (hover: hover) and (pointer: fine) {
   .hero {
-    perspective: 1200px;
+    perspective: 1400px;
   }
 
   html.ttvr-gyro-on:not(.ttvr-booting):not(.ttvr-intro) .hero-bg img {
-    scale: 1.05;
-    translate: calc(var(--gx, 0) * -12px) calc(var(--gy, 0) * -8px);
-    transform: perspective(1200px) rotateX(calc(var(--gy, 0) * 1.5deg)) rotateY(calc(var(--gx, 0) * -2deg));
+    scale: 1.03;
+    translate: calc(var(--gx, 0) * -6px) calc(var(--gy, 0) * -4px);
+    transform: perspective(1400px) rotateX(calc(var(--gy, 0) * 0.7deg)) rotateY(calc(var(--gx, 0) * -1deg));
   }
 
   html.ttvr-gyro-on:not(.ttvr-booting):not(.ttvr-intro) .hero-content {
     transform-style: preserve-3d;
-    translate: calc(var(--gx, 0) * 7px) calc(var(--gy, 0) * 5px);
-    transform: perspective(1100px) rotateX(calc(var(--gy, 0) * -2deg)) rotateY(calc(var(--gx, 0) * 2.6deg));
+    translate: calc(var(--gx, 0) * 4px) calc(var(--gy, 0) * 3px);
+    transform: perspective(1300px) rotateX(calc(var(--gy, 0) * -0.9deg)) rotateY(calc(var(--gx, 0) * 1.2deg));
   }
 
   html.ttvr-gyro-on:not(.ttvr-booting):not(.ttvr-intro) .hero-title {
-    translate: calc(var(--gx, 0) * 5px) calc(var(--gy, 0) * 3px);
+    translate: calc(var(--gx, 0) * 2.5px) calc(var(--gy, 0) * 1.5px);
+  }
+
+  /* Release & Artist Cards: Spatial 3D Depth + Smooth Continuous Tilt */
+  .releases-grid,
+  .artists-grid {
+    perspective: 1200px;
+  }
+
+  html.ttvr-gyro-on .uiv-phantom-card:not(.ttvr-rv) {
+    translate: calc(var(--gx, 0) * 4px) calc(var(--gy, 0) * 3px);
+  }
+
+  /* Disable choppy 9-zone discrete snapping in favor of smooth rAF lerp */
+  html.ttvr-gyro-on .uiv-ptrig {
+    display: none;
+  }
+
+  html.ttvr-gyro-on .uiv-phantom-card.ttvr-tilting .uiv-phantom-wrapper {
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.015);
+    transition: none;
+  }
+
+  html.ttvr-gyro-on .uiv-phantom-card:not(.ttvr-tilting) .uiv-phantom-wrapper {
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   /* Local Apple-TV / PS5 3D Perspective Card Tilt + Specular Light */
@@ -5854,24 +5878,15 @@ html.ttvr-leaving body {
   .mv-dock-grid .mv-card,
   .admin-kpi {
     transform-style: preserve-3d;
-    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
   }
 
   .division-card.ttvr-tilting,
   .stat-box.ttvr-tilting,
   .mv-dock-grid .mv-card.ttvr-tilting,
   .admin-kpi.ttvr-tilting {
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(5px);
-    transition: transform 0.08s linear, border-color 0.25s ease, box-shadow 0.25s ease;
-  }
-
-  .uiv-phantom-card {
-    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .uiv-phantom-card.ttvr-tilting {
-    transform: perspective(950px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    transition: transform 0.08s linear;
+    transform: perspective(950px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(4px);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
   }
 
   .division-card::after,

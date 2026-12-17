@@ -197,17 +197,45 @@
       wakeGyro();
     });
 
-    // Subtle Apple-TV / PS5 local card 3D tilt + specular sheen
+    // Smooth rAF-lerped 3D perspective card tilt (no choppy CSS zone snapping)
     var TILT_SEL = '.uiv-phantom-card, .division-card, .stat-box, .mv-dock-grid .mv-card, .admin-kpi';
     var activeCard = null;
+    var cardStates = new WeakMap();
+    var activeCards = new Set();
+    var cardRafId = 0;
+
+    function tickCards() {
+      activeCards.forEach(function (card) {
+        var st = cardStates.get(card);
+        if (!st) { activeCards.delete(card); return; }
+        st.rx += (st.trx - st.rx) * 0.14;
+        st.ry += (st.try - st.ry) * 0.14;
+        card.style.setProperty('--rx', st.rx.toFixed(2) + 'deg');
+        card.style.setProperty('--ry', st.ry.toFixed(2) + 'deg');
+        if (!st.hover && Math.abs(st.rx) < 0.03 && Math.abs(st.ry) < 0.03) {
+          card.classList.remove('ttvr-tilting');
+          card.style.removeProperty('--rx');
+          card.style.removeProperty('--ry');
+          activeCards.delete(card);
+        }
+      });
+      if (activeCards.size > 0) {
+        cardRafId = requestAnimationFrame(tickCards);
+      } else {
+        cardRafId = 0;
+      }
+    }
+
+    function wakeCards() {
+      if (!cardRafId && activeCards.size > 0) cardRafId = requestAnimationFrame(tickCards);
+    }
 
     document.addEventListener('pointermove', function (e) {
       if (e.pointerType && e.pointerType !== 'mouse') return;
       var card = e.target && e.target.closest ? e.target.closest(TILT_SEL) : null;
       if (activeCard && activeCard !== card) {
-        activeCard.classList.remove('ttvr-tilting');
-        activeCard.style.removeProperty('--rx');
-        activeCard.style.removeProperty('--ry');
+        var prevSt = cardStates.get(activeCard);
+        if (prevSt) { prevSt.hover = false; prevSt.trx = 0; prevSt.try = 0; }
       }
       activeCard = card;
       if (!card) return;
@@ -215,20 +243,25 @@
       if (!rect.width || !rect.height) return;
       var px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       var py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-      var rx = ((0.5 - py) * 6.5).toFixed(2) + 'deg';
-      var ry = ((px - 0.5) * 7.5).toFixed(2) + 'deg';
+      var st = cardStates.get(card);
+      if (!st) {
+        st = { rx: 0, ry: 0, trx: 0, try: 0, hover: true };
+        cardStates.set(card, st);
+      }
+      st.hover = true;
+      st.trx = (0.5 - py) * 6;
+      st.try = (px - 0.5) * 7;
       card.classList.add('ttvr-tilting');
-      card.style.setProperty('--rx', rx);
-      card.style.setProperty('--ry', ry);
       card.style.setProperty('--sx', (px * 100).toFixed(1) + '%');
       card.style.setProperty('--sy', (py * 100).toFixed(1) + '%');
+      activeCards.add(card);
+      wakeCards();
     }, { passive: true });
 
     document.addEventListener('pointerout', function (e) {
       if (activeCard && (!e.relatedTarget || !activeCard.contains(e.relatedTarget))) {
-        activeCard.classList.remove('ttvr-tilting');
-        activeCard.style.removeProperty('--rx');
-        activeCard.style.removeProperty('--ry');
+        var st = cardStates.get(activeCard);
+        if (st) { st.hover = false; st.trx = 0; st.try = 0; wakeCards(); }
         activeCard = null;
       }
     }, { passive: true });
