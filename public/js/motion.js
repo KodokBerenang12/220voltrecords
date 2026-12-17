@@ -39,8 +39,7 @@
   function runVolt() {
     if (!volt.isConnected && document.body) document.body.appendChild(volt);
     volt.classList.remove('run');
-    void volt.offsetWidth;
-    volt.classList.add('run');
+    requestAnimationFrame(function () { volt.classList.add('run'); });
   }
   volt.addEventListener('animationend', function () { volt.classList.remove('run'); });
 
@@ -55,13 +54,15 @@
     visible.sort(function (a, b) {
       return (a.target.compareDocumentPosition(b.target) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1;
     });
-    visible.forEach(function (en, i) {
-      var el = en.target;
-      io.unobserve(el);
-      el.style.setProperty('--ttvr-d', Math.min(i * 70, 560) + 'ms');
-      el.classList.add('ttvr-rv-in');
-      // Safety net in case animationend never fires
-      setTimeout(function () { cleanup(el); }, 1800 + Math.min(i * 70, 560));
+    requestAnimationFrame(function () {
+      visible.forEach(function (en, i) {
+        var el = en.target;
+        io.unobserve(el);
+        var delay = Math.min(i * 65, 480);
+        el.style.setProperty('--ttvr-d', delay + 'ms');
+        el.classList.add('ttvr-rv-in');
+        setTimeout(function () { cleanup(el); }, 1600 + delay);
+      });
     });
   }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
 

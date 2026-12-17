@@ -5699,33 +5699,40 @@ html.ttvr-booting #heroSpotlightBox {
   filter: blur(8px);
 }
 
-/* Boot intro choreography */
+/* Boot intro choreography (100% GPU-composited properties) */
 html.ttvr-intro .site-header {
   animation: ttvrDrop 0.9s var(--ttvr-ease) both;
+  will-change: translate, opacity;
 }
 
 html.ttvr-intro .hero-bg img {
   animation: ttvrZoomOut 1.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: scale, opacity;
 }
 
 html.ttvr-intro .hero-title {
   animation: ttvrClipUp 1.05s var(--ttvr-ease) 0.15s both;
+  will-change: translate, opacity, clip-path;
 }
 
 html.ttvr-intro .hero-sub {
   animation: ttvrRise 0.9s var(--ttvr-ease) 0.38s both;
+  will-change: translate, opacity;
 }
 
 html.ttvr-intro .hero-ctas {
   animation: ttvrRise 0.9s var(--ttvr-ease) 0.52s both;
+  will-change: translate, opacity;
 }
 
 html.ttvr-intro .rotating-spotlight {
   animation: ttvrWipe 0.95s var(--ttvr-ease) 0.62s both;
+  will-change: opacity, clip-path;
 }
 
 html.ttvr-intro #heroSpotlightBox {
   animation: ttvrSlideInFromRight 1s var(--ttvr-ease) 0.58s both;
+  will-change: translate, opacity;
 }
 
 /* Staggered reveal (tab switch + scroll) */
@@ -5735,6 +5742,7 @@ html.ttvr-intro #heroSpotlightBox {
 
 .ttvr-rv.ttvr-rv-in {
   animation: ttvrRise 0.85s var(--ttvr-ease) var(--ttvr-d, 0ms) both;
+  will-change: translate, opacity;
 }
 
 /* Voltage line sweep (signature transition accent) */
@@ -5753,6 +5761,7 @@ html.ttvr-intro #heroSpotlightBox {
 
 .ttvr-volt.run {
   animation: ttvrVolt 0.9s cubic-bezier(0.65, 0, 0.35, 1) both;
+  will-change: translate, opacity;
 }
 
 /* Soft exit on reload / leaving page */
@@ -5762,8 +5771,8 @@ html.ttvr-leaving body {
 }
 
 @keyframes ttvrRise {
-  0% { opacity: 0; translate: 0 26px; filter: blur(8px); }
-  100% { opacity: 1; translate: 0 0; filter: none; }
+  0% { opacity: 0; translate: 0 26px; }
+  100% { opacity: 1; translate: 0 0; }
 }
 
 @keyframes ttvrDrop {
@@ -5787,8 +5796,8 @@ html.ttvr-leaving body {
 }
 
 @keyframes ttvrSlideInFromRight {
-  0% { opacity: 0; translate: 90px 0; filter: blur(6px); }
-  100% { opacity: 1; translate: 0 0; filter: none; }
+  0% { opacity: 0; translate: 90px 0; }
+  100% { opacity: 1; translate: 0 0; }
 }
 
 @keyframes ttvrVolt {
