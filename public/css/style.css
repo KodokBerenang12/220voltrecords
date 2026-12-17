@@ -375,15 +375,15 @@ img {
   display: block;
 }
 
-/* Smooth GPU horizontal slide (pure slide, zero fade) */
+/* Smooth GPU horizontal slide with subtle edge fade (no hard box seam) */
 .tab-panel.enter-from-right {
-  animation: slideInRight 0.36s var(--ease-out) both;
-  will-change: transform;
+  animation: slideInRight 0.38s var(--ease-out) both;
+  will-change: transform, opacity;
 }
 
 .tab-panel.enter-from-left {
-  animation: slideInLeft 0.36s var(--ease-out) both;
-  will-change: transform;
+  animation: slideInLeft 0.38s var(--ease-out) both;
+  will-change: transform, opacity;
 }
 
 .tab-panel.leave-to-left,
@@ -395,35 +395,37 @@ img {
   width: 100%;
   pointer-events: none;
   z-index: 1;
-  will-change: transform;
+  will-change: transform, opacity;
 }
 
 .tab-panel.leave-to-left {
-  animation: slideOutLeft 0.36s var(--ease-out) both;
+  animation: slideOutLeft 0.32s var(--ease-out) both;
 }
 
 .tab-panel.leave-to-right {
-  animation: slideOutRight 0.36s var(--ease-out) both;
+  animation: slideOutRight 0.32s var(--ease-out) both;
 }
 
 @keyframes slideInRight {
-  from { transform: translate3d(100%, 0, 0); }
-  to { transform: none; }
+  0% { opacity: 0; transform: translate3d(18%, 0, 0); }
+  45% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
 }
 
 @keyframes slideInLeft {
-  from { transform: translate3d(-100%, 0, 0); }
-  to { transform: none; }
+  0% { opacity: 0; transform: translate3d(-18%, 0, 0); }
+  45% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
 }
 
 @keyframes slideOutLeft {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-100%, 0, 0); }
+  0% { opacity: 1; transform: translate3d(0, 0, 0); }
+  100% { opacity: 0; transform: translate3d(-14%, 0, 0); }
 }
 
 @keyframes slideOutRight {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(100%, 0, 0); }
+  0% { opacity: 1; transform: translate3d(0, 0, 0); }
+  100% { opacity: 0; transform: translate3d(14%, 0, 0); }
 }
 
 .subview-panel {
