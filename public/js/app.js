@@ -3057,7 +3057,7 @@
         </div>
         <div class="field-grid" style="margin-top:10px;gap:10px">
           <div class="field" style="margin:0">
-            <label style="font-size:0.62rem">LOGO MODE GELAP (PNG / WEBP)</label>
+            <label style="font-size:0.62rem">LOGO MODE GELAP (BANNER PUTIH → PAKAI LOGO HITAM)</label>
             <input type="file" class="input" data-slide-file="${idx}" accept=".png,.jpg,.jpeg,.webp,image/*" />
             ${s.pngUrl ? `
               <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
@@ -3067,7 +3067,7 @@
             ` : ''}
           </div>
           <div class="field" style="margin:0">
-            <label style="font-size:0.62rem">LOGO MODE TERANG (PNG / WEBP)</label>
+            <label style="font-size:0.62rem">LOGO MODE TERANG (BANNER HITAM → PAKAI LOGO PUTIH)</label>
             <input type="file" class="input" data-slide-file-light="${idx}" accept=".png,.jpg,.jpeg,.webp,image/*" />
             ${s.pngLightUrl ? `
               <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
