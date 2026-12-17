@@ -3461,6 +3461,20 @@ html.light-mode .artist-card:hover .artist-photo img {
   filter: invert(1) hue-rotate(180deg) grayscale(0%) contrast(1.04) !important;
 }
 
+html.light-mode .hero-bg::after {
+  background:
+    linear-gradient(180deg, rgba(5,5,5,0.06) 0%, rgba(5,5,5,0.02) 55%, rgba(5,5,5,0.68) 100%),
+    linear-gradient(90deg, rgba(5,5,5,0.38) 0%, rgba(5,5,5,0.05) 60%, rgba(5,5,5,0.18) 100%);
+}
+
+html.light-mode .mv-cinema-scrim {
+  background: rgba(5, 5, 5, 0.18);
+}
+
+html.light-mode .mv-thumb::after {
+  background: linear-gradient(180deg, transparent 55%, rgba(5, 5, 5, 0.75) 100%);
+}
+
 .theme-switch-slot {
   display: inline-flex;
   align-items: center;
