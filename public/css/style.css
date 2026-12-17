@@ -5851,11 +5851,11 @@ html.ttvr-leaving body {
   /* Release & Artist Cards: Spatial 3D Depth + Smooth Continuous Tilt */
   .releases-grid,
   .artists-grid {
-    perspective: 1200px;
+    perspective: 950px;
   }
 
   html.ttvr-gyro-on .uiv-phantom-card:not(.ttvr-rv) {
-    translate: calc(var(--gx, 0) * 4px) calc(var(--gy, 0) * 3px);
+    translate: calc(var(--gx, 0) * 6px) calc(var(--gy, 0) * 4.5px);
   }
 
   /* Disable choppy 9-zone discrete snapping in favor of smooth rAF lerp */
@@ -5864,8 +5864,18 @@ html.ttvr-leaving body {
   }
 
   html.ttvr-gyro-on .uiv-phantom-card.ttvr-tilting .uiv-phantom-wrapper {
-    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.015);
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.03);
     transition: none;
+  }
+
+  html.ttvr-gyro-on .uiv-phantom-card .release-art,
+  html.ttvr-gyro-on .uiv-phantom-card .artist-photo {
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease;
+  }
+
+  html.ttvr-gyro-on .uiv-phantom-card.ttvr-tilting .release-art,
+  html.ttvr-gyro-on .uiv-phantom-card.ttvr-tilting .artist-photo {
+    transform: translateZ(18px);
   }
 
   html.ttvr-gyro-on .uiv-phantom-card:not(.ttvr-tilting) .uiv-phantom-wrapper {
@@ -5885,7 +5895,7 @@ html.ttvr-leaving body {
   .stat-box.ttvr-tilting,
   .mv-dock-grid .mv-card.ttvr-tilting,
   .admin-kpi.ttvr-tilting {
-    transform: perspective(950px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(4px);
+    transform: perspective(750px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(10px);
     transition: border-color 0.25s ease, box-shadow 0.25s ease;
   }
 

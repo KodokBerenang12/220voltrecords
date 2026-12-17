@@ -249,8 +249,8 @@
         cardStates.set(card, st);
       }
       st.hover = true;
-      st.trx = (0.5 - py) * 6;
-      st.try = (px - 0.5) * 7;
+      st.trx = (0.5 - py) * 14;
+      st.try = (px - 0.5) * 16;
       card.classList.add('ttvr-tilting');
       card.style.setProperty('--sx', (px * 100).toFixed(1) + '%');
       card.style.setProperty('--sy', (py * 100).toFixed(1) + '%');
