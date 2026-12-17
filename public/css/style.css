@@ -5683,7 +5683,8 @@ html.ttvr-booting .hero-bg img,
 html.ttvr-booting .hero-title,
 html.ttvr-booting .hero-sub,
 html.ttvr-booting .hero-ctas,
-html.ttvr-booting .rotating-spotlight {
+html.ttvr-booting .rotating-spotlight,
+html.ttvr-booting #heroSpotlightBox {
   opacity: 0;
 }
 
@@ -5721,6 +5722,10 @@ html.ttvr-intro .hero-ctas {
 
 html.ttvr-intro .rotating-spotlight {
   animation: ttvrWipe 0.95s var(--ttvr-ease) 0.62s both;
+}
+
+html.ttvr-intro #heroSpotlightBox {
+  animation: ttvrSlideInFromRight 1s var(--ttvr-ease) 0.58s both;
 }
 
 /* Staggered reveal (tab switch + scroll) */
@@ -5781,6 +5786,11 @@ html.ttvr-leaving body {
   100% { opacity: 1; clip-path: inset(0 0 0 0); }
 }
 
+@keyframes ttvrSlideInFromRight {
+  0% { opacity: 0; translate: 90px 0; filter: blur(6px); }
+  100% { opacity: 1; translate: 0 0; filter: none; }
+}
+
 @keyframes ttvrVolt {
   0% { opacity: 0; translate: -100% 0; }
   15% { opacity: 1; }
@@ -5795,6 +5805,7 @@ html.ttvr-leaving body {
   html.ttvr-booting .hero-sub,
   html.ttvr-booting .hero-ctas,
   html.ttvr-booting .rotating-spotlight,
+  html.ttvr-booting #heroSpotlightBox,
   .ttvr-rv:not(.ttvr-rv-in) {
     opacity: 1;
   }
