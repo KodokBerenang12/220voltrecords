@@ -5823,3 +5823,86 @@ html.ttvr-leaving body {
     display: none;
   }
 }
+
+/* ==========================================================================
+   APPLE / PLAYSTATION SUBTLE CURSOR GYRO PARALLAX (DESKTOP POINTER ONLY)
+   ========================================================================== */
+@media (hover: hover) and (pointer: fine) {
+  html.ttvr-gyro-on:not(.ttvr-booting):not(.ttvr-intro) .hero-bg img {
+    scale: 1.035;
+    translate: calc(var(--gx, 0) * -14px) calc(var(--gy, 0) * -10px);
+  }
+
+  html.ttvr-gyro-on:not(.ttvr-booting):not(.ttvr-intro) .hero-title {
+    translate: calc(var(--gx, 0) * 9px) calc(var(--gy, 0) * 6px);
+  }
+
+  html.ttvr-gyro-on:not(.ttvr-booting):not(.ttvr-intro) .hero-sub {
+    translate: calc(var(--gx, 0) * 5px) calc(var(--gy, 0) * 3.5px);
+  }
+
+  html.ttvr-gyro-on:not(.ttvr-booting):not(.ttvr-intro) .hero-ctas {
+    translate: calc(var(--gx, 0) * 3.5px) calc(var(--gy, 0) * 2.5px);
+  }
+
+  html.ttvr-gyro-on:not(.ttvr-booting):not(.ttvr-intro) #heroSpotlightBox {
+    translate: calc(var(--gx, 0) * -7px) calc(var(--gy, 0) * -5px);
+  }
+
+  html.ttvr-gyro-on .mv-frame-header:not(.is-hidden) {
+    translate: calc(var(--gx, 0) * 7px) calc(var(--gy, 0) * 4px);
+  }
+
+  html.ttvr-gyro-on .section-head:not(.ttvr-rv),
+  html.ttvr-gyro-on .demo-banner-inner:not(.ttvr-rv),
+  html.ttvr-gyro-on .contact-minimal-card:not(.ttvr-rv) {
+    translate: calc(var(--gx, 0) * 4.5px) calc(var(--gy, 0) * 3px);
+  }
+
+  html.ttvr-gyro-on .uiv-phantom-card:not(.ttvr-rv) {
+    translate: calc(var(--gx, 0) * 3.5px) calc(var(--gy, 0) * 2.5px);
+  }
+
+  /* Local Apple-TV / PS5 Card Tilt + Subtle Specular Light */
+  .division-card,
+  .stat-box,
+  .mv-dock-grid .mv-card,
+  .admin-kpi {
+    transform-style: preserve-3d;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .division-card.ttvr-tilting,
+  .stat-box.ttvr-tilting,
+  .mv-dock-grid .mv-card.ttvr-tilting,
+  .admin-kpi.ttvr-tilting {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(4px);
+    transition: transform 0.08s linear, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .division-card::after,
+  .stat-box::after,
+  .admin-kpi::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    background: radial-gradient(280px circle at var(--sx, 50%) var(--sy, 50%), rgba(255, 255, 255, 0.09), transparent 65%);
+    transition: opacity 0.25s ease;
+  }
+
+  .division-card,
+  .stat-box,
+  .admin-kpi {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .division-card.ttvr-tilting::after,
+  .stat-box.ttvr-tilting::after,
+  .admin-kpi.ttvr-tilting::after {
+    opacity: 1;
+  }
+}
