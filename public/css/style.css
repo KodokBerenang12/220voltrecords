@@ -576,9 +576,12 @@ img {
   font-size: clamp(2.4rem, 5.8vw, 5.2rem);
   font-weight: 900;
   line-height: 0.96;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
   margin-bottom: 18px;
+  color: var(--white);
+  -webkit-text-stroke: 2px #050505;
+  paint-order: stroke fill;
 }
 
 .hero-title .stroke-text {
