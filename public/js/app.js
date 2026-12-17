@@ -450,16 +450,22 @@
 
     clearTimeout(transitionCleanupTimer);
     document.querySelectorAll('.tab-panel').forEach(p => {
-      if (p !== nextPanel) p.classList.remove('active', 'enter-from-right', 'enter-from-left');
+      if (p !== nextPanel) {
+        p.classList.remove('active', 'enter-from-right', 'enter-from-left', 'leave-to-left', 'leave-to-right');
+      }
     });
     if (nextPanel) {
-      nextPanel.classList.remove('enter-from-right', 'enter-from-left');
+      nextPanel.classList.remove('enter-from-right', 'enter-from-left', 'leave-to-left', 'leave-to-right');
       nextPanel.classList.add('active');
-      if (animate && prevPanel !== nextPanel) {
+      if (animate && prevPanel && prevPanel !== nextPanel) {
+        if (!prevPanel.classList.contains('has-bg-mini')) {
+          prevPanel.classList.add(dir >= 0 ? 'leave-to-left' : 'leave-to-right');
+        }
         void nextPanel.offsetWidth;
         nextPanel.classList.add(dir >= 0 ? 'enter-from-right' : 'enter-from-left');
         transitionCleanupTimer = setTimeout(() => {
           nextPanel.classList.remove('enter-from-right', 'enter-from-left');
+          prevPanel.classList.remove('leave-to-left', 'leave-to-right');
         }, 380);
       }
     }

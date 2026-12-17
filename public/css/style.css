@@ -375,23 +375,55 @@ img {
   display: block;
 }
 
-/* Lightweight GPU slide + fade (transform & opacity only, no filters) */
+/* Smooth GPU horizontal slide (pure slide, zero fade) */
 .tab-panel.enter-from-right {
-  animation: slideInRight 0.34s var(--ease-out) both;
+  animation: slideInRight 0.36s var(--ease-out) both;
+  will-change: transform;
 }
 
 .tab-panel.enter-from-left {
-  animation: slideInLeft 0.34s var(--ease-out) both;
+  animation: slideInLeft 0.36s var(--ease-out) both;
+  will-change: transform;
+}
+
+.tab-panel.leave-to-left,
+.tab-panel.leave-to-right {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform;
+}
+
+.tab-panel.leave-to-left {
+  animation: slideOutLeft 0.36s var(--ease-out) both;
+}
+
+.tab-panel.leave-to-right {
+  animation: slideOutRight 0.36s var(--ease-out) both;
 }
 
 @keyframes slideInRight {
-  from { opacity: 0; transform: translate3d(36px, 0, 0); }
-  to { opacity: 1; transform: none; }
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: none; }
 }
 
 @keyframes slideInLeft {
-  from { opacity: 0; transform: translate3d(-36px, 0, 0); }
-  to { opacity: 1; transform: none; }
+  from { transform: translate3d(-100%, 0, 0); }
+  to { transform: none; }
+}
+
+@keyframes slideOutLeft {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-100%, 0, 0); }
+}
+
+@keyframes slideOutRight {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(100%, 0, 0); }
 }
 
 .subview-panel {
@@ -411,13 +443,13 @@ img {
 }
 
 @keyframes subSlideFromRight {
-  from { opacity: 0; transform: translate3d(22px, 0, 0); }
-  to { opacity: 1; transform: none; }
+  from { transform: translate3d(40px, 0, 0); }
+  to { transform: none; }
 }
 
 @keyframes subSlideFromLeft {
-  from { opacity: 0; transform: translate3d(-22px, 0, 0); }
-  to { opacity: 1; transform: none; }
+  from { transform: translate3d(-40px, 0, 0); }
+  to { transform: none; }
 }
 
 .input-locked {
