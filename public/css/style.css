@@ -5825,45 +5825,30 @@ html.ttvr-leaving body {
 }
 
 /* ==========================================================================
-   APPLE / PLAYSTATION SUBTLE CURSOR GYRO PARALLAX (DESKTOP POINTER ONLY)
+   APPLE / PLAYSTATION 3D PERSPECTIVE GYRO (HERO + CARDS ONLY, DESKTOP)
    ========================================================================== */
 @media (hover: hover) and (pointer: fine) {
+  .hero {
+    perspective: 1200px;
+  }
+
   html.ttvr-gyro-on:not(.ttvr-booting):not(.ttvr-intro) .hero-bg img {
-    scale: 1.035;
-    translate: calc(var(--gx, 0) * -14px) calc(var(--gy, 0) * -10px);
+    scale: 1.05;
+    translate: calc(var(--gx, 0) * -12px) calc(var(--gy, 0) * -8px);
+    transform: perspective(1200px) rotateX(calc(var(--gy, 0) * 1.5deg)) rotateY(calc(var(--gx, 0) * -2deg));
+  }
+
+  html.ttvr-gyro-on:not(.ttvr-booting):not(.ttvr-intro) .hero-content {
+    transform-style: preserve-3d;
+    translate: calc(var(--gx, 0) * 7px) calc(var(--gy, 0) * 5px);
+    transform: perspective(1100px) rotateX(calc(var(--gy, 0) * -2deg)) rotateY(calc(var(--gx, 0) * 2.6deg));
   }
 
   html.ttvr-gyro-on:not(.ttvr-booting):not(.ttvr-intro) .hero-title {
-    translate: calc(var(--gx, 0) * 9px) calc(var(--gy, 0) * 6px);
+    translate: calc(var(--gx, 0) * 5px) calc(var(--gy, 0) * 3px);
   }
 
-  html.ttvr-gyro-on:not(.ttvr-booting):not(.ttvr-intro) .hero-sub {
-    translate: calc(var(--gx, 0) * 5px) calc(var(--gy, 0) * 3.5px);
-  }
-
-  html.ttvr-gyro-on:not(.ttvr-booting):not(.ttvr-intro) .hero-ctas {
-    translate: calc(var(--gx, 0) * 3.5px) calc(var(--gy, 0) * 2.5px);
-  }
-
-  html.ttvr-gyro-on:not(.ttvr-booting):not(.ttvr-intro) #heroSpotlightBox {
-    translate: calc(var(--gx, 0) * -7px) calc(var(--gy, 0) * -5px);
-  }
-
-  html.ttvr-gyro-on .mv-frame-header:not(.is-hidden) {
-    translate: calc(var(--gx, 0) * 7px) calc(var(--gy, 0) * 4px);
-  }
-
-  html.ttvr-gyro-on .section-head:not(.ttvr-rv),
-  html.ttvr-gyro-on .demo-banner-inner:not(.ttvr-rv),
-  html.ttvr-gyro-on .contact-minimal-card:not(.ttvr-rv) {
-    translate: calc(var(--gx, 0) * 4.5px) calc(var(--gy, 0) * 3px);
-  }
-
-  html.ttvr-gyro-on .uiv-phantom-card:not(.ttvr-rv) {
-    translate: calc(var(--gx, 0) * 3.5px) calc(var(--gy, 0) * 2.5px);
-  }
-
-  /* Local Apple-TV / PS5 Card Tilt + Subtle Specular Light */
+  /* Local Apple-TV / PS5 3D Perspective Card Tilt + Specular Light */
   .division-card,
   .stat-box,
   .mv-dock-grid .mv-card,
@@ -5876,8 +5861,17 @@ html.ttvr-leaving body {
   .stat-box.ttvr-tilting,
   .mv-dock-grid .mv-card.ttvr-tilting,
   .admin-kpi.ttvr-tilting {
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(4px);
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(5px);
     transition: transform 0.08s linear, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .uiv-phantom-card {
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .uiv-phantom-card.ttvr-tilting {
+    transform: perspective(950px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.08s linear;
   }
 
   .division-card::after,

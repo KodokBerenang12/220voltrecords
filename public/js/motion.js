@@ -198,7 +198,7 @@
     });
 
     // Subtle Apple-TV / PS5 local card 3D tilt + specular sheen
-    var TILT_SEL = '.division-card, .stat-box, .mv-dock-grid .mv-card, .admin-kpi';
+    var TILT_SEL = '.uiv-phantom-card, .division-card, .stat-box, .mv-dock-grid .mv-card, .admin-kpi';
     var activeCard = null;
 
     document.addEventListener('pointermove', function (e) {
