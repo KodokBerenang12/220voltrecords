@@ -3497,14 +3497,26 @@ html.light-mode .hero-sub {
 }
 
 html.light-mode .mv-frame-header,
+html.light-mode .mv-frame-header *,
 html.light-mode .mv-frame-title,
-html.light-mode .mv-frame-header .section-eyebrow,
+html.light-mode .mv-watch-pill,
+html.light-mode .mv-watch-pill *,
+html.light-mode .mv-inframe-dock .mono,
 html.light-mode .mv-more-bar,
 html.light-mode .mv-more-bar .mono,
 html.light-mode .mv-card-inframe,
 html.light-mode .mv-card-inframe * {
   color: #050505 !important;
   text-shadow: 0 1px 12px rgba(255, 255, 255, 0.8);
+}
+
+html.light-mode .mv-dock-grid .mv-card {
+  box-shadow: 0 10px 26px rgba(255, 255, 255, 0.45) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+html.light-mode .mv-thumb::after {
+  background: linear-gradient(180deg, transparent 45%, rgba(255, 255, 255, 0.72) 100%) !important;
 }
 
 .theme-switch-slot {
