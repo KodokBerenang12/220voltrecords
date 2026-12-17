@@ -2047,8 +2047,13 @@ api['POST /api/admin/site/appearance'] = requireAdmin(async (req, res) => {
           field: `slidePng_${idx}`, files, fields, kind: 'img', prefix: `slide_${idx}`, isCatalog: true,
         });
         if (slMedia && slMedia.ok) sPng = slMedia.ref;
+        let sPngLight = normalizeCatalogUrl(clean(s && s.pngLightUrl, 400), 'img');
+        const slLightMedia = await resolveUploadedMedia({
+          field: `slidePngLight_${idx}`, files, fields, kind: 'img', prefix: `slide_light_${idx}`, isCatalog: true,
+        });
+        if (slLightMedia && slLightMedia.ok) sPngLight = slLightMedia.ref;
         const sTxt = clean(s && s.text, 300);
-        if (sTxt || sPng) builtSlides.push({ text: sTxt, pngUrl: sPng });
+        if (sTxt || sPng || sPngLight) builtSlides.push({ text: sTxt, pngUrl: sPng, pngLightUrl: sPngLight });
       }
       slides = builtSlides;
     }

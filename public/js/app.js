@@ -623,6 +623,7 @@
       void root.offsetWidth;
       root.classList.toggle('light-mode', isLight);
       localStorage.setItem('ttvr_theme', isLight ? 'light' : 'dark');
+      window.dispatchEvent(new CustomEvent('ttvr-theme-change'));
       themeAnimTimer = setTimeout(() => root.classList.remove('theme-animating'), 560);
     });
   }
@@ -1049,8 +1050,10 @@
     const applySlide = s => {
       if (txtEl) txtEl.textContent = (s && s.text) || '';
       if (pngEl) {
-        if (s && s.pngUrl) {
-          pngEl.src = s.pngUrl;
+        const isLight = document.documentElement.classList.contains('light-mode');
+        const activePng = s ? (isLight ? (s.pngLightUrl || s.pngUrl) : (s.pngUrl || s.pngLightUrl)) : '';
+        if (activePng) {
+          pngEl.src = activePng;
           pngEl.style.display = 'block';
         } else {
           pngEl.style.display = 'none';
@@ -1060,6 +1063,11 @@
 
     rotatingIdx = 0;
     applySlide(slides[0]);
+    if (window._ttvrThemeSlideHandler) {
+      window.removeEventListener('ttvr-theme-change', window._ttvrThemeSlideHandler);
+    }
+    window._ttvrThemeSlideHandler = () => applySlide(slides[rotatingIdx] || slides[0]);
+    window.addEventListener('ttvr-theme-change', window._ttvrThemeSlideHandler);
     clearInterval(rotatingTimer);
     if (slides.length > 1 && txtEl) {
       rotatingTimer = setInterval(() => {
@@ -3038,21 +3046,36 @@
     if (!box) return;
     box.innerHTML = draftSlides.map((s, idx) => `
       <div class="admin-card" style="padding:14px 16px;margin-bottom:0">
-        <div style="display:grid;grid-template-columns:auto 1fr 200px auto;gap:8px;align-items:center">
+        <div style="display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center">
           <div style="display:flex;gap:4px">
             <button type="button" class="btn btn-outline btn-sm" data-slide-up="${idx}" ${idx === 0 ? 'disabled' : ''} title="Naikkan urutan" style="padding:6px 10px">↑</button>
             <button type="button" class="btn btn-outline btn-sm" data-slide-down="${idx}" ${idx === draftSlides.length - 1 ? 'disabled' : ''} title="Turunkan urutan" style="padding:6px 10px">↓</button>
           </div>
           <input type="text" class="input" data-slide-text="${idx}" value="${esc(s.text || '')}" placeholder="Teks sesi spotlight #${idx + 1}..." />
-          <input type="file" class="input" data-slide-file="${idx}" accept=".png,.jpg,.jpeg,.webp,image/*" title="Logo PNG sesi ini (opsional)" />
           <button type="button" class="btn btn-outline btn-sm" data-slide-del="${idx}">HAPUS</button>
         </div>
-        ${s.pngUrl ? `
-          <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
-            <span class="mono" style="color:var(--gray-400);font-size:0.62rem">PNG aktif: ${esc(s.pngUrl)}</span>
-            <button type="button" class="btn btn-outline btn-sm" data-slide-clear-png="${idx}" style="padding:3px 9px;font-size:0.62rem">HAPUS PNG</button>
+        <div class="field-grid" style="margin-top:10px;gap:10px">
+          <div class="field" style="margin:0">
+            <label style="font-size:0.62rem">LOGO MODE GELAP (PNG / WEBP)</label>
+            <input type="file" class="input" data-slide-file="${idx}" accept=".png,.jpg,.jpeg,.webp,image/*" />
+            ${s.pngUrl ? `
+              <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+                <span class="mono" style="color:var(--gray-400);font-size:0.6rem">Aktif (Gelap)</span>
+                <button type="button" class="btn btn-outline btn-sm" data-slide-clear-png="${idx}" style="padding:3px 9px;font-size:0.6rem">HAPUS</button>
+              </div>
+            ` : ''}
           </div>
-        ` : ''}
+          <div class="field" style="margin:0">
+            <label style="font-size:0.62rem">LOGO MODE TERANG (PNG / WEBP)</label>
+            <input type="file" class="input" data-slide-file-light="${idx}" accept=".png,.jpg,.jpeg,.webp,image/*" />
+            ${s.pngLightUrl ? `
+              <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+                <span class="mono" style="color:var(--gray-400);font-size:0.6rem">Aktif (Terang)</span>
+                <button type="button" class="btn btn-outline btn-sm" data-slide-clear-png-light="${idx}" style="padding:3px 9px;font-size:0.6rem">HAPUS</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
       </div>
     `).join('');
   }
@@ -3084,11 +3107,11 @@
 
     const tk = SITE.ticker || {};
     if (Array.isArray(tk.slides) && tk.slides.length) {
-      draftSlides = tk.slides.map(s => ({ text: s.text || '', pngUrl: s.pngUrl || '' }));
+      draftSlides = tk.slides.map(s => ({ text: s.text || '', pngUrl: s.pngUrl || '', pngLightUrl: s.pngLightUrl || '' }));
     } else if (Array.isArray(tk.items) && tk.items.length) {
-      draftSlides = tk.items.map(t => ({ text: t, pngUrl: tk.pngUrl || '' }));
+      draftSlides = tk.items.map(t => ({ text: t, pngUrl: tk.pngUrl || '', pngLightUrl: '' }));
     } else {
-      draftSlides = [{ text: 'TWO-TWENTY VOLT RECORDS • OFFICIAL MUSIC LABEL', pngUrl: '' }];
+      draftSlides = [{ text: 'TWO-TWENTY VOLT RECORDS • OFFICIAL MUSIC LABEL', pngUrl: '', pngLightUrl: '' }];
     }
     renderDraftSlides();
 
@@ -3104,7 +3127,7 @@
   }
 
   document.getElementById('cmsAddSlideBtn').addEventListener('click', () => {
-    draftSlides.push({ text: '', pngUrl: '' });
+    draftSlides.push({ text: '', pngUrl: '', pngLightUrl: '' });
     renderDraftSlides();
   });
 
@@ -3138,6 +3161,13 @@
     if (clrPng) {
       const i = Number(clrPng.dataset.slideClearPng);
       if (draftSlides[i]) draftSlides[i].pngUrl = '';
+      renderDraftSlides();
+      return;
+    }
+    const clrPngLight = e.target.closest('[data-slide-clear-png-light]');
+    if (clrPngLight) {
+      const i = Number(clrPngLight.dataset.slideClearPngLight);
+      if (draftSlides[i]) draftSlides[i].pngLightUrl = '';
       renderDraftSlides();
       return;
     }
@@ -3250,6 +3280,11 @@
       document.querySelectorAll('[data-slide-file]').forEach(inp => {
         if (inp.files && inp.files[0]) {
           fd.append(`slidePng_${inp.dataset.slideFile}`, inp.files[0]);
+        }
+      });
+      document.querySelectorAll('[data-slide-file-light]').forEach(inp => {
+        if (inp.files && inp.files[0]) {
+          fd.append(`slidePngLight_${inp.dataset.slideFileLight}`, inp.files[0]);
         }
       });
       document.querySelectorAll('[data-pt-file]').forEach(inp => {

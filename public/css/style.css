@@ -3446,7 +3446,19 @@ html.light-mode iframe,
 html.light-mode canvas,
 html.light-mode .lang-opt svg,
 html.light-mode .uiv-theme-switch {
-  filter: invert(1) hue-rotate(180deg);
+  filter: invert(1) hue-rotate(180deg) !important;
+}
+
+html.light-mode .hero-bg img {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) !important;
+}
+
+html.light-mode .artist-photo img {
+  filter: invert(1) hue-rotate(180deg) grayscale(100%) contrast(1.1) !important;
+}
+
+html.light-mode .artist-card:hover .artist-photo img {
+  filter: invert(1) hue-rotate(180deg) grayscale(0%) contrast(1.04) !important;
 }
 
 .theme-switch-slot {
