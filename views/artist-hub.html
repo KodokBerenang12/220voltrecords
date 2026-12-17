@@ -208,10 +208,19 @@
       const themeSwitchInput = document.getElementById('themeSwitchInput');
       if (themeSwitchInput) {
         let themeAnimTimer = null;
+        const sfxSwitchOn = new Audio('/assets/sfx/switch-on.ogg');
+        const sfxSwitchOff = new Audio('/assets/sfx/switch-off.ogg');
+        sfxSwitchOn.preload = 'auto';
+        sfxSwitchOff.preload = 'auto';
         themeSwitchInput.checked = localStorage.getItem('ttvr_theme') !== 'light';
         themeSwitchInput.addEventListener('change', () => {
           const root = document.documentElement;
           const isLight = !themeSwitchInput.checked;
+          try {
+            const sfx = isLight ? sfxSwitchOff : sfxSwitchOn;
+            sfx.currentTime = 0;
+            sfx.play().catch(() => {});
+          } catch {}
           const applyThemeState = () => {
             root.classList.toggle('light-mode', isLight);
             localStorage.setItem('ttvr_theme', isLight ? 'light' : 'dark');
