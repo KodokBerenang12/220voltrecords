@@ -2662,9 +2662,13 @@
     'Worldmusic > Worldmusic > Worldbeat',
   ];
 
-  function makeSearchableSelect(selectEl, items, placeholderText) {
+  function makeSearchableSelect(selectEl, items, placeholderText, forceSearchable = true) {
     if (!selectEl || selectEl.dataset.comboAttached) return;
     selectEl.dataset.comboAttached = '1';
+    const opts = Array.isArray(items) && items.length
+      ? items.map(it => typeof it === 'string' ? { value: it, label: it } : it)
+      : Array.from(selectEl.options).map(o => ({ value: o.value, label: o.textContent.trim() }));
+    const searchable = forceSearchable && opts.length > 8;
     selectEl.style.display = 'none';
 
     const wrap = document.createElement('div');
@@ -2673,9 +2677,14 @@
     const inp = document.createElement('input');
     inp.type = 'text';
     inp.className = 'input ttvr-combo-input';
-    inp.placeholder = placeholderText || 'Type to search...';
+    inp.placeholder = placeholderText || 'Select...';
     inp.autocomplete = 'off';
-    inp.value = selectEl.value || items[0] || '';
+    if (!searchable) {
+      inp.readOnly = true;
+      inp.style.cursor = 'pointer';
+    }
+    const curOpt = opts.find(o => o.value === selectEl.value) || opts[0];
+    inp.value = curOpt ? curOpt.label : '';
 
     const menu = document.createElement('div');
     menu.className = 'ttvr-combo-menu';
@@ -2685,43 +2694,65 @@
     selectEl.parentNode.insertBefore(wrap, selectEl.nextSibling);
 
     function renderMenu(filterText) {
-      const q = String(filterText || '').trim().toLowerCase();
-      const filtered = q ? items.filter(it => it.toLowerCase().includes(q)) : items;
+      const q = searchable ? String(filterText || '').trim().toLowerCase() : '';
+      const filtered = q ? opts.filter(it => it.label.toLowerCase().includes(q)) : opts;
       menu.innerHTML = filtered.length
-        ? filtered.slice(0, 120).map(it => `<button type="button" class="ttvr-combo-opt ${it === selectEl.value ? 'active' : ''}" data-val="${esc(it)}">${esc(it)}</button>`).join('')
+        ? filtered.slice(0, 140).map(it => `<button type="button" class="ttvr-combo-opt ${it.value === selectEl.value ? 'active' : ''}" data-val="${esc(it.value)}" data-lbl="${esc(it.label)}">${esc(it.label)}</button>`).join('')
         : '<div class="ttvr-combo-empty">No matching results</div>';
     }
 
+    selectEl.addEventListener('change', () => {
+      const match = opts.find(o => o.value === selectEl.value);
+      if (match) inp.value = match.label;
+    });
+
     inp.addEventListener('focus', () => {
-      inp.select();
+      if (searchable) inp.select();
       renderMenu('');
       menu.classList.add('open');
     });
-    inp.addEventListener('input', () => {
-      renderMenu(inp.value);
-      menu.classList.add('open');
-    });
+    if (!searchable) {
+      inp.addEventListener('click', () => {
+        if (!menu.classList.contains('open')) {
+          renderMenu('');
+          menu.classList.add('open');
+        }
+      });
+    } else {
+      inp.addEventListener('input', () => {
+        renderMenu(inp.value);
+        menu.classList.add('open');
+      });
+    }
     menu.addEventListener('mousedown', e => {
       const opt = e.target.closest('.ttvr-combo-opt');
       if (!opt) return;
       e.preventDefault();
-      const val = opt.dataset.val;
-      selectEl.value = val;
-      inp.value = val;
+      selectEl.value = opt.dataset.val;
+      inp.value = opt.dataset.lbl;
       menu.classList.remove('open');
       selectEl.dispatchEvent(new Event('change', { bubbles: true }));
     });
     inp.addEventListener('blur', () => {
       setTimeout(() => {
         menu.classList.remove('open');
-        const exact = items.find(it => it.toLowerCase() === inp.value.trim().toLowerCase());
-        if (exact) {
-          selectEl.value = exact;
-          inp.value = exact;
-        } else {
-          inp.value = selectEl.value || '';
+        if (searchable) {
+          const exact = opts.find(it => it.label.toLowerCase() === inp.value.trim().toLowerCase());
+          if (exact) {
+            selectEl.value = exact.value;
+            inp.value = exact.label;
+          } else {
+            const cur = opts.find(o => o.value === selectEl.value);
+            inp.value = cur ? cur.label : '';
+          }
         }
-      }, 120);
+      }, 130);
+    });
+  }
+
+  function enhanceFormSelects(rootEl = document) {
+    rootEl.querySelectorAll('.form-card select.select').forEach(sel => {
+      makeSearchableSelect(sel, null, 'Select...', false);
     });
   }
 
@@ -2757,6 +2788,11 @@
   const trackLangDatalist = document.getElementById('trackLanguagesList');
   if (trackLangDatalist) {
     trackLangDatalist.innerHTML = DSP_AUDIO_LANGUAGES.map(l => `<option value="${esc(l)}"></option>`).join('');
+  }
+  enhanceFormSelects(document);
+  const tracksContainerEl = document.getElementById('tracksContainer');
+  if (tracksContainerEl && 'MutationObserver' in window) {
+    new MutationObserver(() => enhanceFormSelects(tracksContainerEl)).observe(tracksContainerEl, { childList: true });
   }
 
   function localDateOffsetStr(days = 0) {

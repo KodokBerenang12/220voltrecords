@@ -455,6 +455,38 @@
         }
       });
 
+      document.querySelectorAll('.form-card select.select').forEach(sel => {
+        if (sel.dataset.comboAttached) return;
+        sel.dataset.comboAttached = '1';
+        const opts = Array.from(sel.options).map(o => ({ value: o.value, label: o.textContent.trim() }));
+        sel.style.display = 'none';
+        const wrap = document.createElement('div');
+        wrap.className = 'ttvr-combo';
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.readOnly = true;
+        inp.className = 'input ttvr-combo-input';
+        inp.style.cursor = 'pointer';
+        inp.value = (opts.find(o => o.value === sel.value) || opts[0] || {}).label || '';
+        const menu = document.createElement('div');
+        menu.className = 'ttvr-combo-menu';
+        menu.innerHTML = opts.map(o => `<button type="button" class="ttvr-combo-opt ${o.value === sel.value ? 'active' : ''}" data-val="${esc(o.value)}" data-lbl="${esc(o.label)}">${esc(o.label)}</button>`).join('');
+        wrap.appendChild(inp);
+        wrap.appendChild(menu);
+        sel.parentNode.insertBefore(wrap, sel.nextSibling);
+        inp.addEventListener('click', () => menu.classList.toggle('open'));
+        inp.addEventListener('blur', () => setTimeout(() => menu.classList.remove('open'), 130));
+        menu.addEventListener('mousedown', e => {
+          const opt = e.target.closest('.ttvr-combo-opt');
+          if (!opt) return;
+          e.preventDefault();
+          sel.value = opt.dataset.val;
+          inp.value = opt.dataset.lbl;
+          menu.classList.remove('open');
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      });
+
       loadHub();
       loadHubSubmissions();
     })();
