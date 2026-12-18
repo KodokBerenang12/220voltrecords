@@ -6740,3 +6740,80 @@ input[type="date"] {
   color-scheme: dark;
   cursor: pointer;
 }
+
+/* ==========================================================================
+   LIQUID GLASS FORM CARD & SEARCHABLE COMBOBOX (GENRE / LANGUAGE)
+   ========================================================================== */
+.form-card,
+html.standalone-mode .form-card {
+  background: linear-gradient(155deg, rgba(24, 24, 28, 0.72), rgba(10, 10, 12, 0.62)) !important;
+  backdrop-filter: blur(26px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 20px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 24px 54px rgba(0, 0, 0, 0.55) !important;
+}
+
+.ttvr-combo {
+  position: relative;
+  width: 100%;
+}
+
+.ttvr-combo-input {
+  padding-right: 34px !important;
+  background-image: linear-gradient(45deg, transparent 50%, rgba(255, 255, 255, 0.75) 50%), linear-gradient(135deg, rgba(255, 255, 255, 0.75) 50%, transparent 50%) !important;
+  background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50% !important;
+  background-size: 6px 6px, 6px 6px !important;
+  background-repeat: no-repeat !important;
+}
+
+.ttvr-combo-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  z-index: 320;
+  padding: 6px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(26, 26, 30, 0.88), rgba(10, 10, 12, 0.82));
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 18px 42px rgba(0, 0, 0, 0.7);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ttvr-combo-menu.open {
+  display: flex;
+}
+
+.ttvr-combo-opt {
+  width: 100%;
+  text-align: left;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: transparent;
+  border: none;
+  color: #e4e4e7;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.ttvr-combo-opt:hover,
+.ttvr-combo-opt.active {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.ttvr-combo-empty {
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  color: var(--gray-400);
+}

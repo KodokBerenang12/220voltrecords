@@ -2662,10 +2662,74 @@
     'Worldmusic > Worldmusic > Worldbeat',
   ];
 
+  function makeSearchableSelect(selectEl, items, placeholderText) {
+    if (!selectEl || selectEl.dataset.comboAttached) return;
+    selectEl.dataset.comboAttached = '1';
+    selectEl.style.display = 'none';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'ttvr-combo';
+
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'input ttvr-combo-input';
+    inp.placeholder = placeholderText || 'Type to search...';
+    inp.autocomplete = 'off';
+    inp.value = selectEl.value || items[0] || '';
+
+    const menu = document.createElement('div');
+    menu.className = 'ttvr-combo-menu';
+
+    wrap.appendChild(inp);
+    wrap.appendChild(menu);
+    selectEl.parentNode.insertBefore(wrap, selectEl.nextSibling);
+
+    function renderMenu(filterText) {
+      const q = String(filterText || '').trim().toLowerCase();
+      const filtered = q ? items.filter(it => it.toLowerCase().includes(q)) : items;
+      menu.innerHTML = filtered.length
+        ? filtered.slice(0, 120).map(it => `<button type="button" class="ttvr-combo-opt ${it === selectEl.value ? 'active' : ''}" data-val="${esc(it)}">${esc(it)}</button>`).join('')
+        : '<div class="ttvr-combo-empty">No matching results</div>';
+    }
+
+    inp.addEventListener('focus', () => {
+      inp.select();
+      renderMenu('');
+      menu.classList.add('open');
+    });
+    inp.addEventListener('input', () => {
+      renderMenu(inp.value);
+      menu.classList.add('open');
+    });
+    menu.addEventListener('mousedown', e => {
+      const opt = e.target.closest('.ttvr-combo-opt');
+      if (!opt) return;
+      e.preventDefault();
+      const val = opt.dataset.val;
+      selectEl.value = val;
+      inp.value = val;
+      menu.classList.remove('open');
+      selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    inp.addEventListener('blur', () => {
+      setTimeout(() => {
+        menu.classList.remove('open');
+        const exact = items.find(it => it.toLowerCase() === inp.value.trim().toLowerCase());
+        if (exact) {
+          selectEl.value = exact;
+          inp.value = exact;
+        } else {
+          inp.value = selectEl.value || '';
+        }
+      }, 120);
+    });
+  }
+
   const primaryGenreSelect = document.querySelector('#releaseForm select[name="genre"]');
   if (primaryGenreSelect) {
     primaryGenreSelect.innerHTML = DSP_PRIMARY_GENRES.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
     primaryGenreSelect.value = 'Urban Music > HipHop / Rap > Underground';
+    makeSearchableSelect(primaryGenreSelect, DSP_PRIMARY_GENRES, 'Search genre (e.g. Trap, R&B, House)...');
   }
 
   const DSP_AUDIO_LANGUAGES = [
@@ -2688,6 +2752,7 @@
   if (metaLangSelect) {
     metaLangSelect.innerHTML = DSP_AUDIO_LANGUAGES.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
     metaLangSelect.value = 'English';
+    makeSearchableSelect(metaLangSelect, DSP_AUDIO_LANGUAGES, 'Search language (e.g. English, Indonesian)...');
   }
   const trackLangDatalist = document.getElementById('trackLanguagesList');
   if (trackLangDatalist) {
