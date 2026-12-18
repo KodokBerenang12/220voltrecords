@@ -351,11 +351,29 @@
       ty = Math.max(-1, Math.min(1, db / 16));
       if (!raf) raf = requestAnimationFrame(tick);
     }
+    function onMotion(e) {
+      var ag = e.accelerationIncludingGravity;
+      if (!ag || ag.x == null || ag.y == null) return;
+      if (!started) { started = true; root.classList.add('ttvr-gyro-device'); }
+      var gx = -ag.x;
+      var gy = ag.y;
+      if (baseB === null) { baseB = gy; baseG = gx; }
+      var dg = gx - baseG;
+      var db = gy - baseB;
+      baseB += db * 0.004;
+      baseG += dg * 0.004;
+      tx = Math.max(-1, Math.min(1, dg / 4.2));
+      ty = Math.max(-1, Math.min(1, db / 4.2));
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
     function listen() {
       window.addEventListener('deviceorientation', onOrient, { passive: true });
       setTimeout(function () {
-        if (!started) window.addEventListener('deviceorientationabsolute', onOrient, { passive: true });
-      }, 1000);
+        if (!started) {
+          window.addEventListener('deviceorientationabsolute', onOrient, { passive: true });
+          window.addEventListener('devicemotion', onMotion, { passive: true });
+        }
+      }, 600);
     }
     var DOE = window.DeviceOrientationEvent;
     if (typeof DOE.requestPermission === 'function') {
