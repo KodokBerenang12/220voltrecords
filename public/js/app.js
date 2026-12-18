@@ -773,9 +773,30 @@
     `;
   }
 
-  const vinylAudio = new Audio();
+  const vinylAudio = document.getElementById('globalAudioEl') || new Audio();
   vinylAudio.preload = 'metadata';
-  const vpState = { index: 0, shuffle: false, repeat: false, playing: false, listOpen: false, expanded: false };
+  const vpState = { index: 0, shuffle: false, repeat: false, playing: false, listOpen: false, expanded: false, view: 'compact', customMeta: null, volOpen: false, volume: 1 };
+
+  function syncUnifiedPlayerView() {
+    const box = document.getElementById('heroSpotlightBox');
+    const bar = document.getElementById('playerBar');
+    const isMobile = window.innerWidth <= 768;
+    const effectiveView = isMobile ? (playerState && playerState.currentId && vpState.view !== 'closed' ? 'full' : 'closed') : vpState.view;
+
+    if (effectiveView === 'full' && playerState && playerState.meta) {
+      if (box) box.style.display = 'none';
+      if (bar) bar.classList.add('active');
+      document.body.classList.add('has-player');
+    } else if (effectiveView === 'compact' && !isMobile) {
+      if (bar) bar.classList.remove('active');
+      document.body.classList.remove('has-player');
+      if (box) box.style.display = '';
+    } else {
+      if (bar) bar.classList.remove('active');
+      document.body.classList.remove('has-player');
+      if (box) box.style.display = 'none';
+    }
+  }
 
   function getVinylTracks() {
     if (Array.isArray(SITE.playerTracks) && SITE.playerTracks.length) {
@@ -819,17 +840,41 @@
     `;
   }
 
+  function discArtworkHtml(size, coverUrl) {
+    if (coverUrl) {
+      return `<img src="${esc(coverUrl)}" alt="Cover Art" class="${size === 128 ? 'uiv-vp-disc-img' : 'uiv-vp-mini-img'}" />`;
+    }
+    return vinylDiscSvg(size);
+  }
+
+  function getActiveVinylTrack() {
+    if (vpState.customMeta) return vpState.customMeta;
+    const tracks = getVinylTracks();
+    return tracks[vpState.index] || tracks[0] || { title: 'No Tracks', artist: 'Two-Twenty Volt Records' };
+  }
+
   function syncVinylPlayerUI() {
     const wrap = document.getElementById('uivVinylPlayer');
     if (!wrap) return;
     const tracks = getVinylTracks();
-    const tr = tracks[vpState.index] || tracks[0] || { title: 'No Tracks', artist: 'Two-Twenty Volt Records' };
+    const tr = getActiveVinylTrack();
     wrap.classList.toggle('is-playing', vpState.playing);
-    wrap.classList.toggle('is-open', vpState.expanded || vpState.listOpen);
+    wrap.classList.toggle('is-open', vpState.expanded || vpState.listOpen || vpState.volOpen);
     const titleEl = document.getElementById('vpTitle');
     const artEl = document.getElementById('vpArtist');
     if (titleEl) titleEl.textContent = tr.title || 'Untitled';
     if (artEl) artEl.textContent = tr.artist || 'Two-Twenty Volt Records';
+    const topDiscEl = document.getElementById('vpTopDiscSlot');
+    const miniDiscEl = document.getElementById('vpMiniDiscSlot');
+    const coverRef = tr.cover || '';
+    if (topDiscEl && topDiscEl.dataset.cover !== coverRef) {
+      topDiscEl.dataset.cover = coverRef;
+      topDiscEl.innerHTML = discArtworkHtml(128, coverRef);
+    }
+    if (miniDiscEl && miniDiscEl.dataset.cover !== coverRef) {
+      miniDiscEl.dataset.cover = coverRef;
+      miniDiscEl.innerHTML = discArtworkHtml(96, coverRef);
+    }
     const statusInp = document.getElementById('vpPlayStatus');
     if (statusInp) statusInp.checked = vpState.playing;
     const playIc = document.getElementById('vpIconPlay');
@@ -842,12 +887,16 @@
     const shufIc = document.getElementById('vpIconShuffle');
     if (repIc) repIc.style.display = vpState.shuffle ? 'none' : 'block';
     if (shufIc) shufIc.style.display = vpState.shuffle ? 'block' : 'none';
+    const volPop = document.getElementById('vpVolPop');
+    const volRng = document.getElementById('vpVolRange');
+    if (volPop) volPop.classList.toggle('show', vpState.volOpen);
+    if (volRng) volRng.value = String(vpState.volume);
     const plBox = document.getElementById('vpPlaylistBox');
     if (plBox) {
       plBox.classList.toggle('show', vpState.listOpen);
       plBox.innerHTML = tracks.length
         ? tracks.map((t, i) => `
-            <button type="button" class="uiv-vp-pl-item ${i === vpState.index ? 'active' : ''}" data-vp-pick="${i}">
+            <button type="button" class="uiv-vp-pl-item ${!vpState.customMeta && i === vpState.index ? 'active' : ''}" data-vp-pick="${i}">
               <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title)}</span>
               <span style="opacity:0.65;font-size:0.7rem;flex-shrink:0">${esc(t.artist)}</span>
             </button>
@@ -859,21 +908,32 @@
   function playVinylTrack(idx, autoPlay = true) {
     const tracks = getVinylTracks();
     if (!tracks.length) return;
+    vpState.customMeta = null;
     vpState.index = ((idx % tracks.length) + tracks.length) % tracks.length;
     const tr = tracks[vpState.index];
     if (tr && tr.audioUrl) {
-      try { if (typeof globalAudio !== 'undefined') globalAudio.pause(); } catch {}
-      if (vinylAudio.src !== new URL(tr.audioUrl, window.location.origin).href) {
+      if (mvIsUnmuted) toggleMvCinemaSound(true);
+      playerState.currentId = tr.id;
+      playerState.meta = tr;
+      playerState.mode = 'file';
+      if (vpState.view === 'closed') vpState.view = window.innerWidth > 768 ? 'compact' : 'full';
+      const absUrl = new URL(tr.audioUrl, window.location.origin).href;
+      if (vinylAudio.dataset.loadedUrl !== tr.audioUrl && vinylAudio.src !== absUrl) {
         vinylAudio.src = tr.audioUrl;
+        vinylAudio.dataset.loadedUrl = tr.audioUrl;
       }
       if (autoPlay) {
-        vinylAudio.play().then(() => { vpState.playing = true; syncVinylPlayerUI(); }).catch(() => { vpState.playing = false; syncVinylPlayerUI(); });
+        vinylAudio.play().then(() => { vpState.playing = true; playerState.playing = true; syncVinylPlayerUI(); updatePlayerUI(); syncPlayingCardStates(); }).catch(() => { vpState.playing = false; playerState.playing = false; syncVinylPlayerUI(); updatePlayerUI(); syncPlayingCardStates(); });
       }
     } else {
       vinylAudio.pause();
       vpState.playing = false;
+      playerState.playing = false;
     }
     syncVinylPlayerUI();
+    updatePlayerUI();
+    syncUnifiedPlayerView();
+    syncPlayingCardStates();
   }
 
   vinylAudio.addEventListener('timeupdate', () => {
@@ -891,6 +951,11 @@
     if (durEl && vinylAudio.duration) durEl.textContent = fmtTime(vinylAudio.duration);
   });
   vinylAudio.addEventListener('ended', () => {
+    if (vpState.customMeta) {
+      vpState.playing = false;
+      syncVinylPlayerUI();
+      return;
+    }
     const tracks = getVinylTracks();
     if (!tracks.length) return;
     if (vpState.shuffle && tracks.length > 1) {
@@ -909,14 +974,10 @@
     if (window.innerWidth > 768) {
       if (box.parentElement !== document.body) document.body.appendChild(box);
     } else {
-      if (vpState.playing) {
-        vinylAudio.pause();
-        vpState.playing = false;
-        syncVinylPlayerUI();
-      }
       const heroGrid = document.querySelector('.hero-grid');
       if (heroGrid && box.parentElement !== heroGrid) heroGrid.appendChild(box);
     }
+    syncUnifiedPlayerView();
   }
   window.addEventListener('resize', syncHeroSpotlightPlacement, { passive: true });
 
@@ -924,25 +985,30 @@
     const box = document.getElementById('heroSpotlightBox');
     if (!box) return;
     const tracks = getVinylTracks();
-    if (!tracks.length) {
+    if (!tracks.length && !vpState.customMeta) {
       box.innerHTML = '';
       return;
     }
     if (vpState.index >= tracks.length) vpState.index = 0;
     syncHeroSpotlightPlacement();
+    const tr = getActiveVinylTrack();
     box.innerHTML = `
       <!-- From Uiverse.io by hoshikawamaki - https://uiverse.io/hoshikawamaki/pretty-panther-5
            MIT License, Copyright (c) hoshikawamaki (Haruhi Yunona) -->
       <div class="uiv-vp-wrap" id="uivVinylPlayer">
         <div class="uiv-vp-playlist" id="vpPlaylistBox"></div>
         <div class="uiv-vp-top-disc">
-          ${vinylDiscSvg(128)}
+          <div id="vpTopDiscSlot" data-cover="${esc(tr.cover || '')}">${discArtworkHtml(128, tr.cover)}</div>
           <div class="uiv-vp-hole"></div>
         </div>
         <div class="uiv-vp-card">
+          <div class="uiv-vp-top-actions">
+            <button type="button" class="uiv-vp-win-btn" id="vpExpandBtn" title="Expand to Full Player" aria-label="Expand Player">⤢</button>
+            <button type="button" class="uiv-vp-win-btn" id="vpCloseBtn" title="Close Player" aria-label="Close Player">✕</button>
+          </div>
           <div class="uiv-vp-header">
             <div class="uiv-vp-mini-disc">
-              ${vinylDiscSvg(96)}
+              <div id="vpMiniDiscSlot" data-cover="${esc(tr.cover || '')}">${discArtworkHtml(96, tr.cover)}</div>
               <div class="uiv-vp-mini-hole"></div>
             </div>
             <div class="uiv-vp-meta">
@@ -958,22 +1024,30 @@
           <div class="uiv-vp-controls">
             <label for="vpPlayMode" class="uiv-vp-ctrl-btn is-secondary" title="Toggle Shuffle / Repeat">
               <input type="checkbox" id="vpPlayMode" style="display:none" />
-              <svg id="vpIconRepeat" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
-              <svg id="vpIconShuffle" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+              <svg id="vpIconRepeat" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+              <svg id="vpIconShuffle" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
             </label>
             <button type="button" class="uiv-vp-ctrl-btn" id="vpPrevBtn" aria-label="Previous Track">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
             </button>
             <label for="vpPlayStatus" class="uiv-vp-ctrl-btn" aria-label="Play / Pause">
               <input type="checkbox" id="vpPlayStatus" style="display:none" />
-              <svg id="vpIconPlay" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-              <svg id="vpIconPause" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+              <svg id="vpIconPlay" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              <svg id="vpIconPause" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
             </label>
             <button type="button" class="uiv-vp-ctrl-btn" id="vpNextBtn" aria-label="Next Track">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
             </button>
+            <div class="uiv-vp-vol-wrap">
+              <div class="uiv-vp-vol-pop" id="vpVolPop">
+                <input type="range" id="vpVolRange" min="0" max="1" step="0.05" value="${vpState.volume}" aria-label="Volume" />
+              </div>
+              <button type="button" class="uiv-vp-ctrl-btn is-secondary" id="vpVolBtn" title="Volume" aria-label="Volume">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+              </button>
+            </div>
             <button type="button" class="uiv-vp-ctrl-btn is-secondary" id="vpListBtn" aria-label="Tracklist">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
             </button>
           </div>
         </div>
@@ -984,13 +1058,17 @@
     document.getElementById('vpPlayStatus').addEventListener('change', e => {
       const wantPlay = e.target.checked;
       if (wantPlay) {
-        const curTr = getVinylTracks()[vpState.index];
+        const curTr = getActiveVinylTrack();
         if (!curTr || !curTr.audioUrl) {
           vpState.playing = false;
           syncVinylPlayerUI();
           return;
         }
-        playVinylTrack(vpState.index, true);
+        if (vpState.customMeta) {
+          vinylAudio.play().catch(() => {});
+        } else {
+          playVinylTrack(vpState.index, true);
+        }
       } else {
         vinylAudio.pause();
         vpState.playing = false;
@@ -1012,8 +1090,48 @@
         vinylAudio.currentTime = (Number(e.target.value) / 100) * vinylAudio.duration;
       }
     });
+    document.getElementById('vpVolBtn').addEventListener('click', e => {
+      e.stopPropagation();
+      vpState.volOpen = !vpState.volOpen;
+      vpState.listOpen = false;
+      syncVinylPlayerUI();
+    });
+    document.getElementById('vpVolRange').addEventListener('input', e => {
+      vpState.volume = Number(e.target.value);
+      vinylAudio.volume = vpState.volume;
+      const barVol = document.getElementById('playerVolume');
+      if (barVol) barVol.value = String(vpState.volume);
+    });
+    document.getElementById('vpExpandBtn').addEventListener('click', e => {
+      e.stopPropagation();
+      const curTr = getActiveVinylTrack();
+      if (!playerState.meta && curTr) {
+        playerState.currentId = curTr.id || 'vp_cur';
+        playerState.meta = curTr;
+        playerState.mode = 'file';
+        playerState.playing = vpState.playing;
+      }
+      vpState.view = 'full';
+      vpState.listOpen = false;
+      vpState.volOpen = false;
+      updatePlayerUI();
+      syncUnifiedPlayerView();
+    });
+    document.getElementById('vpCloseBtn').addEventListener('click', e => {
+      e.stopPropagation();
+      stopAllAudio();
+      playerState.currentId = null;
+      playerState.meta = null;
+      vpState.customMeta = null;
+      vpState.view = 'closed';
+      vpState.listOpen = false;
+      vpState.volOpen = false;
+      syncVinylPlayerUI();
+      syncUnifiedPlayerView();
+    });
     document.getElementById('vpListBtn').addEventListener('click', () => {
       vpState.listOpen = !vpState.listOpen;
+      vpState.volOpen = false;
       syncVinylPlayerUI();
     });
     document.getElementById('vpPlaylistBox').addEventListener('click', e => {
@@ -1021,12 +1139,6 @@
       if (!pick) return;
       vpState.listOpen = false;
       playVinylTrack(Number(pick.dataset.vpPick), true);
-    });
-    document.getElementById('uivVinylPlayer').addEventListener('click', e => {
-      if (window.innerWidth <= 768 && !e.target.closest('button, label, input')) {
-        vpState.expanded = !vpState.expanded;
-        syncVinylPlayerUI();
-      }
     });
   }
 
@@ -1551,7 +1663,7 @@
   }
 
   // ------------------------------------------------------------------ HYBRID AUDIO ENGINE (HTML5 STREAMING + PRE-ALLOCATED SYNTH)
-  const globalAudio = document.getElementById('globalAudioEl');
+  const globalAudio = vinylAudio;
   const playerSeek = document.getElementById('playerSeek');
   const playerVolume = document.getElementById('playerVolume');
   window.addEventListener('scroll', () => {
@@ -1559,8 +1671,10 @@
   }, { passive: true });
   if (playerVolume) {
     playerVolume.addEventListener('input', e => {
-      const audioEl = document.getElementById('globalAudioEl');
-      if (audioEl) audioEl.volume = Number(e.target.value);
+      vpState.volume = Number(e.target.value);
+      globalAudio.volume = vpState.volume;
+      const vpVolRng = document.getElementById('vpVolRange');
+      if (vpVolRng) vpVolRng.value = String(vpState.volume);
     });
   }
   const playerState = {
@@ -1586,6 +1700,10 @@
     if (mvIsUnmuted) {
       toggleMvCinemaSound(true);
     }
+    vpState.customMeta = item;
+    if (vpState.view === 'closed') {
+      vpState.view = window.innerWidth > 768 ? 'compact' : 'full';
+    }
     playerState.currentId = item.id;
     playerState.meta = item;
     playerState.playing = true;
@@ -1596,10 +1714,14 @@
     }
     globalAudio.play().catch(() => {
       playerState.playing = false;
+      vpState.playing = false;
       updatePlayerUI();
+      syncVinylPlayerUI();
       syncPlayingCardStates();
     });
     updatePlayerUI();
+    syncVinylPlayerUI();
+    syncUnifiedPlayerView();
     syncPlayingCardStates();
   }
 
@@ -1638,13 +1760,9 @@
   }
 
   function updatePlayerUI() {
-    const bar = document.getElementById('playerBar');
     const meta = playerState.meta;
     if (!meta) return;
-    if (playerState.currentId) {
-      bar.classList.add('active');
-      document.body.classList.add('has-player');
-    }
+    syncUnifiedPlayerView();
     document.getElementById('playerCover').src = meta.cover || '/assets/img/cover1.jpg';
     document.getElementById('playerArtist').textContent = `${meta.artist} // ${meta.cat || meta.division || 'TTVR'}`;
     document.getElementById('playerTitle').textContent = meta.title;
@@ -1704,19 +1822,35 @@
 
   document.getElementById('playerToggleBtn').addEventListener('click', () => {
     if (!playerState.meta) return;
-    if (playerState.meta.id && String(playerState.meta.id).startsWith('artist_sample_')) {
-      if (playerState.playing) stopAllAudio();
-      else { playerState.playing = true; globalAudio.play().catch(() => {}); updatePlayerUI(); }
+    if (playerState.playing) {
+      stopAllAudio();
+    } else if (globalAudio.src) {
+      playerState.playing = true;
+      vpState.playing = true;
+      globalAudio.play().catch(() => {});
+      updatePlayerUI();
+      syncVinylPlayerUI();
+      syncPlayingCardStates();
     } else if (playerState.currentId) {
       toggleReleasePreview(playerState.currentId);
     }
   });
+  const playerMiniBtn = document.getElementById('playerMiniBtn');
+  if (playerMiniBtn) {
+    playerMiniBtn.addEventListener('click', () => {
+      vpState.view = 'compact';
+      syncVinylPlayerUI();
+      syncUnifiedPlayerView();
+    });
+  }
   document.getElementById('playerCloseBtn').addEventListener('click', () => {
     stopAllAudio();
     playerState.currentId = null;
     playerState.meta = null;
-    document.getElementById('playerBar').classList.remove('active');
-    document.body.classList.remove('has-player');
+    vpState.customMeta = null;
+    vpState.view = 'closed';
+    syncVinylPlayerUI();
+    syncUnifiedPlayerView();
   });
 
   // ------------------------------------------------------------------ UPLOAD HELPER & ALERTS
@@ -3112,9 +3246,14 @@
               <input type="text" class="input" data-pt-audio="${idx}" value="${esc(pt.audioUrl || '')}" placeholder="Audio URL atau Upload ↓" />
               <button type="button" class="btn btn-outline btn-sm" data-pt-del="${idx}">HAPUS</button>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
-              <input type="file" class="input" data-pt-file="${idx}" accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,.aiff,audio/*" style="max-width:340px" />
-              <span class="mono" style="font-size:0.62rem;color:var(--gray-400)">${pt.audioUrl ? 'Audio aktif' : 'Upload MP3/WAV ke Google Drive'}</span>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap">
+              <input type="file" class="input" data-pt-file="${idx}" accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,.aiff,audio/*" style="max-width:260px" />
+              <span class="mono" style="font-size:0.62rem;color:var(--gray-400)">${pt.audioUrl ? 'Audio aktif' : 'Upload MP3/WAV'}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap">
+              ${pt.cover ? `<img src="${esc(pt.cover)}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid var(--line-strong)" />` : ''}
+              <input type="text" class="input" data-pt-cover="${idx}" value="${esc(pt.cover || '')}" placeholder="Cover Art URL atau Upload →" style="flex:1;min-width:160px" />
+              <input type="file" class="input" data-pt-cover-file="${idx}" accept="image/*" style="max-width:240px" />
             </div>
           </div>
         `).join('')
@@ -3304,7 +3443,9 @@
     const aInp = e.target.closest('[data-pt-artist]');
     if (aInp) { draftPlayerTracks[Number(aInp.dataset.ptArtist)].artist = aInp.value; return; }
     const uInp = e.target.closest('[data-pt-audio]');
-    if (uInp) { draftPlayerTracks[Number(uInp.dataset.ptAudio)].audioUrl = uInp.value; }
+    if (uInp) { draftPlayerTracks[Number(uInp.dataset.ptAudio)].audioUrl = uInp.value; return; }
+    const cInp = e.target.closest('[data-pt-cover]');
+    if (cInp) { draftPlayerTracks[Number(cInp.dataset.ptCover)].cover = cInp.value; }
   });
 
   document.getElementById('cmsPlayerTracksList').addEventListener('click', e => {
@@ -3372,6 +3513,11 @@
           fd.append(`playerTrackAudio_${inp.dataset.ptFile}`, inp.files[0]);
         }
       });
+      for (const inp of document.querySelectorAll('[data-pt-cover-file]')) {
+        if (inp.files && inp.files[0]) {
+          fd.append(`playerTrackCover_${inp.dataset.ptCoverFile}`, await compressImageFile(inp.files[0], 1000, 0.85));
+        }
+      }
       const res = await uploadFormWithProgress('/api/admin/site/appearance', fd);
       SITE = res.site;
       renderCatalogs();

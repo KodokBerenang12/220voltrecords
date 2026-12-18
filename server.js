@@ -2162,7 +2162,11 @@ api['POST /api/admin/site/appearance'] = requireAdmin(async (req, res) => {
         if (ptMedia && ptMedia.ok) ptAudio = ptMedia.ref;
         const ptTitle = clean(pt && pt.title, 200);
         const ptArtist = clean(pt && pt.artist, 140) || 'Two-Twenty Volt Records';
-        const ptCover = normalizeCatalogUrl(clean(pt && pt.cover, 400), 'img');
+        let ptCover = normalizeCatalogUrl(clean(pt && pt.cover, 400), 'img');
+        const ptCovMedia = await resolveUploadedMedia({
+          field: `playerTrackCover_${idx}`, files, fields, kind: 'img', prefix: `vp_cov_${idx}`, isCatalog: true,
+        });
+        if (ptCovMedia && ptCovMedia.ok) ptCover = ptCovMedia.ref;
         if (ptTitle || ptAudio) {
           builtTracks.push({
             id: clean(pt && pt.id, 60) || ('vp_' + newId() + idx),

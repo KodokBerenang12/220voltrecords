@@ -6191,3 +6191,173 @@ html.standalone-mode .ttvr-edge {
     display: none;
   }
 }
+
+/* ==========================================================================
+   UNIFIED VINYL PLAYER (COVER DISC, EXPAND/CLOSE, VOLUME) & SYMMETRIC NAV BAR
+   ========================================================================== */
+/* Symmetrical Dark/Light Switch & Account Orb Pill matching #mainNavTabs */
+.nav-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.theme-switch-slot {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.theme-switch-slot .uiv-theme-switch {
+  transform: scale(0.165);
+}
+
+.nav-account-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+}
+
+/* Cover Art Spinning Vinyl Disc */
+.uiv-vp-disc-img {
+  width: 128px;
+  height: 128px;
+  border-radius: 9999px;
+  object-fit: cover;
+  border: 4px solid #a1a1aa;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  animation: uiv-vp-spin 3s linear infinite;
+  animation-play-state: paused;
+  display: block;
+}
+
+.uiv-vp-mini-img {
+  width: 96px;
+  height: 96px;
+  border-radius: 9999px;
+  object-fit: cover;
+  border: 4px solid #a1a1aa;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+  display: block;
+}
+
+.uiv-vp-wrap.is-playing .uiv-vp-disc-img {
+  animation-play-state: running;
+}
+
+/* Compact Player Expand & Close Top-Right Controls */
+.uiv-vp-top-actions {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.uiv-vp-wrap:hover .uiv-vp-top-actions,
+.uiv-vp-wrap.is-open .uiv-vp-top-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.uiv-vp-win-btn {
+  width: 21px;
+  height: 21px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: rgba(244, 244, 245, 0.92);
+  color: #18181b;
+  font-size: 0.65rem;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.uiv-vp-win-btn:hover {
+  background: #050505;
+  color: #ffffff;
+  transform: scale(1.08);
+}
+
+/* Compact Player Volume Popover */
+.uiv-vp-vol-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.uiv-vp-vol-pop {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ffffff;
+  border: 1px solid #d4d4d8;
+  border-radius: 999px;
+  padding: 5px 10px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  display: none;
+  align-items: center;
+  z-index: 45;
+}
+
+.uiv-vp-vol-pop.show {
+  display: flex;
+}
+
+.uiv-vp-vol-pop input[type="range"] {
+  width: 78px;
+  height: 4px;
+  accent-color: #050505;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .nav-actions {
+    height: 38px !important;
+    padding: 0 5px !important;
+    gap: 5px !important;
+  }
+
+  .theme-switch-slot {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  .theme-switch-slot .uiv-theme-switch {
+    transform: scale(0.145) !important;
+  }
+
+  .uiv-orb-btn,
+  .nav-account-slot,
+  .mobile-toggle {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  #playerMiniBtn {
+    display: none !important;
+  }
+}
