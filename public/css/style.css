@@ -6335,6 +6335,18 @@ html.standalone-mode .ttvr-edge {
 }
 
 @media (max-width: 768px) {
+  body:has(#mainNavTabs) {
+    padding-top: 58px !important;
+  }
+
+  .site-header:has(#mainNavTabs) {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+  }
+
   .nav-actions {
     height: 38px !important;
     padding: 0 9px !important;
@@ -6405,6 +6417,18 @@ html.standalone-mode .ttvr-edge {
 }
 
 @media (max-width: 768px) {
+  body:has(#mainNavTabs) {
+    padding-top: 58px !important;
+  }
+
+  .site-header:has(#mainNavTabs) {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+  }
+
   .nav-actions {
     height: 38px !important;
     padding: 0 9px !important;
@@ -6498,6 +6522,7 @@ html.standalone-mode .ttvr-edge {
   position: relative;
   display: inline-block;
   max-width: 100%;
+  z-index: 310;
 }
 
 .uiv-social-dock-bg {
@@ -6534,6 +6559,7 @@ html.standalone-mode .ttvr-edge {
   padding: 8px;
 }
 
+.footer-col a.uiv-sq-btn,
 .uiv-sq-btn {
   width: 52px;
   height: 52px;
@@ -6542,23 +6568,25 @@ html.standalone-mode .ttvr-edge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: #ffffff !important;
   cursor: pointer;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.35);
-  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.42s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.42s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease !important;
   will-change: transform;
   flex-shrink: 0;
+}
+
+.footer-col a.uiv-sq-btn:hover,
+.uiv-sq-btn:hover {
+  color: #ffffff !important;
+  transform: translateY(-9px) scale(1.16);
+  box-shadow: 0 22px 35px -6px rgba(0, 0, 0, 0.55);
 }
 
 .uiv-sq-btn svg {
   width: 28px;
   height: 28px;
   display: block;
-}
-
-.uiv-sq-btn:hover {
-  transform: translateY(-9px) scale(1.16);
-  box-shadow: 0 22px 35px -6px rgba(0, 0, 0, 0.55);
 }
 
 .uiv-sq-btn:hover + .uiv-sq-btn,
