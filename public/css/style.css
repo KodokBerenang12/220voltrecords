@@ -6445,18 +6445,21 @@ html.standalone-mode .ttvr-edge {
     height: 28px !important;
   }
 
-  #panel-home.active {
-    padding-top: 40px !important;
-  }
-
   .rotating-spotlight,
   body:has(.player-bar.active) .rotating-spotlight {
+    position: relative !important;
+    top: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+  }
+
+  .rotating-spotlight.is-mobile-pinned,
+  body:has(.player-bar.active) .rotating-spotlight.is-mobile-pinned {
     position: fixed !important;
     top: 58px !important;
     left: 0 !important;
     right: 0 !important;
     width: 100% !important;
-    bottom: auto !important;
     z-index: 450 !important;
     transform: translate3d(0, 0, 0);
     -webkit-transform: translate3d(0, 0, 0);

@@ -1710,6 +1710,16 @@
   const playerVolume = document.getElementById('playerVolume');
   window.addEventListener('scroll', () => {
     document.body.classList.toggle('scrolled', window.scrollY > 120);
+    const spot = document.getElementById('rotatingSpotlight');
+    const hero = document.querySelector('#panel-home .hero');
+    if (spot && hero) {
+      if (window.innerWidth <= 768 && currentTab === 'home') {
+        const shouldPin = hero.getBoundingClientRect().bottom <= 58;
+        spot.classList.toggle('is-mobile-pinned', shouldPin);
+      } else {
+        spot.classList.remove('is-mobile-pinned');
+      }
+    }
   }, { passive: true });
   if (playerVolume) {
     playerVolume.addEventListener('input', e => {
