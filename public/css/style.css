@@ -6337,8 +6337,8 @@ html.standalone-mode .ttvr-edge {
 @media (max-width: 768px) {
   .nav-actions {
     height: 38px !important;
-    padding: 0 5px !important;
-    gap: 5px !important;
+    padding: 0 9px !important;
+    gap: 9px !important;
   }
 
   .theme-switch-slot {
@@ -6367,8 +6367,8 @@ html.standalone-mode .ttvr-edge {
    ========================================================================== */
 .nav-actions {
   height: 46px !important;
-  padding: 0 8px !important;
-  gap: 8px !important;
+  padding: 0 14px !important;
+  gap: 14px !important;
 }
 
 .theme-switch-slot {
@@ -6383,7 +6383,7 @@ html.standalone-mode .ttvr-edge {
 }
 
 .nav-account-slot {
-  transform: translateY(2px);
+  transform: translateY(3.5px);
 }
 
 @keyframes uiv-staticFloat {
@@ -6407,8 +6407,8 @@ html.standalone-mode .ttvr-edge {
 @media (max-width: 768px) {
   .nav-actions {
     height: 38px !important;
-    padding: 0 5px !important;
-    gap: 5px !important;
+    padding: 0 9px !important;
+    gap: 9px !important;
   }
 
   .uiv-orb-btn,
