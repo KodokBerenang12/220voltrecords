@@ -6361,3 +6361,65 @@ html.standalone-mode .ttvr-edge {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   FIX: ACCOUNT ORB ALIGNMENT, SWITCHABLE HIDDEN PLAYER, DRAG & MOBILE BANNER
+   ========================================================================== */
+.nav-actions {
+  height: 46px !important;
+  padding: 0 8px !important;
+  gap: 8px !important;
+}
+
+.theme-switch-slot {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+.nav-account-slot,
+.uiv-orb-btn {
+  width: 30px !important;
+  height: 30px !important;
+}
+
+@keyframes uiv-staticFloat {
+  0%, 100% { transform: translateY(0.5px); }
+  50% { transform: translateY(-0.5px); }
+}
+
+#heroSpotlightBox.is-hidden-mode {
+  display: none !important;
+}
+
+#heroSpotlightBox {
+  cursor: grab;
+}
+
+#heroSpotlightBox.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+@media (max-width: 768px) {
+  .nav-actions {
+    height: 38px !important;
+    padding: 0 5px !important;
+    gap: 5px !important;
+  }
+
+  .uiv-orb-btn,
+  .nav-account-slot,
+  .theme-switch-slot,
+  .mobile-toggle {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  .rotating-spotlight,
+  body:has(.player-bar.active) .rotating-spotlight {
+    position: relative !important;
+    top: auto !important;
+    bottom: auto !important;
+    transform: translateZ(0);
+  }
+}

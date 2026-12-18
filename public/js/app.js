@@ -784,17 +784,17 @@
     const effectiveView = isMobile ? (playerState && playerState.currentId && vpState.view !== 'closed' ? 'full' : 'closed') : vpState.view;
 
     if (effectiveView === 'full' && playerState && playerState.meta) {
-      if (box) box.style.display = 'none';
+      if (box) box.classList.add('is-hidden-mode');
       if (bar) bar.classList.add('active');
       document.body.classList.add('has-player');
     } else if (effectiveView === 'compact' && !isMobile) {
       if (bar) bar.classList.remove('active');
       document.body.classList.remove('has-player');
-      if (box) box.style.display = '';
+      if (box) box.classList.remove('is-hidden-mode');
     } else {
       if (bar) bar.classList.remove('active');
       document.body.classList.remove('has-player');
-      if (box) box.style.display = 'none';
+      if (box) box.classList.add('is-hidden-mode');
     }
   }
 
@@ -1140,6 +1140,44 @@
       vpState.listOpen = false;
       playVinylTrack(Number(pick.dataset.vpPick), true);
     });
+
+    // Make Compact Vinyl Player freely draggable across the viewport
+    const vpWrap = document.getElementById('uivVinylPlayer');
+    if (vpWrap && !box.dataset.dragBound) {
+      box.dataset.dragBound = '1';
+      let dragging = false, sx = 0, sy = 0, ol = 0, ot = 0;
+      box.addEventListener('pointerdown', e => {
+        if (window.innerWidth <= 768 || e.button !== 0) return;
+        if (e.target.closest('button, label, input, a, .uiv-vp-playlist')) return;
+        dragging = true;
+        const r = box.getBoundingClientRect();
+        ol = r.left;
+        ot = r.top;
+        sx = e.clientX;
+        sy = e.clientY;
+        box.classList.add('is-dragging');
+        box.style.setProperty('left', ol + 'px', 'important');
+        box.style.setProperty('top', ot + 'px', 'important');
+        box.style.setProperty('right', 'auto', 'important');
+        box.style.setProperty('bottom', 'auto', 'important');
+        try { box.setPointerCapture(e.pointerId); } catch {}
+      });
+      box.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const r = box.getBoundingClientRect();
+        const nl = Math.max(8, Math.min(window.innerWidth - r.width - 8, ol + (e.clientX - sx)));
+        const nt = Math.max(8, Math.min(window.innerHeight - r.height - 8, ot + (e.clientY - sy)));
+        box.style.setProperty('left', nl + 'px', 'important');
+        box.style.setProperty('top', nt + 'px', 'important');
+      });
+      const stopDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        box.classList.remove('is-dragging');
+      };
+      box.addEventListener('pointerup', stopDrag);
+      box.addEventListener('pointercancel', stopDrag);
+    }
   }
 
   function renderAboutSection() {
