@@ -379,22 +379,29 @@
     var DOE = window.DeviceOrientationEvent;
     if (typeof DOE.requestPermission === 'function') {
       // iOS Safari: try direct request first, then fall back to first touch gesture (no extra button)
+      try {
+        if (localStorage.getItem('ttvr_gyro_denied') === '1' || sessionStorage.getItem('ttvr_gyro_denied') === '1') return;
+      } catch {}
       var asked = false;
+      var handlePerm = function (s) {
+        if (s === 'granted') {
+          asked = true;
+          listen();
+        } else if (s === 'denied') {
+          try {
+            localStorage.setItem('ttvr_gyro_denied', '1');
+            sessionStorage.setItem('ttvr_gyro_denied', '1');
+          } catch {}
+        }
+      };
       var ask = function () {
         if (asked) return;
         asked = true;
         document.removeEventListener('touchend', ask);
         document.removeEventListener('click', ask);
-        DOE.requestPermission().then(function (s) {
-          if (s === 'granted') listen();
-        }).catch(function () {});
+        DOE.requestPermission().then(handlePerm).catch(function () {});
       };
-      DOE.requestPermission().then(function (s) {
-        if (s === 'granted') {
-          asked = true;
-          listen();
-        }
-      }).catch(function () {
+      DOE.requestPermission().then(handlePerm).catch(function () {
         document.addEventListener('touchend', ask, { passive: true, once: true });
         document.addEventListener('click', ask, { passive: true, once: true });
       });
