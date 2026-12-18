@@ -337,8 +337,11 @@
       if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) raf = requestAnimationFrame(tick);
       else raf = 0;
     }
+    var gotRealOrient = false;
     function onOrient(e) {
       if (e.beta == null || e.gamma == null) return;
+      if (!gotRealOrient && e.beta === 0 && e.gamma === 0) return;
+      gotRealOrient = true;
       if (!started) { started = true; root.classList.add('ttvr-gyro-device'); }
       if (baseB === null) { baseB = e.beta; baseG = e.gamma; }
       var dg = e.gamma - baseG;
@@ -352,8 +355,10 @@
       if (!raf) raf = requestAnimationFrame(tick);
     }
     function onMotion(e) {
+      if (gotRealOrient) return;
       var ag = e.accelerationIncludingGravity;
       if (!ag || ag.x == null || ag.y == null) return;
+      if (ag.x === 0 && ag.y === 0) return;
       if (!started) { started = true; root.classList.add('ttvr-gyro-device'); }
       var gx = -ag.x;
       var gy = ag.y;
@@ -368,12 +373,8 @@
     }
     function listen() {
       window.addEventListener('deviceorientation', onOrient, { passive: true });
-      setTimeout(function () {
-        if (!started) {
-          window.addEventListener('deviceorientationabsolute', onOrient, { passive: true });
-          window.addEventListener('devicemotion', onMotion, { passive: true });
-        }
-      }, 600);
+      window.addEventListener('deviceorientationabsolute', onOrient, { passive: true });
+      window.addEventListener('devicemotion', onMotion, { passive: true });
     }
     var DOE = window.DeviceOrientationEvent;
     if (typeof DOE.requestPermission === 'function') {
