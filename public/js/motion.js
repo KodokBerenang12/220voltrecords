@@ -161,7 +161,8 @@
   // ---------------------------------------------------------------- APPLE / PS5 CURSOR GYRO PARALLAX
   function initGyroMotion() {
     var hasFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (!hasFinePointer) return;
+    if (!hasFinePointer) { initDeviceGyro(); return; }
+    initPointerGlow();
 
     root.classList.add('ttvr-gyro-on');
     var tx = 0, ty = 0, cx = 0, cy = 0;
@@ -290,10 +291,95 @@
     }, { passive: true });
   }
 
+  // ---------------------------------------------------------------- APPLE GLASS POINTER GLOW (desktop)
+  function initPointerGlow() {
+    var GLOW_SEL = '.form-card, .contact-minimal-card, .admin-card, .site-header, .filter-bar';
+    var glowEl = null;
+    var pending = null;
+    var raf = 0;
+    function flush() {
+      raf = 0;
+      if (!pending) return;
+      var el = pending.el;
+      var r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (pending.x - r.left).toFixed(0) + 'px');
+      el.style.setProperty('--my', (pending.y - r.top).toFixed(0) + 'px');
+    }
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      var el = e.target && e.target.closest ? e.target.closest(GLOW_SEL) : null;
+      if (glowEl && glowEl !== el) glowEl.classList.remove('ttvr-glow');
+      glowEl = el;
+      if (!el) return;
+      el.classList.add('ttvr-glow');
+      pending = { el: el, x: e.clientX, y: e.clientY };
+      if (!raf) raf = requestAnimationFrame(flush);
+    }, { passive: true });
+    document.addEventListener('mouseleave', function () {
+      if (glowEl) glowEl.classList.remove('ttvr-glow');
+      glowEl = null;
+    });
+  }
+
+  // ---------------------------------------------------------------- MOBILE DEVICE GYRO PARALLAX
+  function initDeviceGyro() {
+    if (!('DeviceOrientationEvent' in window)) return;
+    var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, baseB = null, baseG = null, started = false;
+    function tick() {
+      cx += (tx - cx) * 0.08;
+      cy += (ty - cy) * 0.08;
+      var sx = cx.toFixed(4), sy = cy.toFixed(4);
+      root.style.setProperty('--gx', sx);
+      root.style.setProperty('--gy', sy);
+      root.style.setProperty('--hx', sx);
+      root.style.setProperty('--hy', sy);
+      if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) raf = requestAnimationFrame(tick);
+      else raf = 0;
+    }
+    function onOrient(e) {
+      if (e.beta == null || e.gamma == null) return;
+      if (!started) { started = true; root.classList.add('ttvr-gyro-device'); }
+      if (baseB === null) { baseB = e.beta; baseG = e.gamma; }
+      // Slowly re-center so holding the phone at any angle feels natural
+      baseB += (e.beta - baseB) * 0.01;
+      baseG += (e.gamma - baseG) * 0.01;
+      tx = Math.max(-1, Math.min(1, (e.gamma - baseG) / 18));
+      ty = Math.max(-1, Math.min(1, (e.beta - baseB) / 18));
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+    function listen() { window.addEventListener('deviceorientation', onOrient, { passive: true }); }
+    var DOE = window.DeviceOrientationEvent;
+    if (typeof DOE.requestPermission === 'function') {
+      // iOS: permission must be requested from a user gesture
+      var ask = function () {
+        document.removeEventListener('touchend', ask);
+        DOE.requestPermission().then(function (s) { if (s === 'granted') listen(); }).catch(function () {});
+      };
+      document.addEventListener('touchend', ask, { passive: true });
+    } else {
+      listen();
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { tx = 0; ty = 0; baseB = null; }
+    });
+  }
+
+  // ---------------------------------------------------------------- APPLE EDGE BLUR VIGNETTE
+  function initEdgeBlur() {
+    if (!document.body || document.querySelector('.ttvr-edge')) return;
+    ['ttvr-edge ttvr-edge-b', 'ttvr-edge ttvr-edge-l', 'ttvr-edge ttvr-edge-r'].forEach(function (c) {
+      var d = document.createElement('div');
+      d.className = c;
+      d.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(d);
+    });
+  }
+
   function init() {
     watchLoader();
     watchPanels();
     initGyroMotion();
+    initEdgeBlur();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
