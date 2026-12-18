@@ -6464,6 +6464,10 @@ html.standalone-mode .ttvr-edge {
     transform: translate3d(0, 0, 0);
     -webkit-transform: translate3d(0, 0, 0);
   }
+
+  #panel-home:has(.rotating-spotlight.is-mobile-pinned) .hero {
+    margin-bottom: 40px !important;
+  }
 }
 
 /* ==========================================================================
