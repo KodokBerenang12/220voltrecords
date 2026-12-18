@@ -2301,7 +2301,7 @@ const handleRequest = async (req, res) => {
     }
 
     if (SPA_ROUTES.has(pathname)) {
-      return serveFile(req, res, path.join(PUBLIC_DIR, 'index.html'), { 'Cache-Control': 'no-cache' });
+      return serveFile(req, res, path.join(PUBLIC_DIR, 'index.html'), { 'Cache-Control': 'no-cache, no-store, must-revalidate' });
     }
 
     const p = safeJoin(PUBLIC_DIR, pathname);
