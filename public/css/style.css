@@ -778,12 +778,6 @@ html.standalone-mode .portal-shell {
   padding-top: 32px;
 }
 
-html.standalone-mode .form-card {
-  border-radius: 14px;
-  background: rgba(17, 17, 17, 0.92);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-}
-
 .mv-cinema-section {
   position: relative;
   width: 100%;
