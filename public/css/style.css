@@ -6445,6 +6445,18 @@ html.standalone-mode .ttvr-edge {
     height: 28px !important;
   }
 
+  .nav-account-slot {
+    transform: translateY(0.5px) !important;
+  }
+
+  .footer-grid > .footer-col:last-child {
+    grid-column: 1 / -1 !important;
+  }
+
+  .uiv-social-dock {
+    width: max-content !important;
+  }
+
   .rotating-spotlight,
   body:has(.player-bar.active) .rotating-spotlight {
     position: relative !important;
