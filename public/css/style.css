@@ -6503,12 +6503,27 @@ html.standalone-mode .ttvr-edge {
 .uiv-social-dock-bg {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.25);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.38);
+  overflow: hidden;
+}
+
+.uiv-social-dock-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.16), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.uiv-social-dock.ttvr-glow .uiv-social-dock-bg::before {
+  opacity: 1;
 }
 
 .uiv-social-dock-row {
@@ -6530,7 +6545,7 @@ html.standalone-mode .ttvr-edge {
   color: #ffffff;
   cursor: pointer;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.35);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.42s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
   will-change: transform;
   flex-shrink: 0;
 }
@@ -6542,8 +6557,13 @@ html.standalone-mode .ttvr-edge {
 }
 
 .uiv-sq-btn:hover {
-  transform: translateY(-7px) scale(1.12);
+  transform: translateY(-9px) scale(1.16);
   box-shadow: 0 22px 35px -6px rgba(0, 0, 0, 0.55);
+}
+
+.uiv-sq-btn:hover + .uiv-sq-btn,
+.uiv-sq-btn:has(+ .uiv-sq-btn:hover) {
+  transform: translateY(-3px) scale(1.06);
 }
 
 html.light-mode .uiv-sq-btn {

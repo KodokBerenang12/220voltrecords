@@ -293,7 +293,7 @@
 
   // ---------------------------------------------------------------- APPLE GLASS POINTER GLOW (desktop)
   function initPointerGlow() {
-    var GLOW_SEL = '.form-card, .contact-minimal-card, .admin-card, .site-header, .filter-bar';
+    var GLOW_SEL = '.form-card, .contact-minimal-card, .admin-card, .site-header, .filter-bar, .uiv-social-dock';
     var glowEl = null;
     var pending = null;
     var raf = 0;
