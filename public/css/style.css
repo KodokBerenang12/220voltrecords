@@ -6382,6 +6382,10 @@ html.standalone-mode .ttvr-edge {
   height: 30px !important;
 }
 
+.nav-account-slot {
+  transform: translateY(2px);
+}
+
 @keyframes uiv-staticFloat {
   0%, 100% { transform: translateY(0.5px); }
   50% { transform: translateY(-0.5px); }
