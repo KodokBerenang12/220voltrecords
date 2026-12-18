@@ -350,30 +350,25 @@
     function listen() { window.addEventListener('deviceorientation', onOrient, { passive: true }); }
     var DOE = window.DeviceOrientationEvent;
     if (typeof DOE.requestPermission === 'function') {
-      // iOS: show sleek Liquid Glass pill so user can grant motion sensor with 1 tap
-      if (sessionStorage.getItem('ttvr_gyro_dismissed') === '1') return;
-      var pill = document.createElement('div');
-      pill.className = 'ttvr-gyro-pill';
-      pill.innerHTML =
-        '<button type="button" class="ttvr-gyro-pill-btn">ENABLE 3D MOTION</button>' +
-        '<button type="button" class="ttvr-gyro-pill-close" aria-label="Dismiss">✕</button>';
-      document.body.appendChild(pill);
-      setTimeout(function () { pill.classList.add('is-visible'); }, 1100);
-
-      function hidePill() {
-        pill.classList.remove('is-visible');
-        setTimeout(function () { if (pill.parentNode) pill.parentNode.removeChild(pill); }, 320);
-      }
-
-      pill.querySelector('.ttvr-gyro-pill-btn').addEventListener('click', function () {
+      // iOS Safari: try direct request first, then fall back to first touch gesture (no extra button)
+      var asked = false;
+      var ask = function () {
+        if (asked) return;
+        asked = true;
+        document.removeEventListener('touchend', ask);
+        document.removeEventListener('click', ask);
         DOE.requestPermission().then(function (s) {
           if (s === 'granted') listen();
-          else sessionStorage.setItem('ttvr_gyro_dismissed', '1');
-        }).catch(function () {}).finally(hidePill);
-      });
-      pill.querySelector('.ttvr-gyro-pill-close').addEventListener('click', function () {
-        sessionStorage.setItem('ttvr_gyro_dismissed', '1');
-        hidePill();
+        }).catch(function () {});
+      };
+      DOE.requestPermission().then(function (s) {
+        if (s === 'granted') {
+          asked = true;
+          listen();
+        }
+      }).catch(function () {
+        document.addEventListener('touchend', ask, { passive: true, once: true });
+        document.addEventListener('click', ask, { passive: true, once: true });
       });
     } else {
       listen();
