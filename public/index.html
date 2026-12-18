@@ -388,14 +388,14 @@
               <div class="section-eyebrow">A&amp;R SUBMISSION // PUBLIC ACCESS</div>
               <h1 class="section-title" style="margin-bottom:18px" data-i18n="demo_page_title">SEND YOUR DEMO</h1>
               <p style="color:var(--gray-300);margin-bottom:28px;font-size:0.96rem" data-i18n="demo_page_desc">
-                Kirimkan rekaman demo terbaikmu langsung ke meja kurasi A&amp;R Two-Twenty Volt Records dan Haze Division. Lengkapi nama artist, kontak aktif, dan unggah file audionya.
+                Submit your best unreleased track straight to Two-Twenty Volt Records A&amp;R. Provide your artist name, active contact, and audio file.
               </p>
 
               <div style="border:1px solid var(--line);background:var(--obsidian);padding:22px;margin-bottom:20px">
                 <div class="mono" style="color:var(--white);margin-bottom:12px" data-i18n="ar_rules_title">A&amp;R CURATION GUIDELINES</div>
                 <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;font-size:0.86rem;color:var(--gray-300)" data-i18n-html="ar_rules_list">
                   <li>01. Provide your artist/project name and at least <strong>one active contact</strong> (WhatsApp, Instagram, Discord, or Email).</li>
-                  <li>02. Select your target division between <strong>Two-Twenty Volt Records</strong> or <strong>Haze Division</strong> based on your sound.</li>
+                  <li>02. Include links to your existing catalog, unreleased private demos, or Spotify/SoundCloud profile if available.</li>
                   <li>03. Submissions must be original works and not bound by an exclusive contract with another label.</li>
                   <li>04. Supported audio formats: <strong>WAV &amp; MP3</strong> (Max. 80 MB).</li>
                 </ul>
@@ -404,7 +404,7 @@
               <div style="display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--line)">
                 <img src="/assets/logo-white.png" alt="Two-Twenty Volt Records" style="height:32px;width:auto" loading="lazy" decoding="async" />
                 <div class="mono" style="color:var(--gray-400);font-size:0.68rem">
-                  EVERY TRACK IS REVIEWED BY HUMAN EARS.<br/>TWO-TWENTY VOLT RECORDS &amp; HAZE DIVISION A&amp;R.
+                  EVERY TRACK IS REVIEWED BY HUMAN EARS.<br/>TWO-TWENTY VOLT RECORDS A&amp;R.
                 </div>
               </div>
             </div>
@@ -416,29 +416,21 @@
               <form id="demoForm" novalidate>
                 <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0" />
                 <input type="hidden" name="durationSec" id="demoDurationSec" value="0" />
+                <input type="hidden" name="division" value="Two-Twenty Volt Records" />
 
                 <!-- 1. IDENTITAS PENGIRIM -->
                 <div class="form-step-block">
                   <div class="step-label">
                     <span class="step-num">01</span>
                     <div>
-                      <div class="step-title" data-i18n="demo_step1_title">ARTIST PROFILE &amp; TARGET DIVISION</div>
+                      <div class="step-title" data-i18n="demo_step1_title">ARTIST PROFILE</div>
                       <div class="mono" style="color:var(--gray-400);font-size:0.65rem" data-i18n="demo_step1_sub">ARTIST IDENTITY FOR A&amp;R TEAM</div>
                     </div>
                   </div>
 
-                  <div class="field-grid">
-                    <div class="field">
-                      <label for="demoArtistName" data-i18n-html="demo_lbl_artist">ARTIST / STAGE NAME <span class="req">* REQUIRED</span></label>
-                      <input type="text" class="input" id="demoArtistName" name="artistName" placeholder="Stage name / band / producer..." required maxlength="120" />
-                    </div>
-                    <div class="field">
-                      <label for="demoDivision" data-i18n="demo_lbl_div">TARGET LABEL DIVISION</label>
-                      <select class="select" id="demoDivision" name="division">
-                        <option value="Two-Twenty Volt Records">Two-Twenty Volt Records</option>
-                        <option value="Haze Division">Haze Division</option>
-                      </select>
-                    </div>
+                  <div class="field">
+                    <label for="demoArtistName" data-i18n-html="demo_lbl_artist">ARTIST / STAGE NAME <span class="req">* REQUIRED</span></label>
+                    <input type="text" class="input" id="demoArtistName" name="artistName" placeholder="Stage name / band / producer..." required maxlength="120" />
                   </div>
 
                   <div class="field-grid">
@@ -1840,6 +1832,6 @@
   </div>
 
   <script src="/js/motion.js?v=9"></script>
-  <script src="/js/app.js?v=128"></script>
+  <script src="/js/app.js?v=129"></script>
 </body>
 </html>
