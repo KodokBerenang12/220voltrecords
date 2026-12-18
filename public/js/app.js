@@ -210,14 +210,14 @@
       demo_page_title: 'SEND YOUR DEMO',
       demo_page_desc: 'Submit your best unreleased track straight to Two-Twenty Volt Records and Haze Division A&R. Provide your artist name, active contact, and audio file.',
       ar_rules_title: 'A&R CURATION GUIDELINES',
-      ar_rules_list: '<li>01. Provide your artist/project name and at least <strong>one active contact</strong> (WhatsApp, Instagram, Discord, or Email).</li><li>02. Select your target division between <strong>Two-Twenty Volt Records</strong> or <strong>Haze Division</strong> based on your sound.</li><li>03. Submissions must be original works and not bound by an exclusive contract with another label.</li><li>04. Supported audio formats: <strong>MP3, WAV, FLAC, M4A, AAC, OGG, AIFF</strong> (Max. 80 MB).</li>',
+      ar_rules_list: '<li>01. Provide your artist/project name and at least <strong>one active contact</strong> (WhatsApp, Instagram, Discord, or Email).</li><li>02. Select your target division between <strong>Two-Twenty Volt Records</strong> or <strong>Haze Division</strong> based on your sound.</li><li>03. Submissions must be original works and not bound by an exclusive contract with another label.</li><li>04. Supported audio format: <strong>WAV (.wav only)</strong> (Max. 80 MB).</li>',
       demo_step1_title: 'ARTIST PROFILE & TARGET DIVISION',
       demo_step1_sub: 'ARTIST IDENTITY FOR A&R TEAM',
       demo_step2_title: 'ACTIVE CONTACT (WHATSAPP / INSTAGRAM / DISCORD / EMAIL)',
       demo_step2_sub: 'PROVIDE AT LEAST ONE ACTIVE CONTACT *',
       demo_step3_title: 'TRACK DETAILS & DEMO AUDIO FILE',
       demo_drop_title: 'Click or drag & drop demo audio file here',
-      demo_drop_sub: 'MP3 • WAV • FLAC • M4A • AAC • OGG • AIFF (MAX. 80 MB)',
+      demo_drop_sub: 'WAV ONLY (MAX. 80 MB)',
       demo_submit_btn: 'SUBMIT DEMO TO TWO-TWENTY VOLT RECORDS',
       demo_lbl_artist: 'ARTIST / STAGE NAME <span class="req">* REQUIRED</span>',
       demo_lbl_div: 'TARGET LABEL DIVISION',
@@ -237,7 +237,7 @@
       rf_s3: 'COVER ARTWORK (1:1 SQUARE • OPTIONAL)',
       rf_s4: 'TRACKLIST, AUDIO MASTERS & CREDITS',
       rf_s5: 'DSP ARTIST PROFILES & CONFIRMATION',
-      rf_guide_list: '<li><strong>01. Editorial Lead Time:</strong> Submit at least 14 to 21 days before your release date for Spotify for Artists &amp; Apple Music editorial pitching. <strong>Friday releases are strongly recommended</strong> to align with the global music release standard.</li><li><strong>02. Artwork Specs:</strong> 1:1 square ratio (3000×3000 px RGB, JPG/PNG). No store logos, URLs, pricing, or blurry/upscaled images. If you don\'t have cover art yet, you can request our Admin / A&amp;R team to design it below.</li><li><strong>03. Lossless Audio Master:</strong> Upload WAV (16-bit min, up to 96-bit, 44.1 kHz to 192 kHz) without clipping above -0.3 dBTP.</li><li><strong>04. Legal Credits:</strong> Songwriter / Composer &amp; Lyricist fields must use full legal names (not stage names) for DSP publishing verification.</li><li><strong>05. TikTok &amp; Content ID:</strong> Set the viral preview start timestamp (TikTok/Reels) for each track and select UGC monetization options accurately.</li>',
+      rf_guide_list: '<li><strong>01. Editorial Lead Time:</strong> Submit at least 14 to 21 days before your release date for Spotify for Artists &amp; Apple Music editorial pitching. <strong>Friday releases are strongly recommended</strong> to align with the global music release standard.</li><li><strong>02. Artwork Specs:</strong> 1:1 square ratio (3000×3000 px RGB, JPG/PNG). No store logos, URLs, pricing, or blurry/upscaled images. If you don\'t have cover art yet, you can request our Admin / A&amp;R team to design it below.</li><li><strong>03. Lossless Audio Master:</strong> Upload WAV only (16-bit min, up to 96-bit, 44.1 kHz to 192 kHz) without clipping above -0.3 dBTP.</li><li><strong>04. Legal Credits:</strong> Songwriter / Composer &amp; Lyricist fields must use full legal names (not stage names) for DSP publishing verification.</li><li><strong>05. TikTok &amp; Content ID:</strong> Set the viral preview start timestamp (TikTok/Reels) for each track and select UGC monetization options accurately.</li>',
       rf_submit_btn: 'SUBMIT RELEASE TO TWO-TWENTY VOLT RECORDS',
       adm_sub: 'MANAGE DEMOS, MUSIC SUBMISSIONS, RELEASES CATALOG, ROSTER ARTISTS, ABOUT & ACCOUNTS',
       adm_refresh: 'REFRESH ALL DATA',
@@ -2061,6 +2061,9 @@
     }
     if (!file) {
       return showAlert(alertEl, 'error', 'Harap unggah <strong>File Audio Demo</strong> Anda.');
+    }
+    if (!/\.wav$/i.test(file.name)) {
+      return showAlert(alertEl, 'error', 'Format audio demo wajib <strong>WAV (.wav only)</strong>.');
     }
     if (file.size > 80 * 1024 * 1024) {
       return showAlert(alertEl, 'error', 'Ukuran file audio melebihi batas maksimum 80 MB.');

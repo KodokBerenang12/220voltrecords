@@ -1066,7 +1066,9 @@ api['POST /api/demo'] = async (req, res, user) => {
     localDir: path.join(UPLOAD_DIR, 'demos'), prefix: `demo_${id}`, isCatalog: false,
   });
   if (!audioMedia) return json(res, 400, { error: 'File audio demo wajib diunggah.' });
-  if (!audioMedia.ok) return json(res, 400, { error: 'Format audio harus MP3, WAV, FLAC, M4A, AAC, OGG, atau AIFF.' });
+  if (!audioMedia.ok || !/\.wav$/i.test(audioMedia.originalName || audioMedia.format || '')) {
+    return json(res, 400, { error: 'Format audio demo wajib WAV (.wav only).' });
+  }
 
   const code = 'TTVR-DM-' + id.slice(0, 6).toUpperCase();
   const demos = db.read('demos', []);
@@ -1141,9 +1143,9 @@ api['POST /api/release'] = async (req, res, user) => {
       field: `track_${i}_audio`, files, fields, kind: 'aud',
       localDir: dir, prefix: `track_${String(i + 1).padStart(2, '0')}`, isCatalog: false,
     });
-    if (!trackMedia || !trackMedia.ok) {
+    if (!trackMedia || !trackMedia.ok || !/\.wav$/i.test(trackMedia.originalName || trackMedia.format || '')) {
       try { fs.rmSync(dir, { recursive: true, force: true }); } catch {}
-      return json(res, 400, { error: `File master audio Track #${i + 1} wajib diunggah (WAV/FLAC/AIFF/MP3).` });
+      return json(res, 400, { error: `File master audio Track #${i + 1} wajib format WAV (.wav only).` });
     }
     tracks.push({
       no: i + 1,
