@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    TWO-TWENTY VOLT RECORDS & HAZE DIVISION • EDITORIAL DESIGN SYSTEM
    High-Performance GPU Composited Architecture + Directional Motion Blur
    ========================================================================== */
@@ -6816,48 +6816,4 @@ html.standalone-mode .form-card {
   padding: 10px 12px;
   font-size: 0.78rem;
   color: var(--gray-400);
-}
-
-/* ==========================================================================
-   UNIFIED LIQUID GLASS ACROSS ALL FORMS (RELEASE FORM, DEMO, SUBMIT MV)
-   ========================================================================== */
-.form-card.ttvr-glow {
-  background: linear-gradient(155deg, rgba(24, 24, 28, 0.72), rgba(10, 10, 12, 0.62)) !important;
-  background-image:
-    radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.08), transparent 65%),
-    linear-gradient(155deg, rgba(24, 24, 28, 0.72), rgba(10, 10, 12, 0.62)) !important;
-}
-
-.form-sidebar > div[style*="border:1px solid var(--line)"] {
-  background: linear-gradient(155deg, rgba(24, 24, 28, 0.68), rgba(10, 10, 12, 0.58)) !important;
-  backdrop-filter: blur(22px) saturate(175%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  border-radius: 16px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 14px 32px rgba(0, 0, 0, 0.45);
-}
-
-.form-card .input,
-.form-card .select,
-.form-card .textarea,
-.form-card .check-card,
-.form-card .dropzone,
-.form-card .track-card,
-.form-card .contact-input-wrap {
-  background-color: rgba(255, 255, 255, 0.04) !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
-  border-radius: 12px !important;
-}
-
-.form-card .input:focus,
-.form-card .select:focus,
-.form-card .textarea:focus,
-.form-card .contact-input-wrap:focus-within {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  border-color: rgba(255, 255, 255, 0.36) !important;
-}
-
-.form-card .check-card:hover {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  border-color: rgba(255, 255, 255, 0.28) !important;
 }
