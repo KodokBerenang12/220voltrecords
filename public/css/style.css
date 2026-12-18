@@ -4808,8 +4808,9 @@ html.light-mode .mv-thumb::after {
   }
 
   .brand-logo img {
-    width: 32px !important;
-    height: 32px !important;
+    width: auto !important;
+    height: 30px !important;
+    object-fit: contain !important;
     flex-shrink: 0;
   }
 
@@ -5411,8 +5412,9 @@ html.light-mode .mv-thumb::after {
   }
 
   .demo-banner-logo img {
-    width: 58px !important;
-    height: 58px !important;
+    width: 78px !important;
+    height: auto !important;
+    object-fit: contain !important;
   }
 
   .demo-banner .btn-17,
@@ -6443,16 +6445,21 @@ html.standalone-mode .ttvr-edge {
     height: 28px !important;
   }
 
+  #panel-home.active {
+    padding-top: 40px !important;
+  }
+
   .rotating-spotlight,
   body:has(.player-bar.active) .rotating-spotlight {
-    position: sticky !important;
+    position: fixed !important;
     top: 58px !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
     bottom: auto !important;
+    z-index: 450 !important;
     transform: translate3d(0, 0, 0);
     -webkit-transform: translate3d(0, 0, 0);
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    will-change: transform;
   }
 }
 
