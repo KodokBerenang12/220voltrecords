@@ -6735,3 +6735,8 @@ html.light-mode .uiv-sq-btn {
   from { opacity: 1; }
   to { opacity: 0; }
 }
+
+input[type="date"] {
+  color-scheme: dark;
+  cursor: pointer;
+}

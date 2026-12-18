@@ -1113,6 +1113,10 @@ api['POST /api/release'] = async (req, res, user) => {
   for (const [k, label] of Object.entries(required)) {
     if (!f(k)) return json(res, 400, { error: `${label} wajib diisi.` });
   }
+  const minRelFloor = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+  if (f('releaseDate') < minRelFloor) {
+    return json(res, 400, { error: 'Release Date must be at least 3 days from today.' });
+  }
 
   const count = Math.min(parseInt(fields.trackCount, 10) || 0, 40);
   if (count < 1) return json(res, 400, { error: 'Minimal harus ada 1 track dalam rilisan.' });
@@ -1252,6 +1256,20 @@ api['POST /api/artist-hub/mv'] = async (req, res, user) => {
   const body = await readJson(req);
   if (!body.title || !body.artist || !body.videoUrl) {
     return json(res, 400, { error: 'Video title, artist, and video link are required.' });
+  }
+  const plats = Array.isArray(body.platforms) ? body.platforms : [];
+  const relDate = clean(body.releaseDate, 40);
+  if (relDate) {
+    const needsWeek = plats.some(p => p === 'Spotify' || p === 'Apple Music');
+    const floorDays = needsWeek ? 6 : -1;
+    const minMvFloor = new Date(Date.now() + floorDays * 86400000).toISOString().slice(0, 10);
+    if (relDate < minMvFloor) {
+      return json(res, 400, {
+        error: needsWeek
+          ? 'For Spotify / Apple Music distribution, target release date must be at least 7 days from today.'
+          : 'Target release date cannot be in the past.',
+      });
+    }
   }
   const list = db.read('mv_submissions', []);
   list.unshift({

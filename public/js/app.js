@@ -2369,6 +2369,26 @@
   });
 
   // Conditional Fields in DistroKid/Symphonic Form
+  function localDateOffsetStr(days = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  const relDateInput = document.querySelector('#releaseForm input[name="releaseDate"]');
+  if (relDateInput) {
+    relDateInput.min = localDateOffsetStr(3);
+    relDateInput.addEventListener('click', () => { try { relDateInput.showPicker && relDateInput.showPicker(); } catch {} });
+  }
+  const origRelDateInput = document.getElementById('origReleaseDateInput');
+  if (origRelDateInput) {
+    origRelDateInput.removeAttribute('min');
+    origRelDateInput.addEventListener('click', () => { try { if (!origRelDateInput.disabled && origRelDateInput.showPicker) origRelDateInput.showPicker(); } catch {} });
+  }
+
   document.getElementById('prevReleasedSelect').addEventListener('change', e => {
     const yes = e.target.value === 'yes';
     document.getElementById('origReleaseDateInput').disabled = !yes;

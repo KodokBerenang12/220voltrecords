@@ -6,8 +6,8 @@
   <title>ARTIST HUB • Two-Twenty Volt Records</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="icon" type="image/png" href="/assets/favicon.png?v=196" />
-  <link rel="stylesheet" href="/css/style.css?v=196" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=197" />
+  <link rel="stylesheet" href="/css/style.css?v=197" />
   <script>
     if (localStorage.getItem('ttvr_theme') === 'light') {
       document.documentElement.classList.add('light-mode');
@@ -145,7 +145,7 @@
             </div>
             <div class="field-grid">
               <div class="field"><label>MASTER VIDEO LINK (DRIVE / DROPBOX / YOUTUBE) <span class="req">* REQUIRED</span></label><input type="url" class="input" name="videoUrl" placeholder="https://..." required /></div>
-              <div class="field"><label>TARGET RELEASE DATE</label><input type="date" class="input" name="releaseDate" /></div>
+              <div class="field"><label>TARGET RELEASE DATE <span id="mvDateRuleHint" style="color:var(--gray-400);font-weight:400">(MIN. 7 DAYS FOR SPOTIFY / APPLE)</span></label><input type="date" class="input" name="releaseDate" id="mvReleaseDateInput" /></div>
             </div>
             <div class="field">
               <label>
@@ -390,11 +390,47 @@
         }
       });
 
+      function localDateOffsetStr(days = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      const mvDateInp = document.getElementById('mvReleaseDateInput');
+      const mvDateHint = document.getElementById('mvDateRuleHint');
+      function syncMvReleaseDateRule() {
+        if (!mvDateInp) return;
+        const checked = Array.from(document.querySelectorAll('#mvPlatformsGrid input:checked')).map(c => c.value);
+        const needsWeek = checked.some(p => p === 'Spotify' || p === 'Apple Music');
+        const minStr = localDateOffsetStr(needsWeek ? 7 : 0);
+        mvDateInp.min = minStr;
+        if (mvDateHint) {
+          mvDateHint.textContent = needsWeek ? '(MIN. 7 DAYS FOR SPOTIFY / APPLE)' : '(AVAILABLE FROM TODAY FOR YOUTUBE ONLY)';
+        }
+        if (mvDateInp.value && mvDateInp.value < minStr) mvDateInp.value = '';
+      }
+      if (mvDateInp) {
+        mvDateInp.addEventListener('click', () => { try { mvDateInp.showPicker && mvDateInp.showPicker(); } catch {} });
+        document.getElementById('mvPlatformsGrid').addEventListener('change', syncMvReleaseDateRule);
+        const toggleAllBtn = document.getElementById('mvToggleAllPlatBtn');
+        if (toggleAllBtn) toggleAllBtn.addEventListener('click', () => setTimeout(syncMvReleaseDateRule, 10));
+        syncMvReleaseDateRule();
+      }
+
       document.getElementById('mvSubForm').addEventListener('submit', async e => {
         e.preventDefault();
         const f = e.target;
         const al = document.getElementById('mvSubAlert');
         const platforms = Array.from(document.querySelectorAll('#mvPlatformsGrid input:checked')).map(c => c.value);
+        const needsWeek = platforms.some(p => p === 'Spotify' || p === 'Apple Music');
+        const minStr = localDateOffsetStr(needsWeek ? 7 : 0);
+        if (f.releaseDate.value && f.releaseDate.value < minStr) {
+          al.className = 'alert-box show error';
+          al.textContent = needsWeek
+            ? 'For Spotify / Apple Music distribution, target release date must be at least 7 days from today.'
+            : 'Target release date cannot be in the past.';
+          return;
+        }
         try {
           await api('/api/artist-hub/mv', {
             title: f.title.value.trim(),
