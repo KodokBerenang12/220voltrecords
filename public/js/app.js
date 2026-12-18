@@ -2792,11 +2792,20 @@
   document.getElementById('territoriesSelect').addEventListener('change', e => {
     document.getElementById('territoryNotesWrap').style.display = e.target.value === 'Custom' ? 'flex' : 'none';
   });
-  document.getElementById('toggleAllStoresBtn').addEventListener('click', () => {
+  const toggleAllStoresBtn = document.getElementById('toggleAllStoresBtn');
+  function syncToggleAllStoresLabel() {
+    const boxes = Array.from(document.querySelectorAll('#dspStoresGrid input[type="checkbox"]'));
+    if (!toggleAllStoresBtn || !boxes.length) return;
+    toggleAllStoresBtn.textContent = boxes.every(b => b.checked) ? 'UNCHECK ALL' : 'SELECT ALL';
+  }
+  toggleAllStoresBtn.addEventListener('click', () => {
     const boxes = Array.from(document.querySelectorAll('#dspStoresGrid input[type="checkbox"]'));
     const allChecked = boxes.every(b => b.checked);
     boxes.forEach(b => { b.checked = !allChecked; });
+    syncToggleAllStoresLabel();
   });
+  document.getElementById('dspStoresGrid').addEventListener('change', syncToggleAllStoresLabel);
+  syncToggleAllStoresLabel();
 
   // Artist Password Update
   document.getElementById('artistPwForm').addEventListener('submit', async e => {
