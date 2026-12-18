@@ -6711,3 +6711,27 @@ html.light-mode .uiv-sq-btn {
     transform: perspective(1000px) translate3d(0, 0, 0) scale(1) rotateX(0deg);
   }
 }
+
+#loginModal.is-closing.modal-backdrop {
+  animation: loginBackdropOut 0.26s ease forwards !important;
+}
+
+#loginModal.is-closing .modal-panel {
+  animation: loginGlassOut 0.26s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+}
+
+@keyframes loginGlassOut {
+  0% {
+    opacity: 1;
+    transform: perspective(1000px) translate3d(0, 0, 0) scale(1) rotateX(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1000px) translate3d(0, 16px, -40px) scale(0.91) rotateX(-4deg);
+  }
+}
+
+@keyframes loginBackdropOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

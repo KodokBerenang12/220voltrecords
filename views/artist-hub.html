@@ -6,8 +6,8 @@
   <title>ARTIST HUB • Two-Twenty Volt Records</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="icon" type="image/png" href="/assets/favicon.png?v=195" />
-  <link rel="stylesheet" href="/css/style.css?v=195" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=196" />
+  <link rel="stylesheet" href="/css/style.css?v=196" />
   <script>
     if (localStorage.getItem('ttvr_theme') === 'light') {
       document.documentElement.classList.add('light-mode');
@@ -71,7 +71,7 @@
       <section class="subview-panel active" id="htab-catalog">
         <div class="portal-topbar">
           <div>
-            <div class="section-eyebrow">ARTIST HUB // CATALOG &amp; STREAMING ANALYTICS</div>
+            <div class="section-eyebrow">ARTIST HUB • CATALOG &amp; STREAMING ANALYTICS</div>
             <h1 class="section-title" style="margin-bottom:6px">CATALOG &amp; ANALYTICS</h1>
             <div class="mono" id="hubAccountInfo" style="color:var(--gray-400)">LOADING...</div>
           </div>
@@ -99,7 +99,7 @@
       <!-- 2. SUBMIT OAC -->
       <section class="subview-panel" id="htab-oac">
         <div class="form-card" style="max-width:780px;margin-bottom:28px">
-          <div class="section-eyebrow">YOUTUBE // OFFICIAL ARTIST CHANNEL</div>
+          <div class="section-eyebrow">YOUTUBE • OFFICIAL ARTIST CHANNEL</div>
           <h2 class="section-title" style="font-size:2.4rem;margin-bottom:12px">SUBMIT OAC REQUEST</h2>
           <p style="color:var(--gray-300);font-size:0.9rem;margin-bottom:20px">
             Request verification to merge your personal YouTube channel and Topic channel into an Official Artist Channel (OAC).
@@ -124,7 +124,7 @@
       <!-- 3. SUBMIT MV (DISTROVID / SYMPHONIC VIDEO DISTRIBUTION STANDARD, NO VEVO) -->
       <section class="subview-panel" id="htab-mv">
         <div class="form-card" style="max-width:860px;margin-bottom:28px">
-          <div class="section-eyebrow">DISTROVID &amp; SYMPHONIC STANDARD // VIDEO DISTRIBUTION</div>
+          <div class="section-eyebrow">DISTROVID &amp; SYMPHONIC STANDARD • VIDEO DISTRIBUTION</div>
           <h2 class="section-title" style="font-size:2.4rem;margin-bottom:12px">SUBMIT MUSIC VIDEO</h2>
           <p style="color:var(--gray-300);font-size:0.9rem;margin-bottom:20px">
             Distribute your official Music Video to Spotify, Apple Music, and Two-Twenty Volt Records YouTube Channel.
@@ -273,7 +273,7 @@
         try {
           const me = await api('/api/me');
           if (!me.user) { window.location.href = '/'; return; }
-          document.getElementById('hubAccountInfo').textContent = `${me.user.name.toUpperCase()} (${me.user.email || ('@' + me.user.username)}) // ${me.user.division || 'Two-Twenty Volt Records'}`;
+          document.getElementById('hubAccountInfo').textContent = `${me.user.name.toUpperCase()} (${me.user.email || ('@' + me.user.username)}) • ${me.user.division || 'Two-Twenty Volt Records'}`;
           const d = await api('/api/my-catalog');
           const rels = d.releases || [];
           const demos = d.demos || [];

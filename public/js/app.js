@@ -1612,16 +1612,30 @@
   infoModal.addEventListener('click', e => { if (e.target === infoModal) closeModal(); });
 
   const loginModal = document.getElementById('loginModal');
+  let loginCloseTimer = null;
   function openLoginModal() {
+    clearTimeout(loginCloseTimer);
+    loginModal.classList.remove('is-closing');
     document.getElementById('loginAlert').className = 'alert-box';
     loginModal.classList.add('open');
     document.body.style.overflow = 'hidden';
     setTimeout(() => document.getElementById('loginEmail').focus(), 60);
   }
   function closeLoginModal() {
-    loginModal.classList.remove('open');
-    document.body.style.overflow = '';
+    if (!loginModal.classList.contains('open') || loginModal.classList.contains('is-closing')) return;
+    loginModal.classList.add('is-closing');
+    clearTimeout(loginCloseTimer);
+    loginCloseTimer = setTimeout(() => {
+      loginModal.classList.remove('open', 'is-closing');
+      document.body.style.overflow = '';
+    }, 260);
   }
+  loginModal.addEventListener('click', e => {
+    if (e.target === loginModal) closeLoginModal();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && loginModal.classList.contains('open')) closeLoginModal();
+  });
   document.getElementById('loginModalCloseBtn').addEventListener('click', closeLoginModal);
   const gBtn = document.getElementById('gateOpenLoginBtn');
   if (gBtn) gBtn.addEventListener('click', openLoginModal);
