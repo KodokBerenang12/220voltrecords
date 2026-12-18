@@ -161,7 +161,8 @@
   // ---------------------------------------------------------------- APPLE / PS5 CURSOR GYRO PARALLAX
   function initGyroMotion() {
     var hasFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (!hasFinePointer) { initDeviceGyro(); return; }
+    if (!hasFinePointer || ('ontouchstart' in window)) { initDeviceGyro(); }
+    if (!hasFinePointer) return;
     initPointerGlow();
 
     root.classList.add('ttvr-gyro-on');
@@ -340,14 +341,22 @@
       if (e.beta == null || e.gamma == null) return;
       if (!started) { started = true; root.classList.add('ttvr-gyro-device'); }
       if (baseB === null) { baseB = e.beta; baseG = e.gamma; }
-      // Slowly re-center so holding the phone at any angle feels natural
-      baseB += (e.beta - baseB) * 0.01;
-      baseG += (e.gamma - baseG) * 0.01;
-      tx = Math.max(-1, Math.min(1, (e.gamma - baseG) / 18));
-      ty = Math.max(-1, Math.min(1, (e.beta - baseB) / 18));
+      var dg = e.gamma - baseG;
+      var db = e.beta - baseB;
+      if (Math.abs(dg) > 80) { baseG = e.gamma; dg = 0; }
+      if (Math.abs(db) > 80) { baseB = e.beta; db = 0; }
+      baseB += db * 0.003;
+      baseG += dg * 0.003;
+      tx = Math.max(-1, Math.min(1, dg / 16));
+      ty = Math.max(-1, Math.min(1, db / 16));
       if (!raf) raf = requestAnimationFrame(tick);
     }
-    function listen() { window.addEventListener('deviceorientation', onOrient, { passive: true }); }
+    function listen() {
+      window.addEventListener('deviceorientation', onOrient, { passive: true });
+      setTimeout(function () {
+        if (!started) window.addEventListener('deviceorientationabsolute', onOrient, { passive: true });
+      }, 1000);
+    }
     var DOE = window.DeviceOrientationEvent;
     if (typeof DOE.requestPermission === 'function') {
       // iOS Safari: try direct request first, then fall back to first touch gesture (no extra button)
