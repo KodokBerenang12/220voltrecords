@@ -1199,10 +1199,14 @@
       </div>
     `).join('');
 
-    if (ab.instagram) document.getElementById('ftLinkIg').href = ab.instagram;
-    if (ab.youtube) document.getElementById('ftLinkYt').href = ab.youtube;
-    if (ab.spotify) document.getElementById('ftLinkSp').href = ab.spotify;
-    if (ab.tiktok) document.getElementById('ftLinkTt').href = ab.tiktok;
+    const igEl = document.getElementById('ftLinkIg');
+    const ytEl = document.getElementById('ftLinkYt');
+    const spEl = document.getElementById('ftLinkSp');
+    const dcEl = document.getElementById('ftLinkDc');
+    if (igEl && ab.instagram) igEl.href = ab.instagram;
+    if (ytEl && ab.youtube) ytEl.href = ab.youtube;
+    if (spEl && ab.spotify) spEl.href = ab.spotify;
+    if (dcEl && (ab.discord || ab.tiktok)) dcEl.href = ab.discord || ab.tiktok;
   }
 
   function renderCatalogs() {

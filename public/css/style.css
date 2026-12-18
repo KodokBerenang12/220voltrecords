@@ -6485,3 +6485,90 @@ html.standalone-mode .ttvr-edge {
   pointer-events: auto;
   transform: translate3d(0, 0, 0) scale(1);
 }
+
+/* ==========================================================================
+   From Uiverse.io by Itskrish01 - https://uiverse.io/Itskrish01/modern-mouse-31
+   MIT License, Copyright (c) Itskrish01 (itsKrish01)
+   ========================================================================== */
+.uiv-social-dock {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.uiv-social-dock-bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+}
+
+.uiv-social-dock-row {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px;
+}
+
+.uiv-sq-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  clip-path: url(#squircleClip);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.35);
+  transition: transform 0.3s cubic-bezier(0, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0, 0, 0.2, 1);
+  flex-shrink: 0;
+}
+
+.uiv-sq-btn svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.uiv-sq-btn:hover {
+  transform: translateY(-8px) scale(1.1);
+  box-shadow: 0 22px 35px -6px rgba(0, 0, 0, 0.55);
+}
+
+.uiv-sq-ig {
+  background: linear-gradient(135deg, #f58529 0%, #dd2a7b 52%, #8134af 100%);
+  border: 1px solid rgba(244, 114, 182, 0.45);
+}
+
+.uiv-sq-yt {
+  background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+}
+
+.uiv-sq-sp {
+  background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+}
+
+.uiv-sq-dc {
+  background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+  border: 1px solid rgba(129, 140, 248, 0.5);
+}
+
+@media (max-width: 768px) {
+  .uiv-sq-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .uiv-sq-btn svg {
+    width: 23px;
+    height: 23px;
+  }
+}
