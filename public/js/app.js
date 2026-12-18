@@ -421,7 +421,7 @@
 
   let transitionCleanupTimer = null;
   function switchTab(tabName, pushUrl = true, animate = true) {
-    if (!TAB_TO_PATH[tabName]) tabName = 'home';
+    if (tabName !== '404' && !TAB_TO_PATH[tabName]) tabName = 'home';
 
     // Guard admin tab for non-admins
     if (tabName === 'admin' && (!currentUser || currentUser.role !== 'admin')) {
@@ -4591,7 +4591,9 @@
       }
       if (!currentUser) openLoginModal();
     }
-    let initialTab = params.get('tab') || PATH_TO_TAB[window.location.pathname] || 'home';
+    const cleanPath = window.location.pathname.toLowerCase();
+    const knownPaths = new Set([...Object.keys(PATH_TO_TAB), '/artist-hub', '/admin', '/login', '/releaseform', '/index.html']);
+    let initialTab = params.get('tab') || PATH_TO_TAB[cleanPath] || (knownPaths.has(cleanPath) ? 'home' : '404');
     if (initialTab === 'admin' && (!currentUser || currentUser.role !== 'admin')) {
       initialTab = 'home';
       openLoginModal();

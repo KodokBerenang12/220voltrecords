@@ -2305,7 +2305,18 @@ const handleRequest = async (req, res) => {
     }
 
     const p = safeJoin(PUBLIC_DIR, pathname);
-    if (!p) return notFound(res);
+    if (!p || !fs.existsSync(p) || fs.statSync(p).isDirectory()) {
+      const hasFileExt = /\.[a-z0-9]{1,8}$/i.test(pathname);
+      if (!hasFileExt && !pathname.startsWith('/api/')) {
+        const idxPath = path.join(PUBLIC_DIR, 'index.html');
+        if (fs.existsSync(idxPath)) {
+          res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+          fs.createReadStream(idxPath).pipe(res);
+          return;
+        }
+      }
+      return notFound(res);
+    }
     return serveFile(req, res, p, { 'Cache-Control': 'public, max-age=3600' });
   } catch (err) {
     console.error(err);

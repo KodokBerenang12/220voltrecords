@@ -6802,3 +6802,128 @@ input[type="date"] {
   font-size: 0.78rem;
   color: var(--gray-400);
 }
+
+/* ==========================================================================
+   From Uiverse.io by preet_7613 - https://uiverse.io/preet_7613/new-cougar-63
+   MIT License, Copyright (c) preet_7613 (Preet)
+   ========================================================================== */
+.uiv-404-glass-card {
+  width: min(100%, 560px);
+  padding: clamp(26px, 4vw, 44px) clamp(20px, 4vw, 38px);
+  text-align: center;
+  border-radius: 26px;
+  background: linear-gradient(155deg, rgba(28, 28, 32, 0.72), rgba(10, 10, 12, 0.62));
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 26px 60px rgba(0, 0, 0, 0.6);
+}
+
+.uiv-404-face-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 210px;
+  margin-bottom: 10px;
+  background: transparent;
+  color: #ffffff;
+}
+
+.uiv-404-face-container .uiv-face {
+  width: 146px;
+}
+
+.uiv-404-face-container .uiv-face__eyes,
+.uiv-404-face-container .uiv-face__eye-lid,
+.uiv-404-face-container .uiv-face__mouth-left,
+.uiv-404-face-container .uiv-face__mouth-right,
+.uiv-404-face-container .uiv-face__nose,
+.uiv-404-face-container .uiv-face__pupil {
+  animation: uiv-eyes 1s 0.3s forwards;
+}
+
+.uiv-404-face-container .uiv-face__eye-lid,
+.uiv-404-face-container .uiv-face__pupil {
+  animation-duration: 4s;
+  animation-delay: 1.3s;
+  animation-iteration-count: infinite;
+}
+
+.uiv-404-face-container .uiv-face__eye-lid {
+  animation-name: uiv-eye-lid;
+}
+
+.uiv-404-face-container .uiv-face__mouth-left {
+  animation-name: uiv-mouth-left;
+}
+
+.uiv-404-face-container .uiv-face__mouth-right {
+  animation-name: uiv-mouth-right;
+}
+
+.uiv-404-face-container .uiv-face__nose {
+  animation-name: uiv-nose;
+}
+
+.uiv-404-face-container .uiv-face__pupil {
+  animation-name: uiv-pupil;
+}
+
+@keyframes uiv-eye-lid {
+  0%, 40%, 45%, 100% {
+    transform: translateY(0);
+  }
+  42.5% {
+    transform: translateY(17.5px);
+  }
+}
+
+@keyframes uiv-eyes {
+  from {
+    transform: translateY(112.5px);
+  }
+  to {
+    transform: translateY(15px);
+  }
+}
+
+@keyframes uiv-pupil {
+  0%, 37.5%, 40%, 45%, 87.5%, 100% {
+    stroke-dashoffset: 0;
+    transform: translate(0, 0);
+  }
+  12.5%, 25%, 62.5%, 75% {
+    transform: translate(-35px, 0);
+  }
+  42.5% {
+    stroke-dashoffset: 35;
+    transform: translate(0, 17.5px);
+  }
+}
+
+@keyframes uiv-mouth-left {
+  from, 50% {
+    stroke-dashoffset: -102;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes uiv-mouth-right {
+  from, 50% {
+    stroke-dashoffset: 102;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes uiv-nose {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(0, 22.5px);
+  }
+}
