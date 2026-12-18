@@ -2668,6 +2668,32 @@
     primaryGenreSelect.value = 'Urban Music > HipHop / Rap > Underground';
   }
 
+  const DSP_AUDIO_LANGUAGES = [
+    'Afrikaans', 'Albanian', 'Arabic', 'Armenian', 'Belarusian', 'Bengali',
+    'Bosnian', 'Bulgarian', 'Cantonese', 'Catalan', 'Créole', 'Croatian',
+    'Czech', 'Danish', 'Dutch', 'English', 'Estonian', 'Faroese', 'Finnish',
+    'French', 'German', 'Greek', 'Haitian', 'Hebrew', 'Hindi', 'Hungarian',
+    'Icelandic', 'Indonesian', 'Irish', 'Italian', 'Japanese', 'Kazakh',
+    'Korean', 'Lao', 'Latin', 'Latvian', 'Lithuanian', 'Macedonian',
+    'Malagasy', 'Malay', 'Mandarin Chinese (Simplified)',
+    'Mandarin Chinese (Traditional)', 'Maori', 'Modern Greek (1453-)',
+    'Norwegian', 'Persian', 'Polish', 'Portuguese', 'Punjabi', 'Romanian',
+    'Russian', 'Sanskrit', 'Serbian', 'Slovak', 'Slovenian', 'Spanish',
+    'Swahili', 'Swedish', 'Tagalog', 'Tajik', 'Tamil', 'Telugu', 'Thai',
+    'Turkish', 'Ukrainian', 'Urdu', 'Uzbek', 'Vietnamese', 'Zulu',
+    'Instrumental',
+  ];
+
+  const metaLangSelect = document.querySelector('#releaseForm select[name="language"]');
+  if (metaLangSelect) {
+    metaLangSelect.innerHTML = DSP_AUDIO_LANGUAGES.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
+    metaLangSelect.value = 'English';
+  }
+  const trackLangDatalist = document.getElementById('trackLanguagesList');
+  if (trackLangDatalist) {
+    trackLangDatalist.innerHTML = DSP_AUDIO_LANGUAGES.map(l => `<option value="${esc(l)}"></option>`).join('');
+  }
+
   function localDateOffsetStr(days = 0) {
     const d = new Date();
     d.setDate(d.getDate() + days);
