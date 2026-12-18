@@ -210,14 +210,14 @@
       demo_page_title: 'SEND YOUR DEMO',
       demo_page_desc: 'Submit your best unreleased track straight to Two-Twenty Volt Records and Haze Division A&R. Provide your artist name, active contact, and audio file.',
       ar_rules_title: 'A&R CURATION GUIDELINES',
-      ar_rules_list: '<li>01. Provide your artist/project name and at least <strong>one active contact</strong> (WhatsApp, Instagram, Discord, or Email).</li><li>02. Select your target division between <strong>Two-Twenty Volt Records</strong> or <strong>Haze Division</strong> based on your sound.</li><li>03. Submissions must be original works and not bound by an exclusive contract with another label.</li><li>04. Supported audio format: <strong>WAV (.wav only)</strong> (Max. 80 MB).</li>',
+      ar_rules_list: '<li>01. Provide your artist/project name and at least <strong>one active contact</strong> (WhatsApp, Instagram, Discord, or Email).</li><li>02. Select your target division between <strong>Two-Twenty Volt Records</strong> or <strong>Haze Division</strong> based on your sound.</li><li>03. Submissions must be original works and not bound by an exclusive contract with another label.</li><li>04. Supported audio formats: <strong>WAV &amp; MP3</strong> (Max. 80 MB).</li>',
       demo_step1_title: 'ARTIST PROFILE & TARGET DIVISION',
       demo_step1_sub: 'ARTIST IDENTITY FOR A&R TEAM',
       demo_step2_title: 'ACTIVE CONTACT (WHATSAPP / INSTAGRAM / DISCORD / EMAIL)',
       demo_step2_sub: 'PROVIDE AT LEAST ONE ACTIVE CONTACT *',
       demo_step3_title: 'TRACK DETAILS & DEMO AUDIO FILE',
       demo_drop_title: 'Click or drag & drop demo audio file here',
-      demo_drop_sub: 'WAV ONLY (MAX. 80 MB)',
+      demo_drop_sub: 'WAV • MP3 (MAX. 80 MB)',
       demo_submit_btn: 'SUBMIT DEMO TO TWO-TWENTY VOLT RECORDS',
       demo_lbl_artist: 'ARTIST / STAGE NAME <span class="req">* REQUIRED</span>',
       demo_lbl_div: 'TARGET LABEL DIVISION',
@@ -2062,8 +2062,8 @@
     if (!file) {
       return showAlert(alertEl, 'error', 'Harap unggah <strong>File Audio Demo</strong> Anda.');
     }
-    if (!/\.wav$/i.test(file.name)) {
-      return showAlert(alertEl, 'error', 'Format audio demo wajib <strong>WAV (.wav only)</strong>.');
+    if (!/\.(wav|mp3)$/i.test(file.name)) {
+      return showAlert(alertEl, 'error', 'Format audio demo wajib <strong>WAV atau MP3</strong>.');
     }
     if (file.size > 80 * 1024 * 1024) {
       return showAlert(alertEl, 'error', 'Ukuran file audio melebihi batas maksimum 80 MB.');

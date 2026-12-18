@@ -1066,8 +1066,8 @@ api['POST /api/demo'] = async (req, res, user) => {
     localDir: path.join(UPLOAD_DIR, 'demos'), prefix: `demo_${id}`, isCatalog: false,
   });
   if (!audioMedia) return json(res, 400, { error: 'File audio demo wajib diunggah.' });
-  if (!audioMedia.ok || !/\.wav$/i.test(audioMedia.originalName || audioMedia.format || '')) {
-    return json(res, 400, { error: 'Format audio demo wajib WAV (.wav only).' });
+  if (!audioMedia.ok || !/\.(wav|mp3)$/i.test(audioMedia.originalName || audioMedia.format || '')) {
+    return json(res, 400, { error: 'Format audio demo wajib WAV atau MP3.' });
   }
 
   const code = 'TTVR-DM-' + id.slice(0, 6).toUpperCase();
