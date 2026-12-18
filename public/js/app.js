@@ -2142,10 +2142,10 @@
       navUserArea.innerHTML = `
         <div class="account-menu-wrap" style="position:relative">
           ${accountOrbBtnHtml('accountProfileBtn', currentUser.name || 'Account')}
-          <div id="accountDropdown" style="display:none;position:absolute;right:0;top:calc(100% + 8px);min-width:220px;background:#0d0d0d;border:1px solid var(--line-strong);border-radius:12px;padding:14px;z-index:200;box-shadow:0 12px 32px rgba(0,0,0,0.65)">
+          <div id="accountDropdown" class="ttvr-account-dropdown">
             <div style="font-weight:700;font-size:0.86rem;color:var(--white);margin-bottom:2px">${esc(currentUser.name)}</div>
             <div class="mono" style="font-size:0.68rem;color:var(--gray-400);margin-bottom:8px;word-break:break-all">${esc(currentUser.email || currentUser.username)}</div>
-            <div class="mono" style="font-size:0.62rem;color:var(--gray-300);padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)">${esc((currentUser.role || '').toUpperCase())} • ${esc(currentUser.division || 'Two-Twenty Volt Records')}</div>
+            <div class="mono" style="font-size:0.62rem;color:var(--gray-300);padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.14)">${esc((currentUser.role || '').toUpperCase())} • ${esc(currentUser.division || 'Two-Twenty Volt Records')}</div>
             <button type="button" class="btn btn-outline btn-sm" id="topLogoutBtn" style="width:100%">LOGOUT</button>
           </div>
         </div>
@@ -2154,11 +2154,11 @@
       const profDrop = document.getElementById('accountDropdown');
       profBtn.addEventListener('click', e => {
         e.stopPropagation();
-        profDrop.style.display = profDrop.style.display === 'none' ? 'block' : 'none';
+        profDrop.classList.toggle('is-open');
       });
       document.addEventListener('click', e => {
         if (profDrop && !profDrop.contains(e.target) && !profBtn.contains(e.target)) {
-          profDrop.style.display = 'none';
+          profDrop.classList.remove('is-open');
         }
       });
       document.getElementById('topLogoutBtn').addEventListener('click', performLogout);
