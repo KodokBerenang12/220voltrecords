@@ -6530,7 +6530,8 @@ html.standalone-mode .ttvr-edge {
   color: #ffffff;
   cursor: pointer;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.35);
-  transition: transform 0.3s cubic-bezier(0, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0, 0, 0.2, 1);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  will-change: transform;
   flex-shrink: 0;
 }
 
@@ -6541,8 +6542,12 @@ html.standalone-mode .ttvr-edge {
 }
 
 .uiv-sq-btn:hover {
-  transform: translateY(-8px) scale(1.1);
+  transform: translateY(-7px) scale(1.12);
   box-shadow: 0 22px 35px -6px rgba(0, 0, 0, 0.55);
+}
+
+html.light-mode .uiv-sq-btn {
+  filter: invert(1) hue-rotate(180deg);
 }
 
 .uiv-sq-ig {
