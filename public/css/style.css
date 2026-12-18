@@ -2731,10 +2731,7 @@ html.standalone-mode .portal-shell {
     box-shadow: none !important;
     transition: bottom 0.2s ease;
   }
-  body:has(.player-bar.active) .hero-spotlight {
-    bottom: 108px !important;
-  }
-  body:not(:has(#panel-home.active)) .hero-spotlight {
+  html.standalone-mode #heroSpotlightBox {
     display: none !important;
   }
   .spotlight-close {
