@@ -2371,7 +2371,7 @@ const handleRequest = async (req, res) => {
     if (pathname === '/admin') {
       const user = getUser(req);
       if (!user) return redirect(res, '/?login=admin');
-      if (user.role !== 'admin') return redirect(res, '/');
+      if (!isStaff(user)) return redirect(res, '/');
       return serveFile(req, res, path.join(PUBLIC_DIR, 'index.html'), { 'Cache-Control': 'no-store' });
     }
 

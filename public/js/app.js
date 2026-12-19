@@ -4713,7 +4713,7 @@
       document.documentElement.classList.add('standalone-mode');
     }
     if (params.get('login') === 'admin' || params.get('login') === '1' || window.location.pathname === '/login') {
-      if (currentUser && currentUser.role === 'admin' && params.get('login') === 'admin') {
+      if (currentUser && ['admin', 'division_manager'].includes(currentUser.role) && params.get('login') === 'admin') {
         switchTab('admin', true, false);
         return;
       }
