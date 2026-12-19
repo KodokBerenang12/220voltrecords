@@ -442,7 +442,12 @@ function parseMultipart(buf, contentType) {
 
 const clean = (v, max = 500) => String(Array.isArray(v) ? v[0] : (v ?? '')).trim().slice(0, max);
 const safeName = n => String(n).replace(/[^\w.\- ]+/g, '_').replace(/\s+/g, '_').slice(-120) || 'file';
-const normalizeDivision = d => String(d || '').toLowerCase().includes('haze') ? 'Haze Division' : 'Two-Twenty Volt Records';
+const normalizeDivision = d => {
+  const s = String(d || '').toLowerCase();
+  if (s.includes('haze')) return 'Haze Division';
+  if (s.includes('juvenile') || s.includes('dragonian')) return 'Juvenile Dragonian';
+  return 'Two-Twenty Volt Records';
+};
 const AUDIO_EXT = ['.mp3', '.wav', '.flac', '.m4a', '.aac', '.ogg', '.aiff', '.aif'];
 const IMAGE_EXT = ['.jpg', '.jpeg', '.png', '.webp'];
 const isAudio = f => AUDIO_EXT.includes(path.extname(f.filename).toLowerCase());

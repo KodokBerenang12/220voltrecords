@@ -258,7 +258,8 @@
               <div class="section-eyebrow">TWO-TWENTY VOLT RECORDS • DISCOGRAPHY</div>
               <h1 class="section-title" data-i18n="nav_releases">RELEASES</h1>
             </div>
-            <div class="filter-bar" id="releaseTypeFilter">
+            <div class="filter-bar liquid-filter-bar" id="releaseTypeFilter">
+              <span class="filter-glider" aria-hidden="true"></span>
               <button type="button" class="filter-chip active" data-rtype="ALL">ALL</button>
               <button type="button" class="filter-chip" data-rtype="SINGLE">SINGLES</button>
               <button type="button" class="filter-chip" data-rtype="EP">EP</button>
@@ -281,10 +282,12 @@
               <div class="section-eyebrow">IMPRINT DIVISIONS • OFFICIAL ROSTER</div>
               <h1 class="section-title" data-i18n="nav_artists">ARTISTS</h1>
             </div>
-            <div class="filter-bar" id="artistDivisionFilter">
+            <div class="filter-bar liquid-filter-bar" id="artistDivisionFilter">
+              <span class="filter-glider" aria-hidden="true"></span>
               <button type="button" class="filter-chip active" data-division="ALL">ALL ROSTER</button>
               <button type="button" class="filter-chip" data-division="Two-Twenty Volt Records">TWO-TWENTY VOLT RECORDS</button>
               <button type="button" class="filter-chip" data-division="Haze Division">HAZE DIVISION</button>
+              <button type="button" class="filter-chip" data-division="Juvenile Dragonian">JUVENILE DRAGONIAN</button>
             </div>
           </div>
           <div class="artists-grid motion-surface" id="fullArtistsGrid"></div>
@@ -695,6 +698,7 @@
                           <select class="select" name="division" id="relDivisionSelect">
                             <option value="Two-Twenty Volt Records">Two-Twenty Volt Records</option>
                             <option value="Haze Division">Haze Division</option>
+                            <option value="Juvenile Dragonian">Juvenile Dragonian</option>
                           </select>
                         </div>
                       </div>
@@ -1211,6 +1215,7 @@
                         <select class="select" name="division" id="cmsRelDivision">
                           <option value="Two-Twenty Volt Records">Two-Twenty Volt Records</option>
                           <option value="Haze Division">Haze Division</option>
+                          <option value="Juvenile Dragonian">Juvenile Dragonian</option>
                         </select>
                       </div>
                     </div>
@@ -1341,6 +1346,7 @@
                         <select class="select" name="division" id="cmsArtDivision">
                           <option value="Two-Twenty Volt Records">Two-Twenty Volt Records</option>
                           <option value="Haze Division">Haze Division</option>
+                          <option value="Juvenile Dragonian">Juvenile Dragonian</option>
                         </select>
                       </div>
                     </div>
@@ -1611,6 +1617,7 @@
                       <select class="select" name="division">
                         <option value="Two-Twenty Volt Records">Two-Twenty Volt Records</option>
                         <option value="Haze Division">Haze Division</option>
+                        <option value="Juvenile Dragonian">Juvenile Dragonian</option>
                       </select>
                     </div>
                     <button type="submit" class="btn-53" style="width:100%;margin-top:8px">

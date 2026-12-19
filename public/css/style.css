@@ -6918,3 +6918,83 @@ input[type="date"] {
     transform: translate(0, 22.5px);
   }
 }
+
+/* ==========================================================================
+   MACOS LIQUID GLASS FILTER BARS (RELEASES & ARTISTS)
+   Matches #mainNavTabs & #mainNavTabs .nav-glider aesthetic
+   ========================================================================== */
+.liquid-filter-bar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 5px 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.3);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.liquid-filter-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.liquid-filter-bar .filter-glider {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.07));
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 14px rgba(0, 0, 0, 0.35);
+  transform: translate3d(0, 0, 0);
+  opacity: 0;
+  transition: transform 0.36s var(--ease-out), width 0.36s var(--ease-out), opacity 0.2s ease;
+}
+
+.liquid-filter-bar .filter-chip {
+  position: relative;
+  z-index: 1;
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  padding: 8px 15px;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.11em;
+  color: var(--gray-400);
+  transition: color 0.2s ease, transform 0.22s var(--ease-out);
+  flex: 0 0 auto;
+}
+
+.liquid-filter-bar .filter-chip:hover,
+.liquid-filter-bar .filter-chip.active {
+  background: transparent;
+  border-color: transparent;
+  color: var(--white);
+  font-weight: 700;
+}
+
+@media (max-width: 960px) {
+  .liquid-filter-bar {
+    padding: 5px 6px !important;
+    gap: 2px !important;
+  }
+
+  .liquid-filter-bar .filter-chip {
+    padding: 7px 13px !important;
+    font-size: 0.64rem !important;
+  }
+}

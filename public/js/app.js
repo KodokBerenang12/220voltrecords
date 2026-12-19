@@ -447,6 +447,7 @@
     if (mobBtn) mobBtn.classList.remove('is-open');
     syncNavGlider();
     syncFloatingMvMiniPlayer();
+    requestAnimationFrame(syncFilterGliders);
 
     clearTimeout(transitionCleanupTimer);
     document.querySelectorAll('.tab-panel').forEach(p => {
@@ -1571,7 +1572,23 @@
     renderCatalogs();
   }
 
-  // Filter Bars with Directional Motion Blur
+  // Filter Bars with Directional Motion Blur + Liquid Glass Glider
+  function syncFilterGliders() {
+    document.querySelectorAll('.liquid-filter-bar').forEach(bar => {
+      const glider = bar.querySelector('.filter-glider');
+      const active = bar.querySelector('.filter-chip.active');
+      if (!glider || !active || !bar.offsetWidth) {
+        if (glider) glider.style.opacity = '0';
+        return;
+      }
+      glider.style.opacity = '1';
+      glider.style.width = `${active.offsetWidth}px`;
+      glider.style.transform = `translate3d(${active.offsetLeft}px, 0, 0)`;
+    });
+  }
+  window.addEventListener('resize', syncFilterGliders, { passive: true });
+  requestAnimationFrame(syncFilterGliders);
+
   const REL_TYPES_ORDER = ['ALL', 'SINGLE', 'EP', 'ALBUM'];
   document.getElementById('releaseTypeFilter').addEventListener('click', e => {
     const chip = e.target.closest('[data-rtype]');
@@ -1580,11 +1597,12 @@
     const nextIdx = REL_TYPES_ORDER.indexOf(chip.dataset.rtype);
     activeReleaseFilter = chip.dataset.rtype;
     document.querySelectorAll('#releaseTypeFilter .filter-chip').forEach(c => c.classList.toggle('active', c === chip));
+    syncFilterGliders();
     renderCatalogs();
     animateElementHorizontal(document.getElementById('catalogReleasesGrid'), nextIdx >= prevIdx ? 1 : -1);
   });
 
-  const DIV_ORDER = ['ALL', 'Two-Twenty Volt Records', 'Haze Division'];
+  const DIV_ORDER = ['ALL', 'Two-Twenty Volt Records', 'Haze Division', 'Juvenile Dragonian'];
   document.getElementById('artistDivisionFilter').addEventListener('click', e => {
     const chip = e.target.closest('[data-division]');
     if (!chip || chip.dataset.division === activeDivisionFilter) return;
@@ -1592,6 +1610,7 @@
     const nextIdx = DIV_ORDER.indexOf(chip.dataset.division);
     activeDivisionFilter = chip.dataset.division;
     document.querySelectorAll('#artistDivisionFilter .filter-chip').forEach(c => c.classList.toggle('active', c === chip));
+    syncFilterGliders();
     renderCatalogs();
     animateElementHorizontal(document.getElementById('fullArtistsGrid'), nextIdx >= prevIdx ? 1 : -1);
   });
@@ -4401,6 +4420,7 @@
           <select class="select" data-udiv="${esc(u.id)}" style="width:auto;padding:7px 30px 7px 10px;font-size:0.75rem" title="Ubah Divisi Akun">
             <option value="Two-Twenty Volt Records" ${(u.division || 'Two-Twenty Volt Records') === 'Two-Twenty Volt Records' ? 'selected' : ''}>Two-Twenty Volt Records</option>
             <option value="Haze Division" ${u.division === 'Haze Division' ? 'selected' : ''}>Haze Division</option>
+            <option value="Juvenile Dragonian" ${u.division === 'Juvenile Dragonian' ? 'selected' : ''}>Juvenile Dragonian</option>
           </select>
           <button type="button" class="btn btn-outline btn-sm" data-uact="reset" data-uid="${esc(u.id)}">RESET PW</button>
           ${u.role !== 'admin' ? `
