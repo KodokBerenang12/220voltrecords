@@ -2252,6 +2252,7 @@
     if (!isAdmin) sel.value = currentUser.division || 'Two-Twenty Volt Records';
     else if (!sel.dataset.touched) sel.value = currentUser.division || 'Two-Twenty Volt Records';
     sel.disabled = !isAdmin;
+    if (sel._syncCombo) sel._syncCombo();
     document.getElementById('pLineDisplay').value = sel.value;
     document.getElementById('cLineDisplay').value = sel.value;
     const yr = String(new Date().getFullYear());
@@ -2730,18 +2731,28 @@
         : '<div class="ttvr-combo-empty">No matching results</div>';
     }
 
-    selectEl.addEventListener('change', () => {
-      const match = opts.find(o => o.value === selectEl.value);
+    function syncComboState() {
+      const match = opts.find(o => o.value === selectEl.value) || opts[0];
       if (match) inp.value = match.label;
-    });
+      inp.disabled = Boolean(selectEl.disabled);
+      inp.style.opacity = selectEl.disabled ? '0.6' : '';
+      inp.style.cursor = selectEl.disabled ? 'not-allowed' : (searchable ? 'text' : 'pointer');
+      if (selectEl.disabled) menu.classList.remove('open');
+    }
+    selectEl._syncCombo = syncComboState;
+    syncComboState();
+
+    selectEl.addEventListener('change', syncComboState);
 
     inp.addEventListener('focus', () => {
+      if (selectEl.disabled) return;
       if (searchable) inp.select();
       renderMenu('');
       menu.classList.add('open');
     });
     if (!searchable) {
       inp.addEventListener('click', () => {
+        if (selectEl.disabled) return;
         if (!menu.classList.contains('open')) {
           renderMenu('');
           menu.classList.add('open');
@@ -2749,6 +2760,7 @@
       });
     } else {
       inp.addEventListener('input', () => {
+        if (selectEl.disabled) return;
         renderMenu(inp.value);
         menu.classList.add('open');
       });
@@ -4262,7 +4274,11 @@
     syncArtSpotifyToggleUI();
     if (currentUser && currentUser.role === 'division_manager') {
       const divSel = document.getElementById('cmsArtDivision');
-      if (divSel) { divSel.value = currentUser.division || 'Two-Twenty Volt Records'; divSel.disabled = true; }
+      if (divSel) {
+        divSel.value = currentUser.division || 'Two-Twenty Volt Records';
+        divSel.disabled = true;
+        if (divSel._syncCombo) divSel._syncCombo();
+      }
     }
   }
   document.getElementById('cmsArtResetBtn').addEventListener('click', resetCmsArtistForm);
@@ -4576,16 +4592,20 @@
     if (cmsDiv) {
       if (isDivMgr) { cmsDiv.value = divName; cmsDiv.disabled = true; }
       else { cmsDiv.disabled = false; }
+      if (cmsDiv._syncCombo) cmsDiv._syncCombo();
     }
     const createForm = document.getElementById('createArtistForm');
     if (createForm) {
       if (createForm.role) {
         if (isDivMgr) { createForm.role.value = 'artist'; createForm.role.disabled = true; }
         else { createForm.role.disabled = false; }
+        if (createForm.role._syncCombo) createForm.role.disabled = createForm.role.disabled;
+        if (createForm.role._syncCombo) createForm.role._syncCombo();
       }
       if (createForm.division) {
         if (isDivMgr) { createForm.division.value = divName; createForm.division.disabled = true; }
         else { createForm.division.disabled = false; }
+        if (createForm.division._syncCombo) createForm.division._syncCombo();
       }
     }
     requestAnimationFrame(syncFilterGliders);
