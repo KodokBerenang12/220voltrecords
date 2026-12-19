@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="icon" type="image/png" href="/assets/favicon.png?v=208" />
-  <link rel="stylesheet" href="/css/style.css?v=208" />
+  <link rel="stylesheet" href="/css/style.css?v=209" />
   <script>
     if (localStorage.getItem('ttvr_theme') === 'light') {
       document.documentElement.classList.add('light-mode');
@@ -1077,9 +1077,9 @@
         <div class="container">
           <div class="portal-topbar">
             <div>
-              <div class="section-eyebrow">EXECUTIVE CONTROL • TWO-TWENTY VOLT RECORDS &amp; HAZE DIVISION</div>
-              <h1 class="section-title" style="margin-bottom:6px">LABEL ADMIN CONSOLE</h1>
-              <div class="mono" style="color:var(--gray-400)" data-i18n="adm_sub">KELOLA DEMO, SUBMIT MUSIC, KATALOG RELEASES, ROSTER ARTISTS, ABOUT &amp; AKUN</div>
+              <div class="section-eyebrow" id="adminConsoleEyebrow">EXECUTIVE CONTROL • TWO-TWENTY VOLT RECORDS &amp; HAZE DIVISION</div>
+              <h1 class="section-title" id="adminConsoleTitle" style="margin-bottom:6px">LABEL ADMIN CONSOLE</h1>
+              <div class="mono" id="adminConsoleSub" style="color:var(--gray-400)" data-i18n="adm_sub">KELOLA DEMO, SUBMIT MUSIC, KATALOG RELEASES, ROSTER ARTISTS, ABOUT &amp; AKUN</div>
             </div>
             <button type="button" class="btn-53 btn-sm" id="adminRefreshAllBtn">
               <div class="btn-53-original" data-i18n="adm_refresh">REFRESH SEMUA DATA</div>
@@ -1609,6 +1609,7 @@
                       <label data-i18n="adm_u_role">TIPE AKSES</label>
                       <select class="select" name="role">
                         <option value="artist">Artist (Akses Release Form)</option>
+                        <option value="division_manager">Division Manager (Kelola Akun &amp; Page Artist Divisi)</option>
                         <option value="admin">Admin Label (Akses Penuh Admin Console)</option>
                       </select>
                     </div>
@@ -1914,6 +1915,6 @@
   </div>
 
   <script src="/js/motion.js?v=15"></script>
-  <script src="/js/app.js?v=137"></script>
+  <script src="/js/app.js?v=138"></script>
 </body>
 </html>

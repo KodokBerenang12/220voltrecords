@@ -424,7 +424,7 @@
     if (tabName !== '404' && !TAB_TO_PATH[tabName]) tabName = 'home';
 
     // Guard admin tab for non-admins
-    if (tabName === 'admin' && (!currentUser || currentUser.role !== 'admin')) {
+    if (tabName === 'admin' && (!currentUser || !['admin', 'division_manager'].includes(currentUser.role))) {
       pendingAdminRedirect = true;
       openLoginModal();
       return;
@@ -488,7 +488,7 @@
     if (tabName === 'release-form' && currentUser) {
       loadMyReleases();
     }
-    if (tabName === 'admin' && currentUser && currentUser.role === 'admin') {
+    if (tabName === 'admin' && currentUser && ['admin', 'division_manager'].includes(currentUser.role)) {
       loadAdminAll();
     }
   }
@@ -640,7 +640,13 @@
       el.classList.toggle('active', el.dataset.langInd === currentLang);
     });
     syncBtn53Letters();
+    if (currentUser && currentUser.role === 'division_manager') {
+      const nat = document.getElementById('navAdminTab');
+      if (nat) nat.textContent = 'DIV. CONSOLE';
+      if (typeof syncAdminRoleScope === 'function') syncAdminRoleScope();
+    }
     requestAnimationFrame(syncNavGlider);
+    if (typeof syncAdminRoleScope === 'function') syncAdminRoleScope();
   }
 
   const themeSwitchInput = document.getElementById('themeSwitchInput');
@@ -2148,6 +2154,8 @@
 
     const isArtist = Boolean(currentUser && currentUser.role === 'artist');
     const isAdmin = Boolean(currentUser && currentUser.role === 'admin');
+    const isDivManager = Boolean(currentUser && currentUser.role === 'division_manager');
+    const isStaff = isAdmin || isDivManager;
     const navCatalogTab = document.getElementById('navCatalogTab');
     if (navCatalogTab) navCatalogTab.style.display = isArtist ? 'inline-flex' : 'none';
 
@@ -2156,9 +2164,10 @@
     heroPortalBtn.style.display = isArtist ? 'inline-flex' : 'none';
     ftRelease.style.display = isArtist ? 'list-item' : 'none';
 
-    // Strictly hide Label Admin Console from public/artist tabs, show ONLY for Admin
-    navAdminTab.style.display = isAdmin ? 'inline-flex' : 'none';
-    ftAdmin.style.display = isAdmin ? 'list-item' : 'none';
+    // Show Admin / Division Console tab for Admin or Division Manager
+    navAdminTab.style.display = isStaff ? 'inline-flex' : 'none';
+    navAdminTab.textContent = isDivManager ? 'DIV. CONSOLE' : ((I18N[currentLang] || I18N.id).nav_admin || 'ADMIN');
+    ftAdmin.style.display = isStaff ? 'list-item' : 'none';
     ftLogin.style.display = currentUser ? 'none' : 'list-item';
 
     function accountOrbBtnHtml(id, title) {
@@ -2232,6 +2241,7 @@
     }
 
     requestAnimationFrame(syncNavGlider);
+    if (typeof syncAdminRoleScope === 'function') syncAdminRoleScope();
   }
 
   // Locked P-Line / C-Line based on account division (only admin can change division)
@@ -2294,7 +2304,7 @@
       closeLoginModal();
       syncAuthUI();
 
-      if (currentUser.role === 'admin') {
+      if (currentUser.role === 'admin' || currentUser.role === 'division_manager') {
         pendingAdminRedirect = false;
         switchTab('admin');
       } else if (currentUser.role === 'artist') {
@@ -3747,8 +3757,12 @@
       </div>
     `).join('');
 
-    // CMS Artists List
-    document.getElementById('cmsArtistsList').innerHTML = SITE.artists.map((a, idx) => `
+    // CMS Artists List (scoped to division for Division Manager)
+    const isDivMgr = Boolean(currentUser && currentUser.role === 'division_manager');
+    const visibleArtists = isDivMgr
+      ? SITE.artists.filter(a => (a.division || 'Two-Twenty Volt Records') === (currentUser.division || 'Two-Twenty Volt Records'))
+      : SITE.artists;
+    document.getElementById('cmsArtistsList').innerHTML = visibleArtists.map((a, idx) => `
       <div class="admin-card" style="display:grid;grid-template-columns:68px 1fr auto;gap:16px;align-items:center">
         <img src="${esc(a.photo)}" alt="${esc(a.name)}" style="width:68px;height:84px;object-fit:cover;border:1px solid var(--line)" />
         <div>
@@ -3762,7 +3776,7 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <button type="button" class="btn btn-outline btn-sm" data-cms-art-move="up" data-id="${esc(a.id)}" ${idx === 0 ? 'disabled' : ''} title="Naikkan posisi" style="padding:6px 10px">↑</button>
-          <button type="button" class="btn btn-outline btn-sm" data-cms-art-move="down" data-id="${esc(a.id)}" ${idx === SITE.artists.length - 1 ? 'disabled' : ''} title="Turunkan posisi" style="padding:6px 10px">↓</button>
+          <button type="button" class="btn btn-outline btn-sm" data-cms-art-move="down" data-id="${esc(a.id)}" ${idx === visibleArtists.length - 1 ? 'disabled' : ''} title="Turunkan posisi" style="padding:6px 10px">↓</button>
           <button type="button" class="btn btn-outline btn-sm" data-cms-art-edit="${esc(a.id)}">EDIT</button>
           <button type="button" class="btn btn-outline btn-sm" data-cms-art-del="${esc(a.id)}">HAPUS</button>
         </div>
@@ -4245,6 +4259,10 @@
     document.getElementById('cmsArtClearAudioWrap').style.display = 'none';
     document.getElementById('cmsArtAlert').className = 'alert-box';
     syncArtSpotifyToggleUI();
+    if (currentUser && currentUser.role === 'division_manager') {
+      const divSel = document.getElementById('cmsArtDivision');
+      if (divSel) { divSel.value = currentUser.division || 'Two-Twenty Volt Records'; divSel.disabled = true; }
+    }
   }
   document.getElementById('cmsArtResetBtn').addEventListener('click', resetCmsArtistForm);
 
@@ -4350,6 +4368,9 @@
     btn.disabled = true;
     try {
       const fd = new FormData(e.target);
+      if (currentUser && currentUser.role === 'division_manager') {
+        fd.set('division', currentUser.division || 'Two-Twenty Volt Records');
+      }
       const res = await uploadFormWithProgress('/api/admin/site/artist', fd);
       SITE = res.site;
       renderCatalogs();
@@ -4417,11 +4438,12 @@
           <span class="status-pill ${u.active ? 'approved' : ''}">${u.active ? 'AKTIF' : 'DINONAKTIFKAN'}</span>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          ${currentUser && currentUser.role === 'admin' ? `
           <select class="select" data-udiv="${esc(u.id)}" style="width:auto;padding:7px 30px 7px 10px;font-size:0.75rem" title="Ubah Divisi Akun">
             <option value="Two-Twenty Volt Records" ${(u.division || 'Two-Twenty Volt Records') === 'Two-Twenty Volt Records' ? 'selected' : ''}>Two-Twenty Volt Records</option>
             <option value="Haze Division" ${u.division === 'Haze Division' ? 'selected' : ''}>Haze Division</option>
             <option value="Juvenile Dragonian" ${u.division === 'Juvenile Dragonian' ? 'selected' : ''}>Juvenile Dragonian</option>
-          </select>
+          </select>` : ''}
           <button type="button" class="btn btn-outline btn-sm" data-uact="reset" data-uid="${esc(u.id)}">RESET PW</button>
           ${u.role !== 'admin' ? `
             <button type="button" class="btn btn-outline btn-sm" data-uact="toggle" data-uid="${esc(u.id)}">${u.active ? 'SUSPEND' : 'AKTIFKAN'}</button>
@@ -4471,12 +4493,13 @@
     const f = e.target;
     const alertEl = document.getElementById('userAlert');
     alertEl.className = 'alert-box';
+    const isDivMgr = Boolean(currentUser && currentUser.role === 'division_manager');
     const payload = {
       name: f.name.value.trim(),
       email: f.email.value.trim().toLowerCase(),
       password: f.password.value,
-      role: f.role.value,
-      division: f.division.value,
+      role: isDivMgr ? 'artist' : f.role.value,
+      division: isDivMgr ? (currentUser.division || 'Two-Twenty Volt Records') : f.division.value,
     };
     try {
       await apiJson('/api/admin/users', payload);
@@ -4485,6 +4508,7 @@
       document.getElementById('credShareText').textContent = shareMsg;
       document.getElementById('credShareBox').classList.add('show');
       f.reset();
+      syncAdminRoleScope();
       await Promise.all([loadAdminUsers(), loadAdminStats()]);
     } catch (err) {
       showAlert(alertEl, 'error', esc(err.message));
@@ -4511,9 +4535,71 @@
     }
   });
 
+  function syncAdminRoleScope() {
+    const isDivMgr = Boolean(currentUser && currentUser.role === 'division_manager');
+    const divName = (currentUser && currentUser.division) || 'Two-Twenty Volt Records';
+    const eyebrow = document.getElementById('adminConsoleEyebrow');
+    const title = document.getElementById('adminConsoleTitle');
+    const sub = document.getElementById('adminConsoleSub');
+    if (eyebrow && title && sub) {
+      if (isDivMgr) {
+        eyebrow.textContent = `DIVISION CONTROL • ${divName.toUpperCase()}`;
+        title.textContent = 'DIVISION CONSOLE';
+        sub.textContent = `KELOLA AKUN ARTIST & HALAMAN ARTIST KHUSUS DIVISI ${divName.toUpperCase()}`;
+      } else {
+        eyebrow.textContent = 'EXECUTIVE CONTROL • TWO-TWENTY VOLT RECORDS & HAZE DIVISION';
+        title.textContent = 'LABEL ADMIN CONSOLE';
+        sub.textContent = (I18N[currentLang] || I18N.id).adm_sub || 'KELOLA DEMO, SUBMIT MUSIC, KATALOG RELEASES, ROSTER ARTISTS, ABOUT & AKUN';
+      }
+    }
+
+    ['stNewDemos', 'stDemos', 'stReleases', 'stCatalogReleases'].forEach(id => {
+      const kpi = document.getElementById(id)?.closest('.admin-kpi');
+      if (kpi) kpi.style.display = isDivMgr ? 'none' : '';
+    });
+
+    const allowedForDivMgr = ['cms-artists', 'users'];
+    const subTabs = document.querySelectorAll('#adminSubTabs [data-atab]');
+    let activeAllowed = false;
+    subTabs.forEach(btn => {
+      const ok = !isDivMgr || allowedForDivMgr.includes(btn.dataset.atab);
+      btn.style.display = ok ? '' : 'none';
+      if (ok && btn.classList.contains('active')) activeAllowed = true;
+    });
+    if (isDivMgr && !activeAllowed) {
+      const firstBtn = document.querySelector('#adminSubTabs [data-atab="cms-artists"]');
+      if (firstBtn) firstBtn.click();
+    }
+
+    const cmsDiv = document.getElementById('cmsArtDivision');
+    if (cmsDiv) {
+      if (isDivMgr) { cmsDiv.value = divName; cmsDiv.disabled = true; }
+      else { cmsDiv.disabled = false; }
+    }
+    const createForm = document.getElementById('createArtistForm');
+    if (createForm) {
+      if (createForm.role) {
+        if (isDivMgr) { createForm.role.value = 'artist'; createForm.role.disabled = true; }
+        else { createForm.role.disabled = false; }
+      }
+      if (createForm.division) {
+        if (isDivMgr) { createForm.division.value = divName; createForm.division.disabled = true; }
+        else { createForm.division.disabled = false; }
+      }
+    }
+  }
+
   async function loadAdminAll() {
-    if (!currentUser || currentUser.role !== 'admin') return;
+    if (!currentUser || !['admin', 'division_manager'].includes(currentUser.role)) return;
+    syncAdminRoleScope();
     renderAdminCmsLists();
+    if (currentUser.role === 'division_manager') {
+      await Promise.all([
+        loadAdminStats(),
+        loadAdminUsers(),
+      ]).catch(() => {});
+      return;
+    }
     await Promise.all([
       loadAdminStats(),
       loadAdminDemos(),
@@ -4614,7 +4700,7 @@
     const cleanPath = window.location.pathname.toLowerCase();
     const knownPaths = new Set([...Object.keys(PATH_TO_TAB), '/artist-hub', '/admin', '/login', '/releaseform', '/index.html']);
     let initialTab = params.get('tab') || PATH_TO_TAB[cleanPath] || (knownPaths.has(cleanPath) ? 'home' : '404');
-    if (initialTab === 'admin' && (!currentUser || currentUser.role !== 'admin')) {
+    if (initialTab === 'admin' && (!currentUser || !['admin', 'division_manager'].includes(currentUser.role))) {
       initialTab = 'home';
       openLoginModal();
     }
@@ -4623,6 +4709,7 @@
     }
     switchTab(initialTab, false, false);
     requestAnimationFrame(syncNavGlider);
+    if (typeof syncAdminRoleScope === 'function') syncAdminRoleScope();
   }).finally(() => {
     setTimeout(hidePageLoader, 250);
   });

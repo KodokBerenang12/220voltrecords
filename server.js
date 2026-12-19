@@ -1527,13 +1527,34 @@ api['GET /api/my-releases'] = async (req, res, user) => {
   json(res, 200, { releases: list });
 };
 
+const isStaff = u => Boolean(u && (u.role === 'admin' || u.role === 'division_manager'));
 const requireAdmin = fn => async (req, res, user) => {
   if (!user || user.role !== 'admin') return json(res, 403, { error: 'Akses khusus Administrator Label.' });
   return fn(req, res, user);
 };
+const requireStaff = fn => async (req, res, user) => {
+  if (!isStaff(user)) return json(res, 403, { error: 'Akses khusus Admin atau Division Manager.' });
+  return fn(req, res, user);
+};
 
-api['GET /api/admin/stats'] = requireAdmin(async (req, res) => {
+api['GET /api/admin/stats'] = requireStaff(async (req, res, me) => {
   const demos = db.read('demos', []), releases = db.read('releases', []), users = db.read('users', []), site = db.readSite();
+  if (me.role === 'division_manager') {
+    const myDiv = normalizeDivision(me.division);
+    const divArtists = users.filter(u => u.role === 'artist' && normalizeDivision(u.division) === myDiv);
+    const divRoster = (site.artists || []).filter(a => normalizeDivision(a.division) === myDiv);
+    return json(res, 200, {
+      demos: 0,
+      newDemos: 0,
+      shortlistDemos: 0,
+      releases: 0,
+      pendingReleases: 0,
+      artists: divArtists.length,
+      activeArtists: divArtists.filter(u => u.active).length,
+      catalogReleases: 0,
+      catalogArtists: divRoster.length,
+    });
+  }
   json(res, 200, {
     demos: demos.length,
     newDemos: demos.filter(d => d.status === 'new').length,
@@ -1572,10 +1593,16 @@ api['POST /api/admin/mvs/update'] = requireAdmin(async (req, res) => {
 
 api['GET /api/admin/demos'] = requireAdmin(async (req, res) => json(res, 200, { demos: db.read('demos', []) }));
 api['GET /api/admin/releases'] = requireAdmin(async (req, res) => json(res, 200, { releases: db.read('releases', []) }));
-api['GET /api/admin/users'] = requireAdmin(async (req, res) =>
-  json(res, 200, { users: db.read('users', []).map(u => ({ ...publicUser(u), active: u.active, createdAt: u.createdAt })) }));
+api['GET /api/admin/users'] = requireStaff(async (req, res, me) => {
+  let list = db.read('users', []);
+  if (me.role === 'division_manager') {
+    const myDiv = normalizeDivision(me.division);
+    list = list.filter(u => u.role === 'artist' && normalizeDivision(u.division) === myDiv);
+  }
+  json(res, 200, { users: list.map(u => ({ ...publicUser(u), active: u.active, createdAt: u.createdAt })) });
+});
 
-api['POST /api/admin/users'] = requireAdmin(async (req, res) => {
+api['POST /api/admin/users'] = requireStaff(async (req, res, me) => {
   const { name, email, username, password, role, division } = await readJson(req);
   const mail = String(email || username || '').trim().toLowerCase();
   if (!name || !mail) return json(res, 400, { error: 'Name and email are required.' });
@@ -1584,21 +1611,35 @@ api['POST /api/admin/users'] = requireAdmin(async (req, res) => {
   const users = db.read('users', []);
   if (users.some(u => u.email && u.email.toLowerCase() === mail)) return json(res, 400, { error: 'Email is already registered.' });
   const uname = mail.split('@')[0];
+  const isDivMgr = me.role === 'division_manager';
+  const assignedRole = isDivMgr
+    ? 'artist'
+    : (['admin', 'division_manager', 'artist'].includes(role) ? role : 'artist');
+  const assignedDivision = isDivMgr ? normalizeDivision(me.division) : normalizeDivision(division);
   const u = {
-    id: newId(), username: uname, email: mail, name: clean(name, 80), role: role === 'admin' ? 'admin' : 'artist',
-    division: normalizeDivision(division),
+    id: newId(), username: uname, email: mail, name: clean(name, 80), role: assignedRole,
+    division: assignedDivision,
     active: true, createdAt: new Date().toISOString(), ...hashPassword(password),
   };
   users.push(u); db.write('users', users);
   json(res, 200, { user: publicUser(u) });
 });
 
-api['POST /api/admin/users/update'] = requireAdmin(async (req, res, me) => {
+api['POST /api/admin/users/update'] = requireStaff(async (req, res, me) => {
   const { id, action, password, division } = await readJson(req);
   let users = db.read('users', []);
   const u = users.find(x => x.id === id);
   if (!u) return json(res, 404, { error: 'Akun tidak ditemukan.' });
-  if (u.id === me.id && !['reset', 'division'].includes(action)) return json(res, 400, { error: 'Tidak dapat menonaktifkan atau menghapus akun admin yang sedang dipakai.' });
+  if (me.role === 'division_manager') {
+    const myDiv = normalizeDivision(me.division);
+    if (u.role !== 'artist' || normalizeDivision(u.division) !== myDiv) {
+      return json(res, 403, { error: 'Anda hanya dapat mengelola akun artist di divisi Anda sendiri.' });
+    }
+    if (action === 'division') {
+      return json(res, 403, { error: 'Division Manager tidak dapat memindahkan artist ke divisi lain.' });
+    }
+  }
+  if (u.id === me.id && !['reset', 'division'].includes(action)) return json(res, 400, { error: 'Tidak dapat menonaktifkan atau menghapus akun yang sedang dipakai.' });
   if (action === 'toggle') u.active = !u.active;
   else if (action === 'division') {
     u.division = normalizeDivision(division);
@@ -1735,7 +1776,7 @@ api['POST /api/admin/releases/update'] = requireAdmin(async (req, res) => {
   json(res, 200, { ok: true });
 });
 
-api['POST /api/admin/fetch-spotify-artist'] = requireAdmin(async (req, res) => {
+api['POST /api/admin/fetch-spotify-artist'] = requireStaff(async (req, res) => {
   const { url } = await readJson(req);
   const m = /open\.spotify\.com\/artist\/([A-Za-z0-9]{15,30})/.exec(String(url || '').trim())
     || /spotify:artist:([A-Za-z0-9]{15,30})/.exec(String(url || '').trim());
@@ -1952,8 +1993,8 @@ api['POST /api/admin/site/release/delete'] = requireAdmin(async (req, res) => {
   json(res, 200, { ok: true, site });
 });
 
-// Admin CMS: Create / Update Roster Artist (Photo + Optional Music Preview + Division + Metadata)
-api['POST /api/admin/site/artist'] = requireAdmin(async (req, res) => {
+// Admin / Division Manager CMS: Create / Update Roster Artist (Photo + Optional Music Preview + Division + Metadata)
+api['POST /api/admin/site/artist'] = requireStaff(async (req, res, me) => {
   const buf = await readBody(req, MAX_CMS_BYTES);
   const { fields, files } = parseMultipart(buf, req.headers['content-type']);
   const f = (k, max = 1000) => clean(fields[k], max);
@@ -1962,6 +2003,9 @@ api['POST /api/admin/site/artist'] = requireAdmin(async (req, res) => {
   const site = db.readSite();
   const id = f('id', 60) || ('art_' + newId());
   const existing = site.artists.find(x => x.id === id);
+  if (me.role === 'division_manager' && existing && normalizeDivision(existing.division) !== normalizeDivision(me.division)) {
+    return json(res, 403, { error: 'Anda hanya dapat mengedit halaman artist di divisi Anda sendiri.' });
+  }
 
   const syncSpotify = f('syncSpotify') === 'yes';
   const spotifyUrl = f('spotify', 400);
@@ -2006,7 +2050,7 @@ api['POST /api/admin/site/artist'] = requireAdmin(async (req, res) => {
   const item = {
     id,
     name: f('name', 140),
-    division: normalizeDivision(f('division')),
+    division: me.role === 'division_manager' ? normalizeDivision(me.division) : normalizeDivision(f('division')),
     role: f('role', 140) || 'Recording Artist',
     photo: photoUrl,
     ig: f('ig', 120),
@@ -2025,23 +2069,49 @@ api['POST /api/admin/site/artist'] = requireAdmin(async (req, res) => {
   json(res, 200, { ok: true, site });
 });
 
-api['POST /api/admin/site/artist/delete'] = requireAdmin(async (req, res) => {
+api['POST /api/admin/site/artist/delete'] = requireStaff(async (req, res, me) => {
   const { id } = await readJson(req);
   const site = db.readSite();
+  if (me.role === 'division_manager') {
+    const target = site.artists.find(x => x.id === id);
+    if (target && normalizeDivision(target.division) !== normalizeDivision(me.division)) {
+      return json(res, 403, { error: 'Anda hanya dapat menghapus halaman artist di divisi Anda sendiri.' });
+    }
+  }
   site.artists = site.artists.filter(x => x.id !== id);
   db.write('site', site);
   json(res, 200, { ok: true, site });
 });
 
-api['POST /api/admin/site/reorder'] = requireAdmin(async (req, res) => {
+api['POST /api/admin/site/reorder'] = requireStaff(async (req, res, me) => {
   const { type, id, direction } = await readJson(req);
   if (!['releases', 'artists'].includes(type) || !id || !['up', 'down'].includes(direction)) {
     return json(res, 400, { error: 'Parameter reorder tidak valid.' });
+  }
+  if (me.role === 'division_manager' && type !== 'artists') {
+    return json(res, 403, { error: 'Akses khusus Administrator Label.' });
   }
   const site = db.readSite();
   const list = Array.isArray(site[type]) ? site[type] : [];
   const idx = list.findIndex(x => x.id === id);
   if (idx === -1) return json(res, 404, { error: 'Item tidak ditemukan.' });
+  if (me.role === 'division_manager') {
+    const myDiv = normalizeDivision(me.division);
+    if (normalizeDivision(list[idx].division) !== myDiv) {
+      return json(res, 403, { error: 'Anda hanya dapat mengatur urutan artist di divisi Anda sendiri.' });
+    }
+    const step = direction === 'up' ? -1 : 1;
+    let targetIdx = idx + step;
+    while (targetIdx >= 0 && targetIdx < list.length && normalizeDivision(list[targetIdx].division) !== myDiv) {
+      targetIdx += step;
+    }
+    if (targetIdx >= 0 && targetIdx < list.length) {
+      [list[idx], list[targetIdx]] = [list[targetIdx], list[idx]];
+      site[type] = list;
+      db.write('site', site);
+    }
+    return json(res, 200, { ok: true, site });
+  }
   const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
   if (targetIdx >= 0 && targetIdx < list.length) {
     [list[idx], list[targetIdx]] = [list[targetIdx], list[idx]];
