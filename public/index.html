@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="icon" type="image/png" href="/assets/favicon.png?v=208" />
-  <link rel="stylesheet" href="/css/style.css?v=209" />
+  <link rel="stylesheet" href="/css/style.css?v=210" />
   <script>
     if (localStorage.getItem('ttvr_theme') === 'light') {
       document.documentElement.classList.add('light-mode');
@@ -1116,7 +1116,8 @@
           </div>
 
           <!-- ADMIN SUB-NAVIGATION -->
-          <div class="admin-subnav" id="adminSubTabs">
+          <div class="admin-subnav liquid-filter-bar" id="adminSubTabs">
+            <span class="filter-glider" aria-hidden="true"></span>
             <button type="button" class="filter-chip active" data-atab="demos" data-i18n="adm_tab_demos">INBOX SUBMIT DEMO</button>
             <button type="button" class="filter-chip" data-atab="submissions" data-i18n="adm_tab_subs">INBOX SUBMIT MUSIC</button>
             <button type="button" class="filter-chip" data-atab="cms-releases" data-i18n="adm_tab_rel">EDIT TAB RELEASES</button>
@@ -1915,6 +1916,6 @@
   </div>
 
   <script src="/js/motion.js?v=15"></script>
-  <script src="/js/app.js?v=138"></script>
+  <script src="/js/app.js?v=139"></script>
 </body>
 </html>

@@ -3383,6 +3383,7 @@
     const dir = ADMIN_SUB_ORDER.indexOf(target) >= ADMIN_SUB_ORDER.indexOf(activeAdminSub) ? 1 : -1;
     activeAdminSub = target;
     document.querySelectorAll('#adminSubTabs .filter-chip').forEach(b => b.classList.toggle('active', b === btn));
+    syncFilterGliders();
     ADMIN_SUB_ORDER.forEach(k => {
       const panel = document.getElementById('atab-' + k);
       panel.classList.toggle('active', k === target);
@@ -4587,6 +4588,7 @@
         else { createForm.division.disabled = false; }
       }
     }
+    requestAnimationFrame(syncFilterGliders);
   }
 
   async function loadAdminAll() {
