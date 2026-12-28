@@ -286,6 +286,56 @@ function seedInitialData() {
     if (supaBootOk) db.write('site', DEFAULT_SITE);
     else memCache.set('site', JSON.parse(JSON.stringify(DEFAULT_SITE)));
   }
+
+  // Seed default Hancifer artist profile page if not yet created
+  const profiles = db.read('profiles', []);
+  if (!profiles.some(p => p && p.slug === 'hancifer')) {
+    const site = db.readSite();
+    const hArt = (site.artists || []).find(a => String(a.name || '').toLowerCase().includes('hancifer')) || null;
+    const hRel = (site.releases || []).find(r => String(r.artist || '').toLowerCase().includes('hancifer')) || null;
+    const kRel = (site.releases || []).find(r => String(r.artist || '').toLowerCase().includes('4ksatria')) || null;
+    const starterTracks = [];
+    if (hRel) starterTracks.push({
+      title: hRel.title || 'BLM ADA',
+      artist: hRel.artist || 'Hancifer',
+      cover: hRel.cover || '',
+      url: hRel.smartLinkUrl || hRel.spotify || hRel.youtube || '',
+      tag: 'SOLO RELEASE',
+    });
+    if (kRel) starterTracks.push({
+      title: kRel.title || 'Calling Kamu',
+      artist: kRel.artist || '4Ksatria, loch!',
+      cover: kRel.cover || '',
+      url: kRel.smartLinkUrl || kRel.spotify || kRel.youtube || '',
+      tag: '4KSATRIA',
+    });
+    profiles.push({
+      id: 'prof_hancifer',
+      slug: 'hancifer',
+      ownerUserId: '',
+      artistId: hArt ? hArt.id : 'art1',
+      displayName: 'Hancifer',
+      handle: (hArt && hArt.ig) ? hArt.ig : '@hancifermusic',
+      division: (hArt && hArt.division) ? hArt.division : 'Two-Twenty Volt Records',
+      role: (hArt && hArt.role) ? hArt.role : 'Rapper / Songwriter / Producer',
+      bio: (hArt && hArt.bio && hArt.bio.length > 10) ? hArt.bio : 'Official artist profile, music & social links for Hancifer. Part of Two-Twenty Volt Records & 4Ksatria.',
+      avatar: (hArt && hArt.photo) ? hArt.photo : '/assets/logo-white.png',
+      banner: '',
+      socials: [
+        { platform: 'spotify', label: 'Spotify', url: (hArt && hArt.spotify) ? hArt.spotify : 'https://open.spotify.com' },
+        { platform: 'instagram', label: 'Instagram', url: 'https://instagram.com/hancifermusic' },
+        { platform: 'youtube', label: 'YouTube', url: 'https://youtube.com' },
+        { platform: 'tiktok', label: 'TikTok', url: 'https://tiktok.com' },
+      ],
+      tracks: starterTracks,
+      collaborators: [
+        { name: '4Ksatria', role: 'Collective / Crew', url: (kRel && (kRel.smartLinkUrl || kRel.spotify)) || '' },
+      ],
+      updatedAt: new Date().toISOString(),
+    });
+    if (supaBootOk) db.write('profiles', profiles);
+    else memCache.set('profiles', profiles);
+  }
 }
 
 const sessions = new Map();
@@ -2304,6 +2354,284 @@ api['POST /api/admin/site/videos'] = requireAdmin(async (req, res) => {
   json(res, 200, { ok: true, site });
 });
 
+const RESERVED_SLUGS = new Set([
+  '', 'demo', 'releases', 'artists', 'about', 'contact', 'catalog',
+  'releaseform', 'release-form', 'artist', 'artist-hub', 'login',
+  'admin', 'api', 'assets', 'catalog-media', 'files', 'css', 'js', '404', 'index.html',
+  'robots.txt', 'favicon.ico', 'sitemap.xml',
+]);
+const cleanSlug = s => String(s || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
+const escAttr = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const safeLinkUrl = u => {
+  const s = String(u || '').trim().slice(0, 500);
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s) || s.startsWith('/')) return s;
+  return 'https://' + s;
+};
+function parseJsonArray(raw, maxLen = 20) {
+  try {
+    const arr = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return Array.isArray(arr) ? arr.slice(0, maxLen) : [];
+  } catch { return []; }
+}
+function findProfileForUser(profiles, user) {
+  if (!user) return null;
+  let found = profiles.find(p => p && p.ownerUserId && p.ownerUserId === user.id);
+  if (found) return found;
+  const uSlug = cleanSlug(user.username || '');
+  const uName = String(user.name || '').trim().toLowerCase();
+  found = profiles.find(p => p && !p.ownerUserId && (
+    (uSlug && p.slug === uSlug) ||
+    (uName && String(p.displayName || '').trim().toLowerCase() === uName)
+  ));
+  return found || null;
+}
+
+// Public: list lightweight artist profile links so main website can link to /:slug
+api['GET /api/profiles'] = async (req, res) => {
+  const profiles = db.read('profiles', []).map(p => ({
+    id: p.id,
+    slug: p.slug,
+    artistId: p.artistId || '',
+    displayName: p.displayName || p.slug,
+    handle: p.handle || '',
+    division: p.division || 'Two-Twenty Volt Records',
+    avatar: p.avatar || '',
+  }));
+  json(res, 200, { profiles });
+};
+
+api['GET /api/profile'] = async (req, res) => {
+  const u = new URL(req.url, 'http://localhost');
+  const slug = cleanSlug(u.searchParams.get('slug') || '');
+  if (!slug) return json(res, 400, { error: 'Slug is required.' });
+  const profile = db.read('profiles', []).find(p => p && p.slug === slug);
+  if (!profile) return json(res, 404, { error: 'Profile not found.' });
+  json(res, 200, { profile });
+};
+
+async function buildSavedProfile(req, existing, opts) {
+  const ct = String(req.headers['content-type'] || '');
+  let fields = {}, files = {};
+  if (ct.includes('multipart/form-data')) {
+    const buf = await readBody(req, MAX_CMS_BYTES);
+    ({ fields, files } = parseMultipart(buf, ct));
+  } else {
+    fields = await readJson(req);
+  }
+  const f = (k, max = 1000) => clean(fields[k], max);
+
+  const rawSlug = f('slug', 60) || (existing ? existing.slug : '');
+  const slug = cleanSlug(rawSlug);
+  if (!slug || slug.length < 2) return { error: 'URL slug must be at least 2 characters (letters, numbers, dash, underscore).' };
+  if (RESERVED_SLUGS.has(slug)) return { error: `URL "/${slug}" is reserved by the website. Please pick another slug.` };
+
+  const profiles = db.read('profiles', []);
+  const dup = profiles.find(p => p && p.slug === slug && (!existing || p.id !== existing.id));
+  if (dup) return { error: `URL "/${slug}" is already taken by another artist.` };
+
+  const id = existing ? existing.id : ('prof_' + newId());
+  let avatar = existing ? (existing.avatar || '') : '';
+  const avatarMedia = await resolveUploadedMedia({
+    field: 'avatar', files, fields, kind: 'img', prefix: `prof_avatar_${id}`, isCatalog: true,
+  });
+  if (avatarMedia) {
+    if (!avatarMedia.ok) return { error: 'Avatar image must be JPG, PNG, or WEBP.' };
+    avatar = avatarMedia.ref;
+  } else if (f('avatarUrl', 500)) {
+    avatar = normalizeCatalogUrl(f('avatarUrl', 500), 'img');
+  }
+
+  let banner = existing ? (existing.banner || '') : '';
+  if (f('clearBanner') === 'yes') banner = '';
+  const bannerMedia = await resolveUploadedMedia({
+    field: 'banner', files, fields, kind: 'img', prefix: `prof_banner_${id}`, isCatalog: true,
+  });
+  if (bannerMedia) {
+    if (!bannerMedia.ok) return { error: 'Banner image must be JPG, PNG, or WEBP.' };
+    banner = bannerMedia.ref;
+  } else if (f('bannerUrl', 500)) {
+    banner = normalizeCatalogUrl(f('bannerUrl', 500), 'img');
+  }
+
+  const socials = parseJsonArray(fields.socials, 16)
+    .map(s => ({
+      platform: clean(s && s.platform, 32).toLowerCase() || 'link',
+      label: clean(s && s.label, 60) || 'Link',
+      url: safeLinkUrl(s && s.url),
+    }))
+    .filter(s => s.url);
+
+  const tracks = parseJsonArray(fields.tracks, 24)
+    .map(t => ({
+      title: clean(t && t.title, 120),
+      artist: clean(t && t.artist, 120),
+      cover: t && t.cover ? normalizeCatalogUrl(clean(t.cover, 500), 'img') : '',
+      url: safeLinkUrl(t && t.url),
+      tag: clean(t && t.tag, 40),
+    }))
+    .filter(t => t.title);
+
+  const collaborators = parseJsonArray(fields.collaborators, 16)
+    .map(c => ({
+      name: clean(c && c.name, 80),
+      role: clean(c && c.role, 80),
+      url: safeLinkUrl(c && c.url),
+    }))
+    .filter(c => c.name);
+
+  const displayName = f('displayName', 100) || (existing ? existing.displayName : slug);
+  const item = {
+    id,
+    slug,
+    ownerUserId: opts.ownerUserId !== undefined ? opts.ownerUserId : (existing ? existing.ownerUserId || '' : ''),
+    artistId: opts.artistId !== undefined ? opts.artistId : (f('artistId', 60) || (existing ? existing.artistId || '' : '')),
+    displayName,
+    handle: f('handle', 80) || (existing ? existing.handle || '' : `@${slug}`),
+    division: opts.division ? normalizeDivision(opts.division) : normalizeDivision(f('division') || (existing ? existing.division : '')),
+    role: f('role', 100) || (existing ? existing.role || '' : 'Recording Artist'),
+    bio: f('bio', 1000),
+    avatar,
+    banner,
+    socials,
+    tracks,
+    collaborators,
+    updatedAt: new Date().toISOString(),
+  };
+
+  const idx = profiles.findIndex(p => p && p.id === id);
+  if (idx >= 0) profiles[idx] = item;
+  else profiles.push(item);
+  db.write('profiles', profiles);
+  return { profile: item, profiles };
+}
+
+api['GET /api/my-profile'] = async (req, res, user) => {
+  if (!user) return json(res, 401, { error: 'Please sign in first.' });
+  const profiles = db.read('profiles', []);
+  const profile = findProfileForUser(profiles, user);
+  const site = db.readSite();
+  const catalogReleases = (site.releases || []).map(r => ({
+    id: r.id,
+    title: r.title,
+    artist: r.artist,
+    cover: r.cover,
+    url: r.smartLinkUrl || r.spotify || r.appleMusic || r.youtube || '',
+    type: r.type || 'SINGLE',
+  }));
+  json(res, 200, { profile, catalogReleases });
+};
+
+api['POST /api/my-profile'] = async (req, res, user) => {
+  if (!user) return json(res, 401, { error: 'Please sign in first.' });
+  const profiles = db.read('profiles', []);
+  const existing = findProfileForUser(profiles, user);
+  const out = await buildSavedProfile(req, existing, {
+    ownerUserId: user.id,
+    division: user.role === 'admin' ? undefined : (user.division || 'Two-Twenty Volt Records'),
+  });
+  if (out.error) return json(res, 400, { error: out.error });
+  json(res, 200, { ok: true, profile: out.profile });
+};
+
+api['GET /api/admin/profiles'] = requireStaff(async (req, res, me) => {
+  let list = db.read('profiles', []);
+  if (me.role === 'division_manager') {
+    const myDiv = normalizeDivision(me.division);
+    list = list.filter(p => p && normalizeDivision(p.division) === myDiv);
+  }
+  json(res, 200, { profiles: list });
+});
+
+api['POST /api/admin/profiles'] = requireStaff(async (req, res, me) => {
+  const ct = String(req.headers['content-type'] || '');
+  const clonedReq = req;
+  const buf = ct.includes('multipart/form-data') ? await readBody(req, MAX_CMS_BYTES) : null;
+  const parsed = buf ? parseMultipart(buf, ct) : { fields: await readJson(clonedReq), files: {} };
+  const targetId = clean(parsed.fields.id, 60);
+  const profiles = db.read('profiles', []);
+  const existing = targetId ? profiles.find(p => p && p.id === targetId) : null;
+  if (me.role === 'division_manager' && existing && normalizeDivision(existing.division) !== normalizeDivision(me.division)) {
+    return json(res, 403, { error: 'You can only edit profile pages in your own division.' });
+  }
+  // Re-build inline using already parsed fields/files
+  const f = (k, max = 1000) => clean(parsed.fields[k], max);
+  const rawSlug = f('slug', 60) || (existing ? existing.slug : '');
+  const slug = cleanSlug(rawSlug);
+  if (!slug || slug.length < 2) return json(res, 400, { error: 'URL slug must be at least 2 characters.' });
+  if (RESERVED_SLUGS.has(slug)) return json(res, 400, { error: `URL "/${slug}" is reserved by the website.` });
+  const dup = profiles.find(p => p && p.slug === slug && (!existing || p.id !== existing.id));
+  if (dup) return json(res, 400, { error: `URL "/${slug}" is already taken.` });
+
+  const id = existing ? existing.id : ('prof_' + newId());
+  let avatar = existing ? (existing.avatar || '') : '';
+  const avatarMedia = await resolveUploadedMedia({
+    field: 'avatar', files: parsed.files, fields: parsed.fields, kind: 'img', prefix: `prof_avatar_${id}`, isCatalog: true,
+  });
+  if (avatarMedia) {
+    if (!avatarMedia.ok) return json(res, 400, { error: 'Avatar image must be JPG, PNG, or WEBP.' });
+    avatar = avatarMedia.ref;
+  } else if (f('avatarUrl', 500)) {
+    avatar = normalizeCatalogUrl(f('avatarUrl', 500), 'img');
+  }
+  let banner = existing ? (existing.banner || '') : '';
+  if (f('clearBanner') === 'yes') banner = '';
+  const bannerMedia = await resolveUploadedMedia({
+    field: 'banner', files: parsed.files, fields: parsed.fields, kind: 'img', prefix: `prof_banner_${id}`, isCatalog: true,
+  });
+  if (bannerMedia) {
+    if (!bannerMedia.ok) return json(res, 400, { error: 'Banner image must be JPG, PNG, or WEBP.' });
+    banner = bannerMedia.ref;
+  } else if (f('bannerUrl', 500)) {
+    banner = normalizeCatalogUrl(f('bannerUrl', 500), 'img');
+  }
+  const socials = parseJsonArray(parsed.fields.socials, 16)
+    .map(s => ({ platform: clean(s && s.platform, 32).toLowerCase() || 'link', label: clean(s && s.label, 60) || 'Link', url: safeLinkUrl(s && s.url) }))
+    .filter(s => s.url);
+  const tracks = parseJsonArray(parsed.fields.tracks, 24)
+    .map(t => ({ title: clean(t && t.title, 120), artist: clean(t && t.artist, 120), cover: t && t.cover ? normalizeCatalogUrl(clean(t.cover, 500), 'img') : '', url: safeLinkUrl(t && t.url), tag: clean(t && t.tag, 40) }))
+    .filter(t => t.title);
+  const collaborators = parseJsonArray(parsed.fields.collaborators, 16)
+    .map(c => ({ name: clean(c && c.name, 80), role: clean(c && c.role, 80), url: safeLinkUrl(c && c.url) }))
+    .filter(c => c.name);
+
+  const item = {
+    id,
+    slug,
+    ownerUserId: parsed.fields.ownerUserId !== undefined ? f('ownerUserId', 80) : (existing ? existing.ownerUserId || '' : ''),
+    artistId: parsed.fields.artistId !== undefined ? f('artistId', 60) : (existing ? existing.artistId || '' : ''),
+    displayName: f('displayName', 100) || (existing ? existing.displayName : slug),
+    handle: f('handle', 80) || (existing ? existing.handle || '' : `@${slug}`),
+    division: me.role === 'division_manager' ? normalizeDivision(me.division) : normalizeDivision(f('division') || (existing ? existing.division : '')),
+    role: f('role', 100) || (existing ? existing.role || '' : 'Recording Artist'),
+    bio: f('bio', 1000),
+    avatar,
+    banner,
+    socials,
+    tracks,
+    collaborators,
+    updatedAt: new Date().toISOString(),
+  };
+  const idx = profiles.findIndex(p => p && p.id === id);
+  if (idx >= 0) profiles[idx] = item;
+  else profiles.push(item);
+  db.write('profiles', profiles);
+  json(res, 200, { ok: true, profile: item, profiles });
+});
+
+api['POST /api/admin/profiles/delete'] = requireStaff(async (req, res, me) => {
+  const { id } = await readJson(req);
+  let profiles = db.read('profiles', []);
+  const target = profiles.find(p => p && p.id === id);
+  if (!target) return json(res, 404, { error: 'Profile not found.' });
+  if (me.role === 'division_manager' && normalizeDivision(target.division) !== normalizeDivision(me.division)) {
+    return json(res, 403, { error: 'You can only delete profile pages in your own division.' });
+  }
+  profiles = profiles.filter(p => p && p.id !== id);
+  db.write('profiles', profiles);
+  json(res, 200, { ok: true, profiles });
+});
+
 const SPA_ROUTES = new Set(['/', '/demo', '/releases', '/artists', '/about', '/contact', '/catalog', '/releaseform', '/release-form', '/artist', '/artist/release', '/login', '/admin']);
 
 const handleRequest = async (req, res) => {
@@ -2312,9 +2640,11 @@ const handleRequest = async (req, res) => {
     const pathname = decodeURIComponent(url.pathname);
 
     if (SUPA_ON) {
+      const seg = pathname.replace(/^\/+|\/+$/g, '');
+      const isSlugCandidate = seg && !seg.includes('/') && !/\.[a-z0-9]{1,8}$/i.test(seg) && !RESERVED_SLUGS.has(seg.toLowerCase());
       if (req.method !== 'GET' && req.method !== 'HEAD') {
         await supaRefresh(true);
-      } else if (pathname.startsWith('/api/') || pathname === '/admin' || pathname === '/artist-hub' || pathname.startsWith('/files/')) {
+      } else if (pathname.startsWith('/api/') || pathname === '/admin' || pathname === '/artist-hub' || pathname.startsWith('/files/') || isSlugCandidate) {
         await supaRefresh(false);
       }
     }
@@ -2377,6 +2707,50 @@ const handleRequest = async (req, res) => {
 
     if (SPA_ROUTES.has(pathname)) {
       return serveFile(req, res, path.join(PUBLIC_DIR, 'index.html'), { 'Cache-Control': 'no-cache, no-store, must-revalidate' });
+    }
+
+    // Dynamic public artist profile / link-in-bio page at /:slug (with server-side OG tags for Discord & WhatsApp)
+    const rawSeg = pathname.replace(/^\/+|\/+$/g, '');
+    if (rawSeg && !rawSeg.includes('/') && !/\.[a-z0-9]{1,8}$/i.test(rawSeg)) {
+      const slug = cleanSlug(rawSeg);
+      if (slug && !RESERVED_SLUGS.has(slug)) {
+        const profile = db.read('profiles', []).find(p => p && p.slug === slug);
+        if (profile) {
+          const tplPath = path.join(ROOT, 'views', 'profile.html');
+          if (fs.existsSync(tplPath)) {
+            let html = fs.readFileSync(tplPath, 'utf8');
+            const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() || (req.socket.encrypted ? 'https' : 'http');
+            const host = String(req.headers['x-forwarded-host'] || req.headers.host || '220voltrecords.asia').split(',')[0].trim();
+            const origin = `${proto}://${host}`;
+            const pageUrl = `${origin}/${profile.slug}`;
+            const ogImgRaw = profile.avatar || profile.banner || '/assets/logo-white.png';
+            const ogImg = /^https?:\/\//i.test(ogImgRaw) ? ogImgRaw : `${origin}${ogImgRaw.startsWith('/') ? '' : '/'}${ogImgRaw}`;
+            const ogTitle = `${profile.displayName} — Two-Twenty Volt Records`;
+            const ogDesc = (profile.bio || `${profile.role || 'Artist'} • ${profile.division || 'Two-Twenty Volt Records'}`).slice(0, 220);
+            const metaTags = [
+              `<title>${escAttr(ogTitle)}</title>`,
+              `<meta name="description" content="${escAttr(ogDesc)}" />`,
+              `<meta property="og:type" content="profile" />`,
+              `<meta property="og:site_name" content="Two-Twenty Volt Records" />`,
+              `<meta property="og:title" content="${escAttr(ogTitle)}" />`,
+              `<meta property="og:description" content="${escAttr(ogDesc)}" />`,
+              `<meta property="og:url" content="${escAttr(pageUrl)}" />`,
+              `<meta property="og:image" content="${escAttr(ogImg)}" />`,
+              `<meta name="twitter:card" content="summary_large_image" />`,
+              `<meta name="twitter:title" content="${escAttr(ogTitle)}" />`,
+              `<meta name="twitter:description" content="${escAttr(ogDesc)}" />`,
+              `<meta name="twitter:image" content="${escAttr(ogImg)}" />`,
+            ].join('\n  ');
+            const safeJson = JSON.stringify(profile).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+            html = html
+              .replace('<!--__OG_META__-->', metaTags)
+              .replace('<!--__PROFILE_BOOT__-->', `<script>window.__PROFILE_DATA__ = ${safeJson};</script>`);
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache, no-store, must-revalidate' });
+            res.end(html);
+            return;
+          }
+        }
+      }
     }
 
     const p = safeJoin(PUBLIC_DIR, pathname);

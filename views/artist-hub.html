@@ -43,6 +43,7 @@
         <a href="/releaseform" target="_blank" rel="noreferrer" class="nav-tab">MUSIC DISTRIBUTION ↗</a>
         <button type="button" class="nav-tab" data-htab="oac">SUBMIT OAC</button>
         <button type="button" class="nav-tab" data-htab="mv">SUBMIT MV</button>
+        <button type="button" class="nav-tab" data-htab="profile">MY PROFILE</button>
       </nav>
 
       <div class="nav-actions">
@@ -168,6 +169,95 @@
         </div>
         <div class="mono" style="color:var(--white);margin-bottom:10px">MY MUSIC VIDEO SUBMISSIONS &amp; STATUS</div>
         <div id="hubMvList"></div>
+      </section>
+
+      <!-- 4. MY PROFILE PAGE (/:slug) -->
+      <section class="subview-panel" id="htab-profile">
+        <div class="form-card" style="max-width:820px;margin-bottom:28px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+            <div>
+              <div class="section-eyebrow">LINK-IN-BIO • PUBLIC ARTIST PAGE</div>
+              <h2 class="section-title" style="font-size:2.4rem;margin-bottom:4px">MY PROFILE PAGE</h2>
+              <div class="mono" style="color:var(--gray-400);font-size:0.68rem">Shareable on Discord &amp; WhatsApp with automatic image &amp; bio preview.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn btn-outline btn-sm" id="hubProfCopyBtn" style="display:none">COPY LINK</button>
+              <a href="#" target="_blank" rel="noreferrer" class="btn btn-outline btn-sm" id="hubProfOpenBtn" style="display:none">OPEN LIVE PAGE ↗</a>
+            </div>
+          </div>
+
+          <div id="hubProfAlert" class="alert-box"></div>
+          <form id="hubProfForm">
+            <div class="field-grid">
+              <div class="field">
+                <label>PAGE URL SLUG <span class="req">* REQUIRED</span></label>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span class="mono" style="color:var(--gray-400);font-size:0.74rem;white-space:nowrap">220voltrecords.asia/</span>
+                  <input type="text" class="input" name="slug" id="hpSlug" placeholder="hancifer" required />
+                </div>
+              </div>
+              <div class="field">
+                <label>DISPLAY NAME <span class="req">* REQUIRED</span></label>
+                <input type="text" class="input" name="displayName" id="hpName" placeholder="Hancifer" required />
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label>HANDLE / @TAG</label>
+                <input type="text" class="input" name="handle" id="hpHandle" placeholder="@hancifermusic" />
+              </div>
+              <div class="field">
+                <label>ROLE / SUBTITLE</label>
+                <input type="text" class="input" name="role" id="hpRole" placeholder="Rapper / Producer / Songwriter" />
+              </div>
+            </div>
+            <div class="field">
+              <label>BIO</label>
+              <textarea class="textarea" name="bio" id="hpBio" style="min-height:84px" placeholder="Short bio shown on your page and Discord/WhatsApp share preview..."></textarea>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label>AVATAR IMAGE (UPLOAD OR URL)</label>
+                <input type="file" class="input" name="avatar" accept=".jpg,.jpeg,.png,.webp" style="margin-bottom:6px" />
+                <input type="url" class="input" name="avatarUrl" id="hpAvatarUrl" placeholder="https://... or /catalog-media/..." />
+              </div>
+              <div class="field">
+                <label>BANNER IMAGE (OPTIONAL)</label>
+                <input type="file" class="input" name="banner" accept=".jpg,.jpeg,.png,.webp" style="margin-bottom:6px" />
+                <input type="url" class="input" name="bannerUrl" id="hpBannerUrl" placeholder="https://... (optional header banner)" />
+              </div>
+            </div>
+
+            <div style="margin:20px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="mono" style="color:var(--white)">SOCIAL LINKS</div>
+              <button type="button" class="btn btn-outline btn-sm" id="hpAddSocialBtn">+ ADD SOCIAL</button>
+            </div>
+            <div id="hpSocialsList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px"></div>
+
+            <div style="margin:20px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="mono" style="color:var(--white)">FEATURED TRACKS &amp; RELEASES</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <select id="hpCatalogPick" class="input" style="width:auto;max-width:220px;padding:6px 10px;font-size:0.74rem">
+                  <option value="">+ Add from label releases...</option>
+                </select>
+                <button type="button" class="btn btn-outline btn-sm" id="hpAddTrackBtn">+ ADD CUSTOM TRACK</button>
+              </div>
+            </div>
+            <div id="hpTracksList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px"></div>
+
+            <div style="margin:20px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="mono" style="color:var(--white)">CREW &amp; COLLABORATORS (E.G. 4KSATRIA)</div>
+              <button type="button" class="btn btn-outline btn-sm" id="hpAddCollabBtn">+ ADD COLLAB</button>
+            </div>
+            <div id="hpCollabsList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px"></div>
+
+            <button type="submit" class="btn-17" style="width:100%;margin-top:8px" id="hpSaveBtn">
+              <span class="btn-17-text-container">
+                <span class="btn-17-text">SAVE PROFILE PAGE ↗</span>
+              </span>
+            </button>
+          </form>
+        </div>
       </section>
     </div>
   </main>
@@ -487,8 +577,217 @@
         });
       });
 
+      // ---------------- MY PROFILE PAGE EDITOR ----------------
+      let hpSocials = [];
+      let hpTracks = [];
+      let hpCollabs = [];
+      let hpCatalog = [];
+      let hpCurrentSlug = '';
+
+      function renderHpSocials() {
+        const box = document.getElementById('hpSocialsList');
+        if (!box) return;
+        const plats = ['spotify', 'instagram', 'youtube', 'tiktok', 'soundcloud', 'apple', 'discord', 'twitter', 'link'];
+        box.innerHTML = hpSocials.length
+          ? hpSocials.map((s, i) => `
+              <div style="display:grid;grid-template-columns:120px 1fr 1.5fr auto;gap:8px;align-items:center">
+                <select class="input" data-hps-plat="${i}" style="padding:8px 10px;font-size:0.78rem">
+                  ${plats.map(pl => `<option value="${pl}" ${(s.platform || 'link') === pl ? 'selected' : ''}>${pl.toUpperCase()}</option>`).join('')}
+                </select>
+                <input type="text" class="input" data-hps-lbl="${i}" value="${esc(s.label || '')}" placeholder="Label (e.g. Spotify)" style="padding:8px 10px;font-size:0.8rem" />
+                <input type="url" class="input" data-hps-url="${i}" value="${esc(s.url || '')}" placeholder="https://..." style="padding:8px 10px;font-size:0.8rem" />
+                <button type="button" class="btn btn-outline btn-sm" data-hps-del="${i}">×</button>
+              </div>
+            `).join('')
+          : '<div class="mono" style="color:var(--gray-500);font-size:0.68rem">No social links yet. Click "+ ADD SOCIAL".</div>';
+      }
+
+      function renderHpTracks() {
+        const box = document.getElementById('hpTracksList');
+        if (!box) return;
+        box.innerHTML = hpTracks.length
+          ? hpTracks.map((t, i) => `
+              <div class="admin-card" style="padding:10px 12px;margin-bottom:0;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center">
+                <input type="text" class="input" data-hpt-title="${i}" value="${esc(t.title || '')}" placeholder="Track Title" style="padding:7px 10px;font-size:0.8rem" />
+                <input type="text" class="input" data-hpt-artist="${i}" value="${esc(t.artist || '')}" placeholder="Artist (e.g. 4Ksatria, Hancifer)" style="padding:7px 10px;font-size:0.8rem" />
+                <button type="button" class="btn btn-outline btn-sm" data-hpt-del="${i}">×</button>
+                <input type="url" class="input" data-hpt-url="${i}" value="${esc(t.url || '')}" placeholder="Stream / Smart Link URL" style="padding:7px 10px;font-size:0.78rem" />
+                <input type="text" class="input" data-hpt-tag="${i}" value="${esc(t.tag || '')}" placeholder="Tag (e.g. 4KSATRIA / SINGLE)" style="padding:7px 10px;font-size:0.78rem" />
+                <input type="text" class="input" data-hpt-cover="${i}" value="${esc(t.cover || '')}" placeholder="Cover URL" style="padding:7px 10px;font-size:0.74rem;grid-column:1 / -1" />
+              </div>
+            `).join('')
+          : '<div class="mono" style="color:var(--gray-500);font-size:0.68rem">No featured tracks yet.</div>';
+      }
+
+      function renderHpCollabs() {
+        const box = document.getElementById('hpCollabsList');
+        if (!box) return;
+        box.innerHTML = hpCollabs.length
+          ? hpCollabs.map((c, i) => `
+              <div style="display:grid;grid-template-columns:1fr 1fr 1.2fr auto;gap:8px;align-items:center">
+                <input type="text" class="input" data-hpc-name="${i}" value="${esc(c.name || '')}" placeholder="Name (e.g. 4Ksatria)" style="padding:8px 10px;font-size:0.8rem" />
+                <input type="text" class="input" data-hpc-role="${i}" value="${esc(c.role || '')}" placeholder="Role / Crew" style="padding:8px 10px;font-size:0.8rem" />
+                <input type="url" class="input" data-hpc-url="${i}" value="${esc(c.url || '')}" placeholder="Link URL (optional)" style="padding:8px 10px;font-size:0.8rem" />
+                <button type="button" class="btn btn-outline btn-sm" data-hpc-del="${i}">×</button>
+              </div>
+            `).join('')
+          : '<div class="mono" style="color:var(--gray-500);font-size:0.68rem">No collaborators added yet.</div>';
+      }
+
+      function syncHpLiveButtons() {
+        const openBtn = document.getElementById('hubProfOpenBtn');
+        const copyBtn = document.getElementById('hubProfCopyBtn');
+        if (!openBtn || !copyBtn) return;
+        if (hpCurrentSlug) {
+          openBtn.href = `/${hpCurrentSlug}`;
+          openBtn.style.display = 'inline-flex';
+          copyBtn.style.display = 'inline-flex';
+        } else {
+          openBtn.style.display = 'none';
+          copyBtn.style.display = 'none';
+        }
+      }
+
+      async function loadMyProfile() {
+        try {
+          const d = await api('/api/my-profile');
+          hpCatalog = d.catalogReleases || [];
+          const pick = document.getElementById('hpCatalogPick');
+          if (pick) {
+            pick.innerHTML = '<option value="">+ Add from label releases...</option>' +
+              hpCatalog.map(r => `<option value="${esc(r.id)}">${esc(r.artist)} — ${esc(r.title)}</option>`).join('');
+          }
+          const p = d.profile;
+          if (p) {
+            hpCurrentSlug = p.slug || '';
+            document.getElementById('hpSlug').value = p.slug || '';
+            document.getElementById('hpName').value = p.displayName || '';
+            document.getElementById('hpHandle').value = p.handle || '';
+            document.getElementById('hpRole').value = p.role || '';
+            document.getElementById('hpBio').value = p.bio || '';
+            document.getElementById('hpAvatarUrl').value = p.avatar || '';
+            document.getElementById('hpBannerUrl').value = p.banner || '';
+            hpSocials = Array.isArray(p.socials) ? p.socials.map(x => ({ ...x })) : [];
+            hpTracks = Array.isArray(p.tracks) ? p.tracks.map(x => ({ ...x })) : [];
+            hpCollabs = Array.isArray(p.collaborators) ? p.collaborators.map(x => ({ ...x })) : [];
+          } else {
+            hpSocials = [];
+            hpTracks = [];
+            hpCollabs = [];
+          }
+          renderHpSocials();
+          renderHpTracks();
+          renderHpCollabs();
+          syncHpLiveButtons();
+        } catch {}
+      }
+
+      document.getElementById('hpAddSocialBtn').addEventListener('click', () => {
+        hpSocials.push({ platform: 'spotify', label: 'Spotify', url: '' });
+        renderHpSocials();
+      });
+      document.getElementById('hpSocialsList').addEventListener('input', e => {
+        const t = e.target;
+        if (t.dataset.hpsPlat !== undefined) hpSocials[t.dataset.hpsPlat].platform = t.value;
+        if (t.dataset.hpsLbl !== undefined) hpSocials[t.dataset.hpsLbl].label = t.value;
+        if (t.dataset.hpsUrl !== undefined) hpSocials[t.dataset.hpsUrl].url = t.value;
+      });
+      document.getElementById('hpSocialsList').addEventListener('change', e => {
+        if (e.target.dataset.hpsPlat !== undefined) hpSocials[e.target.dataset.hpsPlat].platform = e.target.value;
+      });
+      document.getElementById('hpSocialsList').addEventListener('click', e => {
+        const del = e.target.closest('[data-hps-del]');
+        if (!del) return;
+        hpSocials.splice(Number(del.dataset.hpsDel), 1);
+        renderHpSocials();
+      });
+
+      document.getElementById('hpAddTrackBtn').addEventListener('click', () => {
+        hpTracks.push({ title: '', artist: '', cover: '', url: '', tag: '' });
+        renderHpTracks();
+      });
+      document.getElementById('hpCatalogPick').addEventListener('change', e => {
+        const rel = hpCatalog.find(r => r.id === e.target.value);
+        if (!rel) return;
+        hpTracks.push({ title: rel.title, artist: rel.artist, cover: rel.cover || '', url: rel.url || '', tag: rel.type || 'RELEASE' });
+        e.target.value = '';
+        renderHpTracks();
+      });
+      document.getElementById('hpTracksList').addEventListener('input', e => {
+        const t = e.target;
+        if (t.dataset.hptTitle !== undefined) hpTracks[t.dataset.hptTitle].title = t.value;
+        if (t.dataset.hptArtist !== undefined) hpTracks[t.dataset.hptArtist].artist = t.value;
+        if (t.dataset.hptUrl !== undefined) hpTracks[t.dataset.hptUrl].url = t.value;
+        if (t.dataset.hptTag !== undefined) hpTracks[t.dataset.hptTag].tag = t.value;
+        if (t.dataset.hptCover !== undefined) hpTracks[t.dataset.hptCover].cover = t.value;
+      });
+      document.getElementById('hpTracksList').addEventListener('click', e => {
+        const del = e.target.closest('[data-hpt-del]');
+        if (!del) return;
+        hpTracks.splice(Number(del.dataset.hptDel), 1);
+        renderHpTracks();
+      });
+
+      document.getElementById('hpAddCollabBtn').addEventListener('click', () => {
+        hpCollabs.push({ name: '', role: '', url: '' });
+        renderHpCollabs();
+      });
+      document.getElementById('hpCollabsList').addEventListener('input', e => {
+        const t = e.target;
+        if (t.dataset.hpcName !== undefined) hpCollabs[t.dataset.hpcName].name = t.value;
+        if (t.dataset.hpcRole !== undefined) hpCollabs[t.dataset.hpcRole].role = t.value;
+        if (t.dataset.hpcUrl !== undefined) hpCollabs[t.dataset.hpcUrl].url = t.value;
+      });
+      document.getElementById('hpCollabsList').addEventListener('click', e => {
+        const del = e.target.closest('[data-hpc-del]');
+        if (!del) return;
+        hpCollabs.splice(Number(del.dataset.hpcDel), 1);
+        renderHpCollabs();
+      });
+
+      document.getElementById('hubProfCopyBtn').addEventListener('click', async () => {
+        if (!hpCurrentSlug) return;
+        const url = `${window.location.origin}/${hpCurrentSlug}`;
+        try { await navigator.clipboard.writeText(url); } catch {}
+        const b = document.getElementById('hubProfCopyBtn');
+        b.textContent = '✓ COPIED';
+        setTimeout(() => { b.textContent = 'COPY LINK'; }, 1800);
+      });
+
+      document.getElementById('hubProfForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const al = document.getElementById('hubProfAlert');
+        const btn = document.getElementById('hpSaveBtn');
+        btn.disabled = true;
+        try {
+          const fd = new FormData(e.target);
+          fd.set('socials', JSON.stringify(hpSocials));
+          fd.set('tracks', JSON.stringify(hpTracks));
+          fd.set('collaborators', JSON.stringify(hpCollabs));
+          const r = await fetch('/api/my-profile', { method: 'POST', credentials: 'same-origin', body: fd });
+          const data = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(data.error || 'Failed to save profile page.');
+          hpCurrentSlug = data.profile.slug;
+          document.getElementById('hpAvatarUrl').value = data.profile.avatar || '';
+          document.getElementById('hpBannerUrl').value = data.profile.banner || '';
+          syncHpLiveButtons();
+          al.className = 'alert-box show success';
+          al.innerHTML = `✓ Profile page saved! Live at <a href="/${esc(hpCurrentSlug)}" target="_blank" style="text-decoration:underline;color:var(--white)">${esc(window.location.origin)}/${esc(hpCurrentSlug)} ↗</a>`;
+        } catch (err) {
+          al.className = 'alert-box show error';
+          al.textContent = err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
       loadHub();
       loadHubSubmissions();
+      loadMyProfile();
+      if (new URLSearchParams(window.location.search).get('tab') === 'profile') {
+        const pb = document.querySelector('#hubTabs [data-htab="profile"]');
+        if (pb) pb.click();
+      }
     })();
   </script>
 </body>

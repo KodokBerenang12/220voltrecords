@@ -1122,6 +1122,7 @@
             <button type="button" class="filter-chip" data-atab="submissions" data-i18n="adm_tab_subs">INBOX SUBMIT MUSIC</button>
             <button type="button" class="filter-chip" data-atab="cms-releases" data-i18n="adm_tab_rel">EDIT TAB RELEASES</button>
             <button type="button" class="filter-chip" data-atab="cms-artists" data-i18n="adm_tab_art">EDIT TAB ARTISTS</button>
+            <button type="button" class="filter-chip" data-atab="cms-profiles">PROFILE PAGES</button>
             <button type="button" class="filter-chip" data-atab="cms-about" data-i18n="adm_tab_about">EDIT TAB ABOUT</button>
             <button type="button" class="filter-chip" data-atab="cms-appearance" data-i18n="adm_tab_app">EDIT HOME, MV &amp; BANNER</button>
             <button type="button" class="filter-chip" data-atab="users" data-i18n="adm_tab_users">AKUN ARTIST &amp; ADMIN</button>
@@ -1426,6 +1427,95 @@
           </div>
 
           <!-- 5. CMS: KELOLA TAB ABOUT -->
+          <!-- 4b. PROFILE PAGES (LINK-IN-BIO /:slug) -->
+          <div class="subview-panel" id="atab-cms-profiles">
+            <div class="split-layout">
+              <div class="form-card">
+                <div class="section-eyebrow">PUBLIC LINK-IN-BIO • /:SLUG</div>
+                <div class="form-card-title" id="cmsProfHeading">CREATE / EDIT PROFILE PAGE</div>
+                <div id="cmsProfAlert" class="alert-box"></div>
+                <form id="cmsProfForm">
+                  <input type="hidden" name="id" id="cmsProfId" />
+                  <div class="field-grid">
+                    <div class="field">
+                      <label>URL SLUG <span class="req">*</span></label>
+                      <input type="text" class="input" name="slug" id="cmsProfSlug" placeholder="hancifer" required />
+                    </div>
+                    <div class="field">
+                      <label>DISPLAY NAME <span class="req">*</span></label>
+                      <input type="text" class="input" name="displayName" id="cmsProfName" placeholder="Hancifer" required />
+                    </div>
+                  </div>
+                  <div class="field-grid">
+                    <div class="field">
+                      <label>HANDLE</label>
+                      <input type="text" class="input" name="handle" id="cmsProfHandle" placeholder="@hancifermusic" />
+                    </div>
+                    <div class="field">
+                      <label>DIVISION</label>
+                      <select class="select" name="division" id="cmsProfDivision">
+                        <option value="Two-Twenty Volt Records">Two-Twenty Volt Records</option>
+                        <option value="Haze Division">Haze Division</option>
+                        <option value="Juvenile Dragonian">Juvenile Dragonian</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="field-grid">
+                    <div class="field">
+                      <label>ROLE / SUBTITLE</label>
+                      <input type="text" class="input" name="role" id="cmsProfRole" placeholder="Rapper / Producer" />
+                    </div>
+                    <div class="field">
+                      <label>LINKED OWNER ACCOUNT</label>
+                      <select class="select" name="ownerUserId" id="cmsProfOwner">
+                        <option value="">(Auto / Unassigned)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>BIO</label>
+                    <textarea class="textarea" name="bio" id="cmsProfBio" style="min-height:74px" placeholder="Bio shown on page and Discord/WhatsApp preview..."></textarea>
+                  </div>
+                  <div class="field-grid">
+                    <div class="field">
+                      <label>AVATAR (UPLOAD / URL)</label>
+                      <input type="file" class="input" name="avatar" accept=".jpg,.jpeg,.png,.webp" style="margin-bottom:6px" />
+                      <input type="url" class="input" name="avatarUrl" id="cmsProfAvatarUrl" placeholder="https://... or /catalog-media/..." />
+                    </div>
+                    <div class="field">
+                      <label>BANNER (OPTIONAL)</label>
+                      <input type="file" class="input" name="banner" accept=".jpg,.jpeg,.png,.webp" style="margin-bottom:6px" />
+                      <input type="url" class="input" name="bannerUrl" id="cmsProfBannerUrl" placeholder="https://..." />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>SOCIALS (JSON OR USE ARTIST HUB FOR VISUAL EDITOR)</label>
+                    <textarea class="textarea mono" name="socials" id="cmsProfSocials" style="min-height:84px;font-size:0.72rem" placeholder='[{"platform":"spotify","label":"Spotify","url":"https://..."}]'></textarea>
+                  </div>
+                  <div class="field">
+                    <label>FEATURED TRACKS (JSON)</label>
+                    <textarea class="textarea mono" name="tracks" id="cmsProfTracks" style="min-height:94px;font-size:0.72rem" placeholder='[{"title":"Calling Kamu","artist":"4Ksatria, loch!","cover":"...","url":"...","tag":"4KSATRIA"}]'></textarea>
+                  </div>
+                  <div class="field">
+                    <label>CREW &amp; COLLABORATORS (JSON)</label>
+                    <textarea class="textarea mono" name="collaborators" id="cmsProfCollabs" style="min-height:66px;font-size:0.72rem" placeholder='[{"name":"4Ksatria","role":"Collective / Crew","url":"..."}]'></textarea>
+                  </div>
+                  <div style="display:flex;gap:10px;flex-wrap:wrap">
+                    <button type="submit" class="btn-53" id="cmsProfSaveBtn" style="flex:1">
+                      <div class="btn-53-original">SAVE PROFILE PAGE</div>
+                      <div class="btn-53-letters" aria-hidden="true"></div>
+                    </button>
+                    <button type="button" class="btn btn-outline btn-sm" id="cmsProfResetBtn">RESET</button>
+                  </div>
+                </form>
+              </div>
+              <div>
+                <div class="mono" style="color:var(--white);margin-bottom:12px">ACTIVE PROFILE PAGES</div>
+                <div id="cmsProfilesList" style="display:flex;flex-direction:column;gap:12px"></div>
+              </div>
+            </div>
+          </div>
+
           <div class="subview-panel" id="atab-cms-about">
             <div class="form-card" style="max-width:920px">
               <div class="mono" style="color:var(--gray-400);margin-bottom:6px">WEBSITE CMS • ABOUT &amp; SOCIAL LINKS</div>
@@ -1916,6 +2006,6 @@
   </div>
 
   <script src="/js/motion.js?v=15"></script>
-  <script src="/js/app.js?v=141"></script>
+  <script src="/js/app.js?v=142"></script>
 </body>
 </html>

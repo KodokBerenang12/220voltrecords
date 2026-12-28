@@ -1737,6 +1737,14 @@
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             ${a.audioUrl ? `<button type="button" class="btn btn-primary btn-sm" data-play-artist="${esc(a.id)}" onclick="document.getElementById('infoModal').classList.remove('open')">▶ PLAY ARTIST AUDIO</button>` : (rel ? `<button type="button" class="btn btn-primary btn-sm" data-play-release="${esc(rel.id)}" onclick="document.getElementById('infoModal').classList.remove('open')">▶ PLAY LATEST RELEASE</button>` : '')}
             ${a.spotify ? `<a href="${esc(a.spotify)}" target="_blank" rel="noreferrer" class="btn btn-outline btn-sm">SPOTIFY PROFILE ↗</a>` : ''}
+            ${(() => {
+              const mp = (window.__PROFILE_LINKS__ || []).find(p =>
+                (p.artistId && p.artistId === a.id) ||
+                (p.displayName && p.displayName.toLowerCase() === String(a.name || '').toLowerCase()) ||
+                (p.slug && p.slug === String(a.name || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-'))
+              );
+              return mp ? `<a href="/${esc(mp.slug)}" class="btn btn-outline btn-sm">PROFILE /${esc(mp.slug).toUpperCase()} ↗</a>` : '';
+            })()}
           </div>
         </div>
       </div>
@@ -3384,7 +3392,7 @@
   // ==================================================================
   // LABEL ADMIN CONSOLE (INBOX DEMO, SUBMIT MUSIC, CMS RELEASES/ARTISTS/ABOUT & USERS)
   // ==================================================================
-  const ADMIN_SUB_ORDER = ['demos', 'submissions', 'cms-releases', 'cms-artists', 'cms-about', 'cms-appearance', 'users'];
+  const ADMIN_SUB_ORDER = ['demos', 'submissions', 'cms-releases', 'cms-artists', 'cms-profiles', 'cms-about', 'cms-appearance', 'users'];
   let activeAdminSub = 'demos';
 
   document.getElementById('adminSubTabs').addEventListener('click', e => {
@@ -4575,7 +4583,7 @@
       if (kpi) kpi.style.display = isDivMgr ? 'none' : '';
     });
 
-    const allowedForDivMgr = ['cms-artists', 'users'];
+    const allowedForDivMgr = ['cms-artists', 'cms-profiles', 'users'];
     const subTabs = document.querySelectorAll('#adminSubTabs [data-atab]');
     let activeAllowed = false;
     subTabs.forEach(btn => {
@@ -4619,6 +4627,7 @@
       await Promise.all([
         loadAdminStats(),
         loadAdminUsers(),
+        loadAdminProfiles(),
       ]).catch(() => {});
       return;
     }
@@ -4627,7 +4636,129 @@
       loadAdminDemos(),
       loadAdminSubmissions(),
       loadAdminUsers(),
+      loadAdminProfiles(),
     ]).catch(() => {});
+  }
+
+  let ADMIN_PROFILES = [];
+  function resetCmsProfForm() {
+    const f = document.getElementById('cmsProfForm');
+    if (!f) return;
+    f.reset();
+    document.getElementById('cmsProfId').value = '';
+    document.getElementById('cmsProfHeading').textContent = 'CREATE / EDIT PROFILE PAGE';
+    document.getElementById('cmsProfAlert').className = 'alert-box';
+    const divSel = document.getElementById('cmsProfDivision');
+    if (divSel && currentUser && currentUser.role === 'division_manager') {
+      divSel.value = currentUser.division || 'Two-Twenty Volt Records';
+      divSel.disabled = true;
+      if (divSel._syncCombo) divSel._syncCombo();
+    } else if (divSel) {
+      divSel.disabled = false;
+      if (divSel._syncCombo) divSel._syncCombo();
+    }
+  }
+  const cmsProfResetBtn = document.getElementById('cmsProfResetBtn');
+  if (cmsProfResetBtn) cmsProfResetBtn.addEventListener('click', resetCmsProfForm);
+
+  async function loadAdminProfiles() {
+    const box = document.getElementById('cmsProfilesList');
+    if (!box) return;
+    try {
+      const d = await apiJson('/api/admin/profiles');
+      ADMIN_PROFILES = d.profiles || [];
+      window.__PROFILE_LINKS__ = ADMIN_PROFILES.map(p => ({ id: p.id, slug: p.slug, artistId: p.artistId || '', displayName: p.displayName }));
+      // Populate owner dropdown from users list if available
+      const ownerSel = document.getElementById('cmsProfOwner');
+      if (ownerSel && ownerSel.options.length <= 1) {
+        apiJson('/api/admin/users').then(ud => {
+          const users = ud.users || [];
+          ownerSel.innerHTML = '<option value="">(Auto / Unassigned)</option>' +
+            users.map(u => `<option value="${esc(u.id)}">${esc(u.name)} (${esc(u.email || u.username)})</option>`).join('');
+          if (ownerSel._syncCombo) ownerSel._syncCombo();
+        }).catch(() => {});
+      }
+      box.innerHTML = ADMIN_PROFILES.length
+        ? ADMIN_PROFILES.map(p => `
+            <div class="admin-card" style="display:grid;grid-template-columns:58px 1fr auto;gap:14px;align-items:center">
+              <img src="${esc(p.avatar || '/assets/logo-white.png')}" alt="${esc(p.displayName)}" style="width:58px;height:58px;border-radius:12px;object-fit:cover;border:1px solid var(--line)" />
+              <div style="min-width:0">
+                <div class="mono" style="color:var(--gray-400);font-size:0.64rem">/${esc(p.slug)} • ${esc(p.division || 'Two-Twenty Volt Records')}</div>
+                <div style="font-family:var(--font-display);font-size:1.45rem;line-height:1.05">${esc(p.displayName)}</div>
+                <div class="mono" style="color:var(--gray-500);font-size:0.62rem">${(p.socials || []).length} socials • ${(p.tracks || []).length} tracks</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <a href="/${esc(p.slug)}" target="_blank" rel="noreferrer" class="btn btn-outline btn-sm">VIEW ↗</a>
+                <button type="button" class="btn btn-outline btn-sm" data-prof-edit="${esc(p.id)}">EDIT</button>
+                <button type="button" class="btn btn-outline btn-sm" data-prof-del="${esc(p.id)}">HAPUS</button>
+              </div>
+            </div>
+          `).join('')
+        : '<div class="admin-card mono" style="color:var(--gray-400)">NO PROFILE PAGES YET.</div>';
+    } catch {
+      box.innerHTML = '<div class="admin-card mono" style="color:var(--gray-400)">FAILED TO LOAD PROFILE PAGES.</div>';
+    }
+  }
+
+  const cmsProfilesList = document.getElementById('cmsProfilesList');
+  if (cmsProfilesList) {
+    cmsProfilesList.addEventListener('click', async e => {
+      const editBtn = e.target.closest('[data-prof-edit]');
+      if (editBtn) {
+        const p = ADMIN_PROFILES.find(x => x.id === editBtn.dataset.profEdit);
+        if (!p) return;
+        document.getElementById('cmsProfId').value = p.id;
+        document.getElementById('cmsProfSlug').value = p.slug || '';
+        document.getElementById('cmsProfName').value = p.displayName || '';
+        document.getElementById('cmsProfHandle').value = p.handle || '';
+        document.getElementById('cmsProfRole').value = p.role || '';
+        document.getElementById('cmsProfBio').value = p.bio || '';
+        document.getElementById('cmsProfAvatarUrl').value = p.avatar || '';
+        document.getElementById('cmsProfBannerUrl').value = p.banner || '';
+        document.getElementById('cmsProfSocials').value = JSON.stringify(p.socials || [], null, 2);
+        document.getElementById('cmsProfTracks').value = JSON.stringify(p.tracks || [], null, 2);
+        document.getElementById('cmsProfCollabs').value = JSON.stringify(p.collaborators || [], null, 2);
+        const divSel = document.getElementById('cmsProfDivision');
+        if (divSel) { divSel.value = p.division || 'Two-Twenty Volt Records'; if (divSel._syncCombo) divSel._syncCombo(); }
+        const ownerSel = document.getElementById('cmsProfOwner');
+        if (ownerSel) { ownerSel.value = p.ownerUserId || ''; if (ownerSel._syncCombo) ownerSel._syncCombo(); }
+        document.getElementById('cmsProfHeading').textContent = `EDIT: /${p.slug}`;
+        document.getElementById('cmsProfForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+      const delBtn = e.target.closest('[data-prof-del]');
+      if (delBtn) {
+        if (!confirm('Delete this profile page?')) return;
+        try {
+          await apiJson('/api/admin/profiles/delete', { id: delBtn.dataset.profDel });
+          await loadAdminProfiles();
+        } catch (err) { alert(err.message); }
+      }
+    });
+  }
+
+  const cmsProfForm = document.getElementById('cmsProfForm');
+  if (cmsProfForm) {
+    cmsProfForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const al = document.getElementById('cmsProfAlert');
+      const btn = document.getElementById('cmsProfSaveBtn');
+      btn.disabled = true;
+      try {
+        const fd = new FormData(e.target);
+        if (currentUser && currentUser.role === 'division_manager') {
+          fd.set('division', currentUser.division || 'Two-Twenty Volt Records');
+        }
+        const res = await uploadFormWithProgress('/api/admin/profiles', fd);
+        resetCmsProfForm();
+        await loadAdminProfiles();
+        showAlert(al, 'success', `✓ Saved! Live at <a href="/${esc(res.profile.slug)}" target="_blank" style="text-decoration:underline;color:var(--white)">/${esc(res.profile.slug)} ↗</a>`);
+      } catch (err) {
+        showAlert(al, 'error', esc(err.message));
+      } finally {
+        btn.disabled = false;
+      }
+    });
   }
 
   async function loadMyCatalog() {
@@ -4707,7 +4838,11 @@
   applyLang();
   renderCatalogs();
 
-  Promise.all([loadSiteData(), checkSession()]).then(() => {
+  Promise.all([
+    loadSiteData(),
+    checkSession(),
+    fetch('/api/profiles').then(r => r.json()).then(d => { window.__PROFILE_LINKS__ = d.profiles || []; }).catch(() => {}),
+  ]).then(() => {
     const params = new URLSearchParams(window.location.search);
     if (window.location.pathname.toLowerCase() === '/releaseform' || params.get('standalone') === '1') {
       document.documentElement.classList.add('standalone-mode');
