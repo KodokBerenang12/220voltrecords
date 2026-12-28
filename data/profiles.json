@@ -1,0 +1,46 @@
+[
+  {
+    "id": "prof_hancifer",
+    "bio": "Hancifer on Spotify (Spotify Artist Profile).",
+    "role": "Artist / Producer",
+    "slug": "hancifer",
+    "avatar": "/catalog-media/gdrive-img:12Z3TaD0ZSvuORwLgk0HFLUWUpYXL9nzx",
+    "banner": "",
+    "handle": "@hancifermusic",
+    "tracks": [],
+    "socials": [
+      {
+        "url": "https://open.spotify.com/artist/16X5a0OJ5bLBtAuZ645scJ?si=2Ic2TQydQbKIGGYRBaEEdw",
+        "label": "Spotify",
+        "platform": "spotify"
+      },
+      {
+        "url": "https://instagram.com/hancifermusic",
+        "label": "Instagram",
+        "platform": "instagram"
+      },
+      {
+        "url": "https://youtube.com",
+        "label": "YouTube",
+        "platform": "youtube"
+      },
+      {
+        "url": "https://tiktok.com",
+        "label": "TikTok",
+        "platform": "tiktok"
+      }
+    ],
+    "artistId": "art_d28c6df4cad0dc18",
+    "division": "Two-Twenty Volt Records",
+    "updatedAt": "2026-12-28T03:12:07.891Z",
+    "displayName": "Hancifer",
+    "ownerUserId": "",
+    "collaborators": [
+      {
+        "url": "",
+        "name": "4Ksatria",
+        "role": "Collective / Crew"
+      }
+    ]
+  }
+]

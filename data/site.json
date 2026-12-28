@@ -1,1 +1,330 @@
-﻿{"releases":[{"id":"rel_a6e7936a4493","cat":"TTVR-003","type":"SINGLE","division":"Two-Twenty Volt Records","artistId":"","artist":"4Ksatria, loch!","title":"Calling Kamu","date":"2026","featured":false,"producerCredit":"Two-Twenty Volt Records • Official Release","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/9e/fb/04/9efb047a-8a99-34bb-d193-4adebb043170/885288733211.jpg/1000x1000bb.jpg","audioUrl":"https://cdn.freesound.org/previews/612/612610_5674468-lq.mp3","tracks":[],"bpm":124,"rootHz":55,"desc":"Stream Calling Kamu on Spotify, Apple Music, YouTube Music, and all platforms.","spotify":"https://open.spotify.com/track/6yUQn86oniNg45CsWVJvoa","appleMusic":"https://music.apple.com/us/album/calling-kamu/6819531859?i=6819531860","youtube":"https://music.youtube.com/watch?v=X26zjOMAHh4","downloadUrl":"","smartLinkUrl":"https://220link.my.id/callingkamu"},{"id":"rel_feabea073323","cat":"TTVR-005","type":"ALBUM","division":"Two-Twenty Volt Records","artistId":"","artist":"sunda perjaka","title":"Caang","date":"2026","featured":true,"producerCredit":"Two-Twenty Volt Records • Official Release","cover":"https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273f1322010d3e7aba1d38bd704","audioUrl":"/catalog-media/audio_rel_feabea073323_1796416164784.mp3","tracks":[],"bpm":128,"rootHz":55,"desc":"Stream Caang on Spotify, Apple Music, YouTube Music, and all platforms.","spotify":"https://open.spotify.com","appleMusic":"https://music.apple.com","youtube":"https://music.youtube.com","downloadUrl":"","smartLinkUrl":"https://220link.my.id/caang"},{"id":"rel1","cat":"TTVR-001","type":"SINGLE","division":"Two-Twenty Volt Records","artistId":"art1","artist":"Hancifer","title":"BLM ADA","date":"2026","featured":false,"producerCredit":"Prod. Hancifer","cover":"/catalog-media/cover_rel1_1796400303386.webp","audioUrl":"","bpm":142,"rootHz":55,"desc":"Anthem Hip-Hop dan Trap berenergi tinggi dengan bassline 808 agresif serta rima tajam tentang ambisi skena bawah tanah.","spotify":"https://open.spotify.com","appleMusic":"https://music.apple.com","youtube":"https://music.youtube.com","downloadUrl":""}],"artists":[{"id":"art1","name":"Hancifer","division":"Two-Twenty Volt Records","role":"Rapper / Songwriter","photo":"/catalog-media/artist_art1_1796400359264.webp","ig":"@hancifermusic","spotify":"https://open.spotify.com","audioUrl":"","bio":"yeaing","tracks":["ga ada"]}],"about":{"eyebrow":"LABEL PROFILE","title":"ABOUT TWO-TWENTY VOLT RECORDS","lead":"Two-Twenty Volt Records adalah label rekaman independen dengan standar eksekusi major label yang didirikan untuk menyalurkan energi mentah musik Hip-Hop, R\u0026B, Electronic, dan Urban ke pasar global.","para1":"Bersama divisi kreatif dan eksperimental kami, Haze Division, Two-Twenty Volt Records menangani pengembangan karakter artist (A\u0026R), produksi eksekutif, distribusi DSP global (Spotify, Apple Music, YouTube Music, TikTok), hingga manajemen hak cipta dan publishing secara transparan.","para2":"Kami percaya bahwa musik terbaik lahir dari kebebasan kreatif yang didukung infrastruktur rilis yang presisi. Setiap katalog yang keluar di bawah bendera Two-Twenty Volt Records maupun Haze Division dikurasi ketat untuk meninggalkan jejak jangka panjang.","stats":[{"num":"150+","label":"GLOBAL DSP PLATFORMS"},{"num":"02","label":"OFFICIAL LABEL DIVISIONS"},{"num":"24/7","label":"A\u0026R DEMO CURATION"},{"num":"100%","label":"ARTIST-FIRST TRANSPARENCY"}],"hqTitle":"HEADQUARTERS \u0026 BUSINESS INQUIRIES","hqDesc":"Booking, Brand Partnership, Sync Licensing \u0026 Press Media:","hqContact":"CONTACT@TWOTWENTYVOLTRECORDS.COM â€¢ @TWOTWENTYVOLTRECORDS","instagram":"https://instagram.com","youtube":"https://youtube.com","spotify":"https://open.spotify.com","tiktok":"https://tiktok.com"},"hero":{"image":"/catalog-media/hero_slide_1796432040287_0.jpg","images":["/catalog-media/hero_slide_1796432040287_0.jpg","/catalog-media/hero_slide_1796432040290_1.jpg","/catalog-media/hero_slide_1796432040292_2.jpg"]},"musicVideo":{"enabled":true,"eyebrow":"OFFICIAL MUSIC VIDEO","title":"Calling Kamu","artist":"4Ksatria, loch!","youtubeUrl":"https://youtu.be/X26zjOMAHh4?si=YZi3JEEyGVhkW9VV"},"ticker":{"pngUrl":"/catalog-media/spotlight_1796413741011.png","items":["Two-Twenty Volt Records","VALEN KONTOL","Haze Division","GLOBAL DSP DISTRIBUTION  150+ PLATFORMS WORLDWIDE",""],"slides":[{"text":"Two-Twenty Volt Records","pngUrl":""},{"text":"VALEN KONTOL","pngUrl":""},{"text":"Haze Division","pngUrl":""},{"text":"GLOBAL DSP DISTRIBUTION  150+ PLATFORMS WORLDWIDE","pngUrl":""},{"text":"","pngUrl":"/catalog-media/slide_1796414512432_4.png"}]},"contact":{"email":"220voltrecords@gmail.com","subtitle":"For A\u0026R, Booking, Brand Partnerships, Sync Licensing \u0026 Press Inquiries"},"musicVideos":[{"id":"mv_1796413949696","title":"Tenxi, Fury+ - NO DEBAT (but mix/master by me)","artist":"Hancifer","youtubeUrl":"https://www.youtube.com/watch?v=SxYGEKXQIsY"},{"id":"mv_1796429167410","title":"KONTOL (Official Music Video)","artist":"Valen","youtubeUrl":"https://www.youtube.com/watch?v=dQw4w9WgXcQ"}]}
+{
+  "hero": {
+    "image": "/catalog-media/gdrive-img:1HzSxD49MM4Co86xuy-GukWwavXAUAbnO",
+    "images": [
+      "/catalog-media/gdrive-img:1HzSxD49MM4Co86xuy-GukWwavXAUAbnO",
+      "/catalog-media/gdrive-img:1LLDv8ac1CRw0fActKwWaFz5itVUiwwqi",
+      "/catalog-media/gdrive-img:1URqfPs15VNGC6njjVrWgBE-kiQDqF9h6"
+    ]
+  },
+  "about": {
+    "lead": "Two-Twenty Volt Records adalah label rekaman independen dengan standar eksekusi major label yang didirikan untuk menyalurkan energi mentah musik Hip-Hop, R&B, Electronic, dan Urban ke pasar global.",
+    "para1": "Bersama divisi kreatif dan eksperimental kami, Haze Division, Two-Twenty Volt Records menangani pengembangan karakter artist (A&R), produksi eksekutif, distribusi DSP global (Spotify, Apple Music, YouTube Music, TikTok), hingga manajemen hak cipta dan publishing secara transparan.",
+    "para2": "Kami percaya bahwa musik terbaik lahir dari kebebasan kreatif yang didukung infrastruktur rilis yang presisi. Setiap katalog yang keluar di bawah bendera Two-Twenty Volt Records maupun Haze Division dikurasi ketat untuk meninggalkan jejak jangka panjang.",
+    "stats": [
+      {
+        "num": "150+",
+        "label": "GLOBAL DSP PLATFORMS"
+      },
+      {
+        "num": "02",
+        "label": "OFFICIAL LABEL DIVISIONS"
+      },
+      {
+        "num": "24/7",
+        "label": "A&R DEMO CURATION"
+      },
+      {
+        "num": "100%",
+        "label": "ARTIST-FIRST TRANSPARENCY"
+      }
+    ],
+    "title": "ABOUT TWO-TWENTY VOLT RECORDS",
+    "hqDesc": "Booking, Brand Partnership, Sync Licensing & Press Media:",
+    "tiktok": "https://tiktok.com",
+    "eyebrow": "LABEL PROFILE",
+    "hqTitle": "HEADQUARTERS & BUSINESS INQUIRIES",
+    "spotify": "https://open.spotify.com",
+    "youtube": "https://www.youtube.com/@220VoltRecords",
+    "hqContact": "220voltrecords@gmail.com",
+    "instagram": "https://instagram.com/220voltrecords"
+  },
+  "ticker": {
+    "items": [
+      "TWO-TWENTY VOLT RECORDS",
+      "",
+      "Record Label",
+      "Collective"
+    ],
+    "pngUrl": "",
+    "slides": [
+      {
+        "text": "TWO-TWENTY VOLT RECORDS",
+        "pngUrl": "",
+        "pngLightUrl": ""
+      },
+      {
+        "text": "",
+        "pngUrl": "/catalog-media/gdrive-img:1DOZ5zRyjb8R7SK_yi5kYnyg85YK8cpV-",
+        "pngLightUrl": "/catalog-media/gdrive-img:1ystBog9tVc1pa9Y8VjSKT-IMAf76rmiY"
+      },
+      {
+        "text": "Record Label",
+        "pngUrl": "",
+        "pngLightUrl": ""
+      },
+      {
+        "text": "Collective",
+        "pngUrl": "",
+        "pngLightUrl": ""
+      }
+    ]
+  },
+  "artists": [
+    {
+      "id": "art_cf57d57017c85ab5",
+      "ig": "@alfredoantolinn",
+      "bio": "Alfredo Antolin on Spotify (Spotify Artist Profile).",
+      "name": "Alfredo Antolin",
+      "role": "Rapper",
+      "photo": "https://image-cdn-ak.spotifycdn.com/image/ab67616100005174b968938ae6dc3aa83a8d1cf8",
+      "tracks": [],
+      "spotify": "https://open.spotify.com/artist/1W1pMvSIJ5CFrHSzgDzgsf?si=sXGnG3eJSK2S7RSF_83gSg",
+      "audioUrl": "",
+      "division": "Two-Twenty Volt Records",
+      "syncSpotify": true
+    },
+    {
+      "id": "art_d28c6df4cad0dc18",
+      "ig": "@hancifermusic",
+      "bio": "Hancifer on Spotify (Spotify Artist Profile).",
+      "name": "Hancifer",
+      "role": "Artist / Producer",
+      "photo": "/catalog-media/gdrive-img:12Z3TaD0ZSvuORwLgk0HFLUWUpYXL9nzx",
+      "tracks": [],
+      "spotify": "https://open.spotify.com/artist/16X5a0OJ5bLBtAuZ645scJ?si=2Ic2TQydQbKIGGYRBaEEdw",
+      "audioUrl": "",
+      "division": "Two-Twenty Volt Records",
+      "syncSpotify": false
+    },
+    {
+      "id": "art_41529486bb63d6ea",
+      "ig": "@valenlmao_",
+      "bio": "valenlmao on Spotify (Spotify Artist Profile).",
+      "name": "valenlmao",
+      "role": "Artist / Producer",
+      "photo": "https://image-cdn-ak.spotifycdn.com/image/ab67616100005174213ff893dd718962450a56bc",
+      "tracks": [],
+      "spotify": "https://open.spotify.com/artist/0oowY63X7mj7aiwhtAFSKx?si=IcmPsL07RSSGQm5MZ6fkXA",
+      "audioUrl": "",
+      "division": "Two-Twenty Volt Records",
+      "syncSpotify": true
+    },
+    {
+      "id": "art_7672b75ed9504bf3",
+      "ig": "@diexcst_",
+      "bio": "Diexcst on Spotify (Spotify Artist Profile).",
+      "name": "Diexcst",
+      "role": "Artist / Producer",
+      "photo": "https://image-cdn-ak.spotifycdn.com/image/ab67616100005174d132d2a8b88c3b5dee51209a",
+      "tracks": [],
+      "spotify": "https://open.spotify.com/artist/0SCPYktBu8AjnAvVhME15J?si=GEPpF9Y_QOuEM06ef1Zpmg",
+      "audioUrl": "",
+      "division": "Two-Twenty Volt Records",
+      "syncSpotify": true
+    },
+    {
+      "id": "art_cbbfc560a44f4728",
+      "ig": "@luminix.wav",
+      "bio": "LuminiX on Spotify (Spotify Artist Profile).",
+      "name": "LuminiX",
+      "role": "Artist / Producer",
+      "photo": "https://image-cdn-ak.spotifycdn.com/image/ab676161000051740528509b78a995e468d9e147",
+      "tracks": [],
+      "spotify": "https://open.spotify.com/artist/6PEHoQlWJRIdvHSwH0tNpD?si=LY3_MOI0TbCsQ7enRtpGjA",
+      "audioUrl": "",
+      "division": "Two-Twenty Volt Records",
+      "syncSpotify": true
+    },
+    {
+      "id": "art_acae00001ae9b1d6",
+      "ig": "@dvn1s",
+      "bio": "D4NI5 on Spotify (Spotify Artist Profile).",
+      "name": "D4NI5",
+      "role": "Producer",
+      "photo": "https://image-cdn-ak.spotifycdn.com/image/ab67616100005174af80a3545b7aeae4dcbbc670",
+      "tracks": [],
+      "spotify": "https://open.spotify.com/artist/5yaXYlvPYdBE8VJ3V6viqc?si=i_JkoA83QS-gY-6q2HHdiw",
+      "audioUrl": "",
+      "division": "Two-Twenty Volt Records",
+      "syncSpotify": true
+    },
+    {
+      "id": "art_f13c866fb4c8a635",
+      "ig": "@undid_2",
+      "bio": "Undid2 on Spotify (Spotify Artist Profile).",
+      "name": "Undid2",
+      "role": "Producer",
+      "photo": "https://image-cdn-ak.spotifycdn.com/image/ab6761610000517473f9f28a6cfdfff85f883843",
+      "tracks": [],
+      "spotify": "https://open.spotify.com/artist/3ZueFR59Eb4IOoJYZGaeFU?si=9vr9TTscTCOJGfRh8TYAIQ",
+      "audioUrl": "",
+      "division": "Two-Twenty Volt Records",
+      "syncSpotify": true
+    }
+  ],
+  "contact": {
+    "email": "220voltrecords@gmail.com",
+    "subtitle": "Label"
+  },
+  "releases": [
+    {
+      "id": "rel_a1d5913a141618ef",
+      "bpm": 124,
+      "cat": "TTVR-003",
+      "date": "2026",
+      "desc": "Pre-save #SWAGFINESHYT by Alfredo Antolin, Vaunters on Spotify, Apple Music, YouTube Music, and all platforms.",
+      "type": "SINGLE",
+      "cover": "https://i.ffmcdn.com/v1/ffm-delivery-1/uZ-Fj4dEwrk1aZJWgKIHByZVs_gK6Nj5/f_auto/link/6b0fbdfc2800001500329ae4/6b0fbdfc3400003a007d8f14_5b2ed6874b36b55453a551652a4cee5b.jpeg.img",
+      "title": "#SWAGFINESHYT",
+      "artist": "Alfredo Antolin, Vaunters",
+      "rootHz": 55,
+      "tracks": [],
+      "spotify": "https://open.spotify.com/album/5M9aqn0FNcDY4D02kQoKKZ",
+      "youtube": "https://music.youtube.com/watch?v=XwzN5kfhotM",
+      "artistId": "",
+      "audioUrl": "https://cdn.freesound.org/previews/612/612610_5674468-lq.mp3",
+      "division": "Two-Twenty Volt Records",
+      "featured": false,
+      "appleMusic": "https://music.apple.com/search?term=Various%20Artists%205063824193193",
+      "downloadUrl": "",
+      "smartLinkUrl": "https://220link.my.id/swagfineshyt",
+      "producerCredit": "Two-Twenty Volt Records • Official Release"
+    },
+    {
+      "id": "rel_c46e835af8fff5be",
+      "bpm": 124,
+      "cat": "TTVR-002",
+      "date": "2026",
+      "desc": "Pre-save Take It (Full Control) by LuminiX on Spotify, Apple Music, YouTube Music, and all platforms.",
+      "type": "SINGLE",
+      "cover": "https://i.ffmcdn.com/v1/ffm-delivery-1/39aJ6cQloD1WOEB577pVN4qhZE2wTFgU/f_auto/link/6b1b28fa2c0000150056daee/6b1b28fa33000042002e5e49_64bc2c3ee1d5933da26c09815c8f849c.jpeg.img",
+      "title": "Take It (Full Control)",
+      "artist": "LuminiX",
+      "rootHz": 55,
+      "tracks": [],
+      "spotify": "https://open.spotify.com/album/5M9aqn0FNcDY4D02kQoKKZ",
+      "youtube": "https://music.youtube.com/search?q=Various%20Artists%205063824197344",
+      "artistId": "",
+      "audioUrl": "https://cdn.freesound.org/previews/612/612610_5674468-lq.mp3",
+      "division": "Two-Twenty Volt Records",
+      "featured": false,
+      "appleMusic": "https://music.apple.com/search?term=Various%20Artists%205063824197344",
+      "downloadUrl": "",
+      "smartLinkUrl": "https://220link.my.id/takeit",
+      "producerCredit": "Two-Twenty Volt Records • Official Release"
+    },
+    {
+      "id": "rel_b1bb1c451f23fa8e",
+      "bpm": 124,
+      "cat": "TTVR-005",
+      "date": "2026",
+      "desc": "Pre-save ur sadness character by Diexcst on Spotify, Apple Music, YouTube Music, and all platforms.",
+      "type": "EP",
+      "cover": "https://i.ffmcdn.com/v1/ffm-delivery-1/cMO-dGSQTndQmyb-dvtFLm6Ol3JXe42i/f_auto/link/6b0966632b00003a00f39254/6b0966633600001500f5129b_e3436b38cb027b68ba8c35c50b3499f1.jpeg.img",
+      "title": "ur sadness character",
+      "artist": "Diexcst",
+      "rootHz": 55,
+      "tracks": [],
+      "spotify": "https://open.spotify.com/album/5M9aqn0FNcDY4D02kQoKKZ",
+      "youtube": "https://music.youtube.com/watch?v=E5NAuRJ3bzw",
+      "artistId": "art_7672b75ed9504bf3",
+      "audioUrl": "https://cdn.freesound.org/previews/612/612610_5674468-lq.mp3",
+      "division": "Two-Twenty Volt Records",
+      "featured": true,
+      "appleMusic": "https://music.apple.com/search?term=Various%20Artists%205063824191816",
+      "downloadUrl": "",
+      "smartLinkUrl": "https://220link.my.id/usc",
+      "producerCredit": "Two-Twenty Volt Records • Official Release"
+    },
+    {
+      "id": "rel_14822b11e7f845df",
+      "bpm": 124,
+      "cat": "TTVR-004",
+      "date": "2026",
+      "desc": "Stream Percaya deh sama aku on Spotify, Apple Music, YouTube Music, and all platforms.",
+      "type": "SINGLE",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/15/68/e3/1568e39b-a89c-3bc7-7cce-0a2174db281c/cover.jpg/1000x1000bb.jpg",
+      "title": "Percaya deh sama aku",
+      "artist": "PleasureCamp",
+      "rootHz": 55,
+      "tracks": [],
+      "spotify": "https://open.spotify.com/album/0b1RLVqOQlichn9leUTkTl",
+      "youtube": "https://music.youtube.com/watch?v=PI0Ntctcp70",
+      "artistId": "",
+      "audioUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d5/ed/5a/d5ed5a1d-97b1-845f-08ba-0aca1eb1eb5a/mzaf_9557228408869878929.plus.aac.p.m4a",
+      "division": "Two-Twenty Volt Records",
+      "featured": false,
+      "appleMusic": "https://music.apple.com/us/album/percaya-deh-sama-aku/6827137322?i=6827137414",
+      "downloadUrl": "",
+      "smartLinkUrl": "https://220link.my.id/pdsa",
+      "producerCredit": "Two-Twenty Volt Records • Official Release"
+    },
+    {
+      "id": "rel4",
+      "bpm": 92,
+      "cat": "TTVR-004",
+      "date": "2026",
+      "desc": "Stream Caang on Spotify, Apple Music, YouTube Music, and all platforms.",
+      "type": "ALBUM",
+      "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273f1322010d3e7aba1d38bd704",
+      "title": "Caang",
+      "artist": "sunda perjaka",
+      "rootHz": 58.27,
+      "tracks": [],
+      "spotify": "https://open.spotify.com/album/4NMFwPCcFP7qlrmsbGT7eW",
+      "youtube": "https://music.youtube.com/watch?v=4AoxgFPpOYY",
+      "artistId": "art4",
+      "audioUrl": "https://cdn.freesound.org/previews/612/612610_5674468-lq.mp3",
+      "division": "Two-Twenty Volt Records",
+      "featured": false,
+      "appleMusic": "https://music.apple.com/search?term=sunda%20perjaka%20Caang",
+      "downloadUrl": "",
+      "smartLinkUrl": "https://220link.my.id/caang",
+      "producerCredit": "Two-Twenty Volt Records • Boom-Bap Single"
+    }
+  ],
+  "musicVideo": {
+    "title": "Insecure (OFFICIAL MUSIC VIDEO)",
+    "artist": "Diexcst feat. Sixgryfth",
+    "enabled": true,
+    "eyebrow": "OFFICIAL MUSIC VIDEO",
+    "youtubeUrl": "https://youtu.be/cH_YlV7LgRk?si=O0a_4JHrJFykb8BP"
+  },
+  "musicVideos": [
+    {
+      "id": "mv_1797477250363",
+      "title": "Musik Kekal (Official Music Video)",
+      "artist": "Erdwwn",
+      "youtubeUrl": "https://youtu.be/Ihhx4N-_0CQ?si=VuTF99XSTGBJ8K9m"
+    },
+    {
+      "id": "mv_1797477294840",
+      "title": "FXCK THE WORLD (Official Music Video)",
+      "artist": "thisismahen",
+      "youtubeUrl": "https://youtu.be/_Iw1mVg31bw?si=SbDswpTOZfBxvc9H"
+    },
+    {
+      "id": "mv_1797477346727",
+      "title": "Can U Feel It?",
+      "artist": "thisismahen ft. Alfredo Antolin",
+      "youtubeUrl": "https://youtu.be/RTx09wNi60k?si=4Dri_6qBgvfkSqr2"
+    }
+  ],
+  "playerTracks": [
+    {
+      "id": "vp_1797428509757",
+      "cover": "",
+      "title": "GA BIASA",
+      "artist": "4Ksatria",
+      "audioUrl": "/catalog-media/gdrive-aud:1fpoQlquFV8ueas_Gj_4Ch4895kBHRg7l"
+    },
+    {
+      "id": "vp_1797428511721",
+      "cover": "",
+      "title": "Jangan Hina Syachrizalku",
+      "artist": "Ganja Aceh",
+      "audioUrl": "/catalog-media/gdrive-aud:1vRyUIVm1VY0mIpC2dTVqCODpQzsr2m-7"
+    }
+  ]
+}

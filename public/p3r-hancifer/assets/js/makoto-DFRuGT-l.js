@@ -1,0 +1,1 @@
+var e=`/p3r-hancifer/assets/images/makoto-DzewCeXZ.webp`;export{e as t};

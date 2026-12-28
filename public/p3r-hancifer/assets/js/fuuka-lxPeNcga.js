@@ -1,0 +1,1 @@
+var e=`/p3r-hancifer/assets/images/fuuka-CaSD3eBT.webp`;export{e as t};

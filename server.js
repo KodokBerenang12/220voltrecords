@@ -331,7 +331,8 @@ const MIME = {
   '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
   '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.flac': 'audio/flac',
   '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.ogg': 'audio/ogg', '.aiff': 'audio/aiff', '.aif': 'audio/aiff',
-  '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.zip': 'application/zip',
+  '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.m4s': 'video/iso.segment', '.m3u8': 'application/vnd.apple.mpegurl',
+  '.avif': 'image/avif', '.mjs': 'application/javascript; charset=utf-8', '.zip': 'application/zip',
 };
 const SEC_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
