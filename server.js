@@ -2741,7 +2741,26 @@ const handleRequest = async (req, res) => {
               `<meta name="twitter:description" content="${escAttr(ogDesc)}" />`,
               `<meta name="twitter:image" content="${escAttr(ogImg)}" />`,
             ].join('\n  ');
-            const safeJson = JSON.stringify(profile).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+            const siteSnap = db.readSite();
+            const enrichedProfile = {
+              ...profile,
+              labelSocials: {
+                instagram: (siteSnap.about && siteSnap.about.instagram) || 'https://instagram.com',
+                youtube: (siteSnap.about && siteSnap.about.youtube) || 'https://youtube.com',
+                spotify: (siteSnap.about && siteSnap.about.spotify) || 'https://open.spotify.com',
+              },
+              tracks: (Array.isArray(profile.tracks) ? profile.tracks : []).map(t => {
+                const matchedRel = (siteSnap.releases || []).find(r =>
+                  String(r.title || '').toLowerCase() === String(t.title || '').toLowerCase()
+                );
+                return {
+                  ...t,
+                  audioUrl: t.audioUrl || (matchedRel && matchedRel.audioUrl) || '',
+                  division: (matchedRel && matchedRel.division) || profile.division || 'Two-Twenty Volt Records',
+                };
+              }),
+            };
+            const safeJson = JSON.stringify(enrichedProfile).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
             html = html
               .replace('<!--__OG_META__-->', metaTags)
               .replace('<!--__PROFILE_BOOT__-->', `<script>window.__PROFILE_DATA__ = ${safeJson};</script>`);

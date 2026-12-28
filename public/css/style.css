@@ -5948,7 +5948,8 @@ html.ttvr-leaving body {
 }
 
 @media (min-width: 961px) {
-  #mainNavTabs {
+  #mainNavTabs,
+  #hubTabs {
     height: calc(var(--nav-h) - 20px);
     padding: 0 6px;
     border-radius: 999px;
@@ -5957,11 +5958,13 @@ html.ttvr-leaving body {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.3);
   }
 
-  #mainNavTabs .nav-tab {
+  #mainNavTabs .nav-tab,
+  #hubTabs .nav-tab {
     z-index: 1;
   }
 
-  #mainNavTabs .nav-glider {
+  #mainNavTabs .nav-glider,
+  #hubTabs .nav-glider {
     top: 5px;
     bottom: 5px;
     height: auto;
@@ -6633,6 +6636,31 @@ html.light-mode .uiv-sq-btn {
 .uiv-sq-dc {
   background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
   border: 1px solid rgba(129, 140, 248, 0.5);
+}
+
+.uiv-sq-tt {
+  background: linear-gradient(135deg, #18181b 0%, #09090b 55%, #0ea5e9 140%);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+.uiv-sq-sc {
+  background: linear-gradient(135deg, #ff7700 0%, #ea580c 100%);
+  border: 1px solid rgba(251, 146, 60, 0.5);
+}
+
+.uiv-sq-ap {
+  background: linear-gradient(135deg, #fa243c 0%, #be123c 100%);
+  border: 1px solid rgba(251, 113, 133, 0.5);
+}
+
+.uiv-sq-tw {
+  background: linear-gradient(135deg, #27272a 0%, #09090b 100%);
+  border: 1px solid rgba(161, 161, 170, 0.45);
+}
+
+.uiv-sq-ln {
+  background: linear-gradient(135deg, #3f3f46 0%, #18181b 100%);
+  border: 1px solid rgba(212, 212, 216, 0.4);
 }
 
 @media (max-width: 768px) {

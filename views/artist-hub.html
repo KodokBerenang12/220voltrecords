@@ -6,8 +6,8 @@
   <title>ARTIST HUB • Two-Twenty Volt Records</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="icon" type="image/png" href="/assets/favicon.png?v=208" />
-  <link rel="stylesheet" href="/css/style.css?v=208" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=211" />
+  <link rel="stylesheet" href="/css/style.css?v=211" />
   <script>
     if (localStorage.getItem('ttvr_theme') === 'light') {
       document.documentElement.classList.add('light-mode');
@@ -44,6 +44,7 @@
         <button type="button" class="nav-tab" data-htab="oac">SUBMIT OAC</button>
         <button type="button" class="nav-tab" data-htab="mv">SUBMIT MV</button>
         <button type="button" class="nav-tab" data-htab="profile">MY PROFILE</button>
+        <span class="nav-glider" id="hubNavGlider" aria-hidden="true"></span>
       </nav>
 
       <div class="nav-actions">
@@ -88,6 +89,18 @@
           <div class="admin-kpi"><div class="num" id="catTotalSaves">0</div><div class="mono">SAVES</div></div>
           <div class="admin-kpi"><div class="num" id="catTotalReleases">0</div><div class="mono">RELEASES</div></div>
           <div class="admin-kpi"><div class="num" id="catTotalDemos">0</div><div class="mono">SUBMITTED DEMOS</div></div>
+        </div>
+
+        <div class="form-card" id="hubProfileQuickCard" style="margin-bottom:26px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
+          <div>
+            <div class="section-eyebrow" style="margin-bottom:2px">PUBLIC ARTIST PAGE • SOCIALS &amp; CATALOG</div>
+            <div style="font-family:var(--font-display);font-size:1.45rem;font-weight:900" id="hubQuickProfTitle">YOUR PUBLIC ARTIST PROFILE</div>
+            <div class="mono" style="color:var(--gray-400);font-size:0.68rem" id="hubQuickProfSub">Create or customize your shareable link-in-bio page with 3D catalog cards &amp; social buttons.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a href="#" target="_blank" rel="noreferrer" class="btn btn-outline btn-sm" id="hubQuickProfView" style="display:none">OPEN LIVE PAGE ↗</a>
+            <button type="button" class="btn btn-primary btn-sm" id="hubQuickProfEdit">EDIT MY PROFILE →</button>
+          </div>
         </div>
 
         <div class="mono" style="color:var(--white);margin-bottom:12px">MY RELEASES &amp; STREAMING ANALYTICS</div>
@@ -350,12 +363,32 @@
         loaderTimer = setTimeout(() => loaderEl.classList.remove('is-active'), ms);
       }
 
+      function syncHubGlider() {
+        const glider = document.getElementById('hubNavGlider');
+        const activeBtn = document.querySelector('#hubTabs .nav-tab.active');
+        if (!glider || !activeBtn || window.innerWidth <= 960) {
+          if (glider) glider.style.opacity = '0';
+          return;
+        }
+        glider.style.opacity = '1';
+        glider.style.width = `${Math.max(20, activeBtn.offsetWidth - 26)}px`;
+        glider.style.transform = `translate3d(${activeBtn.offsetLeft + 13}px, 0, 0)`;
+      }
+      window.addEventListener('resize', syncHubGlider, { passive: true });
+      requestAnimationFrame(syncHubGlider);
+
       document.getElementById('hubTabs').addEventListener('click', e => {
         const btn = e.target.closest('[data-htab]');
         if (!btn) return;
         const t = btn.dataset.htab;
         document.querySelectorAll('#hubTabs .nav-tab').forEach(b => b.classList.toggle('active', b === btn));
         document.querySelectorAll('.subview-panel').forEach(p => p.classList.toggle('active', p.id === 'htab-' + t));
+        syncHubGlider();
+      });
+
+      document.getElementById('hubQuickProfEdit').addEventListener('click', () => {
+        const pb = document.querySelector('#hubTabs [data-htab="profile"]');
+        if (pb) pb.click();
       });
 
       async function loadHub() {
@@ -637,14 +670,21 @@
       function syncHpLiveButtons() {
         const openBtn = document.getElementById('hubProfOpenBtn');
         const copyBtn = document.getElementById('hubProfCopyBtn');
+        const qView = document.getElementById('hubQuickProfView');
+        const qTitle = document.getElementById('hubQuickProfTitle');
+        const qSub = document.getElementById('hubQuickProfSub');
         if (!openBtn || !copyBtn) return;
         if (hpCurrentSlug) {
           openBtn.href = `/${hpCurrentSlug}`;
           openBtn.style.display = 'inline-flex';
           copyBtn.style.display = 'inline-flex';
+          if (qView) { qView.href = `/${hpCurrentSlug}`; qView.style.display = 'inline-flex'; }
+          if (qTitle) qTitle.textContent = `LIVE AT /${hpCurrentSlug.toUpperCase()}`;
+          if (qSub) qSub.textContent = `${window.location.origin}/${hpCurrentSlug} • Ready to share on Discord & WhatsApp`;
         } else {
           openBtn.style.display = 'none';
           copyBtn.style.display = 'none';
+          if (qView) qView.style.display = 'none';
         }
       }
 
