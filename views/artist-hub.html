@@ -691,6 +691,20 @@
       async function loadMyProfile() {
         try {
           const d = await api('/api/my-profile');
+          if (d.customLocked && d.profile) {
+            hpCurrentSlug = d.profile.slug || '';
+            syncHpLiveButtons();
+            const qEdit = document.getElementById('hubQuickProfEdit');
+            if (qEdit) qEdit.style.display = 'none';
+            const formEl = document.getElementById('hubProfForm');
+            const alertEl = document.getElementById('hubProfAlert');
+            if (formEl) formEl.style.display = 'none';
+            if (alertEl) {
+              alertEl.className = 'alert-box show success';
+              alertEl.innerHTML = `★ <strong>DEVELOPER CUSTOM EDITION (LOCKED)</strong> — Your <strong>/${esc(hpCurrentSlug)}</strong> page is custom-crafted directly by the developer and protected from dashboard edits.`;
+            }
+            return;
+          }
           hpCatalog = d.catalogReleases || [];
           const pick = document.getElementById('hpCatalogPick');
           if (pick) {

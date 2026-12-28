@@ -286,56 +286,6 @@ function seedInitialData() {
     if (supaBootOk) db.write('site', DEFAULT_SITE);
     else memCache.set('site', JSON.parse(JSON.stringify(DEFAULT_SITE)));
   }
-
-  // Seed default Hancifer artist profile page if not yet created
-  const profiles = db.read('profiles', []);
-  if (!profiles.some(p => p && p.slug === 'hancifer')) {
-    const site = db.readSite();
-    const hArt = (site.artists || []).find(a => String(a.name || '').toLowerCase().includes('hancifer')) || null;
-    const hRel = (site.releases || []).find(r => String(r.artist || '').toLowerCase().includes('hancifer')) || null;
-    const kRel = (site.releases || []).find(r => String(r.artist || '').toLowerCase().includes('4ksatria')) || null;
-    const starterTracks = [];
-    if (hRel) starterTracks.push({
-      title: hRel.title || 'BLM ADA',
-      artist: hRel.artist || 'Hancifer',
-      cover: hRel.cover || '',
-      url: hRel.smartLinkUrl || hRel.spotify || hRel.youtube || '',
-      tag: 'SOLO RELEASE',
-    });
-    if (kRel) starterTracks.push({
-      title: kRel.title || 'Calling Kamu',
-      artist: kRel.artist || '4Ksatria, loch!',
-      cover: kRel.cover || '',
-      url: kRel.smartLinkUrl || kRel.spotify || kRel.youtube || '',
-      tag: '4KSATRIA',
-    });
-    profiles.push({
-      id: 'prof_hancifer',
-      slug: 'hancifer',
-      ownerUserId: '',
-      artistId: hArt ? hArt.id : 'art1',
-      displayName: 'Hancifer',
-      handle: (hArt && hArt.ig) ? hArt.ig : '@hancifermusic',
-      division: (hArt && hArt.division) ? hArt.division : 'Two-Twenty Volt Records',
-      role: (hArt && hArt.role) ? hArt.role : 'Rapper / Songwriter / Producer',
-      bio: (hArt && hArt.bio && hArt.bio.length > 10) ? hArt.bio : 'Official artist profile, music & social links for Hancifer. Part of Two-Twenty Volt Records & 4Ksatria.',
-      avatar: (hArt && hArt.photo) ? hArt.photo : '/assets/logo-white.png',
-      banner: '',
-      socials: [
-        { platform: 'spotify', label: 'Spotify', url: (hArt && hArt.spotify) ? hArt.spotify : 'https://open.spotify.com' },
-        { platform: 'instagram', label: 'Instagram', url: 'https://instagram.com/hancifermusic' },
-        { platform: 'youtube', label: 'YouTube', url: 'https://youtube.com' },
-        { platform: 'tiktok', label: 'TikTok', url: 'https://tiktok.com' },
-      ],
-      tracks: starterTracks,
-      collaborators: [
-        { name: '4Ksatria', role: 'Collective / Crew', url: (kRel && (kRel.smartLinkUrl || kRel.spotify)) || '' },
-      ],
-      updatedAt: new Date().toISOString(),
-    });
-    if (supaBootOk) db.write('profiles', profiles);
-    else memCache.set('profiles', profiles);
-  }
 }
 
 const sessions = new Map();
@@ -2387,18 +2337,123 @@ function findProfileForUser(profiles, user) {
   return found || null;
 }
 
+// Developer-only custom profile pages (strictly locked from Artist / Admin dashboard edits)
+const CUSTOM_PROFILE_PAGES = {
+  hancifer: {
+    id: 'custom_hancifer',
+    slug: 'hancifer',
+    artistId: 'art1',
+    displayName: 'Hancifer',
+    handle: '@hancifermusic',
+    division: 'Two-Twenty Volt Records',
+    role: 'Rapper / Producer / Mix & Master Engineer',
+    bio: 'Official interactive Persona 3 Reload profile, music catalog & links for Hancifer — Two-Twenty Volt Records & 4Ksatria.',
+    avatar: '/assets/profiles/hancifer-portrait.jpg',
+    customLocked: true,
+    socials: [
+      { platform: 'instagram', label: 'INSTAGRAM', handle: '@hancifermusic', url: 'https://instagram.com/hancifermusic', desc: 'Official Instagram — studio sessions, snippets & release updates.' },
+      { platform: 'spotify', label: 'SPOTIFY', handle: 'Hancifer', url: 'https://open.spotify.com', desc: 'Stream official Hancifer & 4Ksatria releases on Spotify.' },
+      { platform: 'youtube', label: 'YOUTUBE', handle: 'Hancifer / 220V', url: 'https://www.youtube.com/watch?v=SxYGEKXQIsY', desc: 'Music videos, mix/master showcases & Two-Twenty Volt Records premieres.' },
+      { platform: 'tiktok', label: 'TIKTOK', handle: '@hancifermusic', url: 'https://tiktok.com', desc: 'Short-form beat breakdowns, vocal mixes & previews.' },
+    ],
+  },
+};
+
+function buildCustomProfileData(slug) {
+  const cfg = CUSTOM_PROFILE_PAGES[slug];
+  if (!cfg) return null;
+  const site = db.readSite();
+  const rels = Array.isArray(site.releases) ? site.releases : [];
+  const mvs = Array.isArray(site.musicVideos) ? site.musicVideos : [];
+
+  const relTracks = rels
+    .filter(r => {
+      const a = String(r.artist || '').toLowerCase();
+      return a.includes('hancifer') || a.includes('4ksatria') || (cfg.artistId && r.artistId === cfg.artistId);
+    })
+    .map(r => {
+      const isCrew = String(r.artist || '').toLowerCase().includes('4ksatria');
+      return {
+        title: r.title,
+        artist: r.artist,
+        cover: r.cover || '/assets/profiles/hancifer-portrait.jpg',
+        url: r.smartLinkUrl || r.spotify || r.appleMusic || r.youtube || '',
+        audioUrl: r.audioUrl || '',
+        year: r.date || '2026',
+        desc: r.desc || `${r.producerCredit || 'Two-Twenty Volt Records'} • Official Release.`,
+        tag: isCrew ? '4KSATRIA' : (r.type || 'HANCIFER'),
+        category: isCrew ? '4ksatria' : 'hancifer',
+      };
+    });
+
+  const mvTracks = mvs
+    .filter(m => String((m.artist || '') + ' ' + (m.title || '')).toLowerCase().includes('hancifer') || String(m.artist || '').toLowerCase().includes('4ksatria'))
+    .map(m => {
+      const ytMatch = /(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(String(m.youtubeUrl || ''));
+      return {
+        title: m.title,
+        artist: m.artist,
+        cover: ytMatch ? `https://i.ytimg.com/vi/${ytMatch[1]}/hqdefault.jpg` : '/assets/profiles/hancifer-portrait.jpg',
+        url: m.youtubeUrl || '',
+        audioUrl: '',
+        year: '2026',
+        desc: 'Featured Music Video / Mix & Master showcase.',
+        tag: 'MIX / MV',
+        category: 'mv',
+      };
+    });
+
+  const walkmanTracks = [
+    ...relTracks.filter(t => t.audioUrl),
+    ...rels.filter(r => r.audioUrl && !relTracks.some(t => t.audioUrl === r.audioUrl)).map(r => ({
+      title: r.title,
+      artist: r.artist,
+      audioUrl: r.audioUrl,
+    })),
+  ];
+
+  return {
+    ...cfg,
+    tracks: [...relTracks, ...mvTracks],
+    walkmanTracks,
+  };
+}
+
+function findCustomProfileForUser(user) {
+  if (!user) return null;
+  const uSlug = cleanSlug(user.username || '');
+  const uName = String(user.name || '').trim().toLowerCase();
+  return Object.values(CUSTOM_PROFILE_PAGES).find(c =>
+    c.slug === uSlug || c.displayName.toLowerCase() === uName
+  ) || null;
+}
+
 // Public: list lightweight artist profile links so main website can link to /:slug
 api['GET /api/profiles'] = async (req, res) => {
-  const profiles = db.read('profiles', []).map(p => ({
+  const customList = Object.values(CUSTOM_PROFILE_PAGES).map(p => ({
     id: p.id,
     slug: p.slug,
     artistId: p.artistId || '',
-    displayName: p.displayName || p.slug,
+    displayName: p.displayName,
     handle: p.handle || '',
-    division: p.division || 'Two-Twenty Volt Records',
-    avatar: p.avatar || '',
+    division: p.division,
+    avatar: p.avatar,
+    customLocked: true,
   }));
-  json(res, 200, { profiles });
+  const customSlugs = new Set(customList.map(c => c.slug));
+  const dbList = db.read('profiles', [])
+    .filter(p => p && !customSlugs.has(p.slug))
+    .map(p => ({
+      id: p.id,
+      slug: p.slug,
+      artistId: p.artistId || '',
+      displayName: p.displayName || p.slug,
+      handle: p.handle || '',
+      division: p.division || 'Two-Twenty Volt Records',
+      avatar: p.avatar || '',
+      customLocked: false,
+    }));
+  json(res, 200, { profiles: [...customList, ...dbList] });
 };
 
 api['GET /api/profile'] = async (req, res) => {
@@ -2425,6 +2480,7 @@ async function buildSavedProfile(req, existing, opts) {
   const slug = cleanSlug(rawSlug);
   if (!slug || slug.length < 2) return { error: 'URL slug must be at least 2 characters (letters, numbers, dash, underscore).' };
   if (RESERVED_SLUGS.has(slug)) return { error: `URL "/${slug}" is reserved by the website. Please pick another slug.` };
+  if (CUSTOM_PROFILE_PAGES[slug]) return { error: `URL "/${slug}" is a custom developer-managed page and cannot be modified.` };
 
   const profiles = db.read('profiles', []);
   const dup = profiles.find(p => p && p.slug === slug && (!existing || p.id !== existing.id));
@@ -2508,7 +2564,11 @@ async function buildSavedProfile(req, existing, opts) {
 
 api['GET /api/my-profile'] = async (req, res, user) => {
   if (!user) return json(res, 401, { error: 'Please sign in first.' });
-  const profiles = db.read('profiles', []);
+  const customMatch = findCustomProfileForUser(user);
+  if (customMatch) {
+    return json(res, 200, { profile: buildCustomProfileData(customMatch.slug), customLocked: true, catalogReleases: [] });
+  }
+  const profiles = db.read('profiles', []).filter(p => p && !CUSTOM_PROFILE_PAGES[p.slug]);
   const profile = findProfileForUser(profiles, user);
   const site = db.readSite();
   const catalogReleases = (site.releases || []).map(r => ({
@@ -2519,12 +2579,15 @@ api['GET /api/my-profile'] = async (req, res, user) => {
     url: r.smartLinkUrl || r.spotify || r.appleMusic || r.youtube || '',
     type: r.type || 'SINGLE',
   }));
-  json(res, 200, { profile, catalogReleases });
+  json(res, 200, { profile, customLocked: false, catalogReleases });
 };
 
 api['POST /api/my-profile'] = async (req, res, user) => {
   if (!user) return json(res, 401, { error: 'Please sign in first.' });
-  const profiles = db.read('profiles', []);
+  if (findCustomProfileForUser(user)) {
+    return json(res, 403, { error: 'Your page is a custom developer-managed edition and cannot be edited from Artist Hub.' });
+  }
+  const profiles = db.read('profiles', []).filter(p => p && !CUSTOM_PROFILE_PAGES[p.slug]);
   const existing = findProfileForUser(profiles, user);
   const out = await buildSavedProfile(req, existing, {
     ownerUserId: user.id,
@@ -2535,7 +2598,12 @@ api['POST /api/my-profile'] = async (req, res, user) => {
 };
 
 api['GET /api/admin/profiles'] = requireStaff(async (req, res, me) => {
-  let list = db.read('profiles', []);
+  const customList = Object.values(CUSTOM_PROFILE_PAGES).map(c => buildCustomProfileData(c.slug));
+  const customSlugs = new Set(customList.map(c => c.slug));
+  let list = [
+    ...customList,
+    ...db.read('profiles', []).filter(p => p && !customSlugs.has(p.slug)),
+  ];
   if (me.role === 'division_manager') {
     const myDiv = normalizeDivision(me.division);
     list = list.filter(p => p && normalizeDivision(p.division) === myDiv);
@@ -2560,6 +2628,9 @@ api['POST /api/admin/profiles'] = requireStaff(async (req, res, me) => {
   const slug = cleanSlug(rawSlug);
   if (!slug || slug.length < 2) return json(res, 400, { error: 'URL slug must be at least 2 characters.' });
   if (RESERVED_SLUGS.has(slug)) return json(res, 400, { error: `URL "/${slug}" is reserved by the website.` });
+  if (CUSTOM_PROFILE_PAGES[slug] || Object.values(CUSTOM_PROFILE_PAGES).some(c => c.id === targetId)) {
+    return json(res, 403, { error: `URL "/${slug}" is a custom developer-managed page and cannot be modified from Admin Console.` });
+  }
   const dup = profiles.find(p => p && p.slug === slug && (!existing || p.id !== existing.id));
   if (dup) return json(res, 400, { error: `URL "/${slug}" is already taken.` });
 
@@ -2621,6 +2692,9 @@ api['POST /api/admin/profiles'] = requireStaff(async (req, res, me) => {
 
 api['POST /api/admin/profiles/delete'] = requireStaff(async (req, res, me) => {
   const { id } = await readJson(req);
+  if (Object.values(CUSTOM_PROFILE_PAGES).some(c => c.id === id)) {
+    return json(res, 403, { error: 'Custom developer-managed profile pages cannot be deleted.' });
+  }
   let profiles = db.read('profiles', []);
   const target = profiles.find(p => p && p.id === id);
   if (!target) return json(res, 404, { error: 'Profile not found.' });
@@ -2714,9 +2788,14 @@ const handleRequest = async (req, res) => {
     if (rawSeg && !rawSeg.includes('/') && !/\.[a-z0-9]{1,8}$/i.test(rawSeg)) {
       const slug = cleanSlug(rawSeg);
       if (slug && !RESERVED_SLUGS.has(slug)) {
-        const profile = db.read('profiles', []).find(p => p && p.slug === slug);
+        const isCustom = Boolean(CUSTOM_PROFILE_PAGES[slug]);
+        const profile = isCustom
+          ? buildCustomProfileData(slug)
+          : db.read('profiles', []).find(p => p && p.slug === slug);
         if (profile) {
-          const tplPath = path.join(ROOT, 'views', 'profile.html');
+          const tplPath = slug === 'hancifer'
+            ? path.join(ROOT, 'views', 'profiles', 'hancifer.html')
+            : path.join(ROOT, 'views', 'profile.html');
           if (fs.existsSync(tplPath)) {
             let html = fs.readFileSync(tplPath, 'utf8');
             const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() || (req.socket.encrypted ? 'https' : 'http');

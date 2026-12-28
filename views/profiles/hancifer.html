@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!--
+    Adapted from Persona 3 Reload Portfolio by Rohit Poul
+    Source: https://github.com/RohitPoul/Person-3-Reload-Potfolio (MIT License)
+    Persona 3 Reload UI aesthetic inspired by ATLUS / SEGA.
+    Customized exclusively for Hancifer — Two-Twenty Volt Records & 4Ksatria.
+  -->
+  <!--__OG_META__-->
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=211" />
+  <!--__PROFILE_BOOT__-->
+  <style>
+    @font-face {
+      font-family: 'Anton';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('/assets/p3r/fonts/anton-400.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Barlow Condensed';
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url('/assets/p3r/fonts/barlow-condensed-600.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Barlow Condensed';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('/assets/p3r/fonts/barlow-condensed-700.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Bebas Neue';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('/assets/p3r/fonts/bebas-neue-400.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'JetBrains Mono';
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url('/assets/p3r/fonts/jetbrains-mono-500.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Plus Jakarta Sans';
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url('/assets/p3r/fonts/plus-jakarta-sans-500.woff2') format('woff2');
+    }
+
+    :root {
+      --font-display: 'Anton', Impact, sans-serif;
+      --font-hud: 'Bebas Neue', 'Barlow Condensed', sans-serif;
+      --font-hud-condensed: 'Barlow Condensed', sans-serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+      --p3-black: #050814;
+      --p3-navy-deep: #070f38;
+      --p3-navy: #0d1754;
+      --p3-navy-raised: #132170;
+      --p3-panel-bg: rgba(8, 16, 62, 0.94);
+      --p3-cyan: #3ce2ff;
+      --p3-cyan-bright: #8ef5ff;
+      --p3-cyan-pale: #d3fdff;
+      --p3-cyan-border: rgba(142, 245, 255, 0.34);
+      --p3-crimson: #c4001a;
+      --p3-crimson-bright: #e01e37;
+      --p3-crimson-deep: #6b0010;
+      --p3-gold: #e6c84f;
+      --p3-white: #ffffff;
+      --p3-text-primary: #eef6ff;
+      --p3-text-secondary: #a8c7e8;
+      --p3-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--p3-black);
+      color: var(--p3-text-primary);
+      font-family: var(--font-body);
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--p3-cyan);
+      outline-offset: 2px;
+    }
+
+    /* ── STAGE & ANIMATED DARK HOUR BACKGROUND ── */
+    #p3-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      isolation: isolate;
+      background: radial-gradient(circle at 72% 38%, #0e2c82 0%, #061448 48%, #03081c 100%);
+      transition: background 380ms var(--p3-ease);
+    }
+    #p3-stage[data-screen="status"] {
+      background: radial-gradient(circle at 74% 35%, #0b4f6c 0%, #062536 52%, #03111c 100%);
+    }
+    #p3-stage[data-screen="discography"] {
+      background: radial-gradient(circle at 75% 40%, #1c2f7a 0%, #0b1338 54%, #050716 100%);
+    }
+    #p3-stage[data-screen="crew"] {
+      background: radial-gradient(circle at 74% 38%, #103a78 0%, #07193c 55%, #030918 100%);
+    }
+    #p3-stage[data-screen="socials"] {
+      background: radial-gradient(circle at 75% 40%, #133e7c 0%, #081b44 54%, #040a1d 100%);
+    }
+
+    #p3Canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Right-anchored Hancifer Electric-Blue Portrait */
+    .p3-hero-portrait-wrap {
+      position: absolute;
+      top: -4vh;
+      right: -2vw;
+      width: min(56vw, 760px);
+      height: 108vh;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+      transition: transform 420ms var(--p3-ease), opacity 340ms var(--p3-ease), filter 340ms var(--p3-ease);
+    }
+    .p3-hero-portrait {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+      filter: contrast(1.1) saturate(1.22);
+      mask-image: linear-gradient(to left, rgba(0,0,0,0.96) 36%, rgba(0,0,0,0.42) 72%, rgba(0,0,0,0) 100%);
+      -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,0.96) 36%, rgba(0,0,0,0.42) 72%, rgba(0,0,0,0) 100%);
+    }
+    #p3-stage:not([data-screen="menu"]):not([data-screen="status"]) .p3-hero-portrait-wrap {
+      opacity: 0.42;
+      transform: translate3d(4vw, 0, 0) scale(1.03);
+    }
+
+    /* Diagonal giant watermark rings like P3R pause screen */
+    .p3-bg-ring {
+      position: absolute;
+      right: 6vw;
+      top: 50%;
+      width: 72vh;
+      height: 72vh;
+      border-radius: 50%;
+      border: 2px solid rgba(60, 226, 255, 0.14);
+      box-shadow: inset 0 0 60px rgba(60, 226, 255, 0.08), 0 0 80px rgba(45, 107, 255, 0.18);
+      transform: translateY(-50%);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .p3-bg-ring::before {
+      content: "";
+      position: absolute;
+      inset: 28px;
+      border-radius: 50%;
+      border: 1px dashed rgba(142, 245, 255, 0.24);
+      animation: p3SpinSlow 36s linear infinite;
+    }
+    @keyframes p3SpinSlow { to { transform: rotate(360deg); } }
+
+    /* ── 3-CUT 148MS SAKUGA IMPACT TRANSITION ── */
+    .pt-impact {
+      position: fixed;
+      inset: 0;
+      z-index: 30000;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .pt-impact.play-1 {
+      background:
+        repeating-conic-gradient(from 0deg at 68% 46%, #000 0deg 4deg, transparent 4deg 11deg),
+        radial-gradient(circle at 68% 46%, #3ce2ff 0%, #02040c 62%);
+      mix-blend-mode: hard-light;
+      animation: ptCut1 155ms steps(1, end) forwards;
+    }
+    .pt-impact.play-2 {
+      background:
+        repeating-conic-gradient(from 3deg at 68% 46%, #fff 0deg 3deg, #040816 3deg 9deg);
+      animation: ptCut2 155ms steps(1, end) forwards;
+    }
+    .pt-impact.play-3 {
+      background: radial-gradient(circle at 68% 46%, rgba(142, 245, 255, 0.9), transparent 68%);
+      mix-blend-mode: screen;
+      animation: ptCut3 155ms steps(1, end) forwards;
+    }
+    @keyframes ptCut1 { 0% { opacity: 0.95; } 33%, 100% { opacity: 0; } }
+    @keyframes ptCut2 { 0% { opacity: 0; } 33% { opacity: 0.92; } 66%, 100% { opacity: 0; } }
+    @keyframes ptCut3 { 0%, 65% { opacity: 0; } 66% { opacity: 0.85; } 100% { opacity: 0; } }
+
+    /* ── TOP UTILITY BAR (BACK TO 220V + SHARE) ── */
+    .p3-top-utility {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      z-index: 18000;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .p3-util-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: rgba(5, 13, 46, 0.82);
+      border: 1px solid var(--p3-cyan-border);
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      color: var(--p3-text-primary);
+      font-family: var(--font-hud);
+      font-size: 16px;
+      letter-spacing: 1.8px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 160ms var(--p3-ease), background 160ms ease, color 160ms ease;
+    }
+    .p3-util-btn:hover {
+      background: var(--p3-cyan);
+      color: #04102b;
+      transform: translateY(-1px);
+    }
+    .p3-util-back {
+      background: var(--p3-crimson-bright);
+      border-color: rgba(255, 160, 175, 0.5);
+    }
+    .p3-util-back:hover {
+      background: var(--p3-white);
+      color: var(--p3-crimson);
+    }
+
+    /* ── SCREEN CONTAINER ── */
+    .p3-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: none;
+    }
+    .p3-screen.active {
+      display: block;
+    }
+
+    /* ── 1. P3R MAIN MENU (Exact Skewed Triangle Menu from RohitPoul/P3Menu) ── */
+    .p3-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-left: 11vw;
+      pointer-events: none;
+    }
+    .p3-name-tag {
+      position: absolute;
+      top: 18px;
+      left: 54px;
+      z-index: 20;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(64px, 7.6vw, 108px);
+      line-height: 0.88;
+      letter-spacing: 2px;
+      color: rgba(60, 226, 255, 0.2);
+      transform: rotate(16deg);
+      transform-origin: left top;
+      user-select: none;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .p3-name-tag span:first-child {
+      color: rgba(3, 8, 26, 0.78);
+      -webkit-text-stroke: 1.5px rgba(60, 226, 255, 0.35);
+    }
+
+    .p3-menu {
+      position: relative;
+      z-index: 20;
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      pointer-events: all;
+    }
+    @keyframes p3-row-in {
+      from { opacity: 0; transform: translate3d(32px, 0, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .p3-row {
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      line-height: 1;
+      text-decoration: none;
+      background: none;
+      border: none;
+      padding: 2px 0;
+      animation: p3-row-in 240ms var(--p3-ease) both;
+    }
+    .p3-row:nth-child(2) { animation-delay: 25ms; }
+    .p3-row:nth-child(3) { animation-delay: 50ms; }
+    .p3-row:nth-child(4) { animation-delay: 75ms; }
+
+    .p3-skew-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      isolation: isolate;
+    }
+    .p3-shadow-tri {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform-origin: left center;
+      background: var(--p3-crimson-bright);
+      z-index: 1;
+      pointer-events: none;
+      transform: translateY(-40%) translateX(-12px) scaleX(0);
+      transition: transform 200ms var(--p3-ease);
+    }
+    .p3-row.active .p3-shadow-tri {
+      transform: translateY(-40%) translateX(-12px) scaleX(1);
+    }
+    .p3-highlight {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform-origin: left center;
+      background: var(--p3-white);
+      z-index: 2;
+      transform: translateY(-50%) scaleX(0);
+      transition: transform 210ms var(--p3-ease);
+      pointer-events: none;
+    }
+    .p3-row.active .p3-highlight {
+      transform: translateY(-50%) scaleX(1);
+    }
+    .p3-label-wrap {
+      position: relative;
+      z-index: 3;
+    }
+    .p3-label-base {
+      font-family: var(--font-display);
+      font-style: italic;
+      letter-spacing: 2px;
+      line-height: 0.88;
+      display: block;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .p3-label-dark {
+      color: var(--p3-cyan);
+      text-shadow: 4px 4px 0 rgba(3, 8, 28, 0.85);
+      transition: color 160ms var(--p3-ease);
+    }
+    .p3-row.active .p3-label-dark {
+      color: var(--p3-crimson-deep);
+      text-shadow: none;
+    }
+    .p3-label-bright {
+      color: var(--p3-crimson-bright);
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 160ms var(--p3-ease);
+    }
+    .p3-row.active .p3-label-bright {
+      opacity: 1;
+    }
+
+    /* Sub-caption badge under menu */
+    .p3-menu-sub {
+      margin-top: 22px;
+      padding: 6px 16px;
+      background: rgba(6, 15, 54, 0.84);
+      border-left: 3px solid var(--p3-cyan);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: var(--p3-cyan-pale);
+      text-transform: uppercase;
+    }
+
+    /* ── SHARED PAGE TITLE & FOOTER HINTS ── */
+    .p3-page-title {
+      position: absolute;
+      top: 2.6vh;
+      left: 3vw;
+      z-index: 16;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(40px, 4.5vw, 62px);
+      line-height: 0.95;
+      letter-spacing: 2px;
+      color: var(--p3-white);
+      -webkit-text-stroke: 2px #050d2a;
+      paint-order: stroke fill;
+      text-shadow: 5px 5px 0 rgba(3, 10, 32, 0.85);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .p3-hint {
+      position: fixed;
+      bottom: 22px;
+      left: 28px;
+      z-index: 17000;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-hud);
+      pointer-events: none;
+    }
+    .p3-hint-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      letter-spacing: 1.5px;
+      color: rgba(238, 246, 255, 0.68);
+    }
+    .p3-hint-key {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--p3-text-primary);
+      background: rgba(7, 15, 56, 0.82);
+      border: 1px solid var(--p3-cyan-border);
+      border-radius: 4px;
+      padding: 2px 6px;
+    }
+
+    /* ── 2. ARTIST STATUS SCREEN (P3R Diagonal Character Sheet) ── */
+    .p3-status-nav {
+      position: absolute;
+      top: max(76px, 10.5vh);
+      left: 3.5vw;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: rotate(-4deg);
+      transform-origin: left center;
+    }
+    .p3-status-nav-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-hud);
+      font-size: 36px;
+      color: var(--p3-white);
+      -webkit-text-stroke: 1.2px #000;
+      paint-order: stroke fill;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .p3-status-arrow { font-size: 16px; color: var(--p3-crimson-bright); -webkit-text-stroke: 0; }
+    .p3-status-dots { display: flex; gap: 8px; }
+    .p3-status-dot {
+      width: 10px; height: 10px; border-radius: 50%; border: none; cursor: pointer;
+      background: rgba(255,255,255,0.34);
+      transition: all 160ms var(--p3-ease);
+    }
+    .p3-status-dot.active { background: var(--p3-cyan); transform: scale(1.35); }
+    .p3-status-tab-tag {
+      margin-left: 8px;
+      padding: 4px 16px 4px 12px;
+      background: rgba(5, 12, 48, 0.9);
+      border: 1px solid var(--p3-cyan-border);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      font-family: var(--font-hud);
+      font-size: 18px;
+      letter-spacing: 2px;
+      color: var(--p3-cyan-bright);
+    }
+
+    @keyframes scSheetIn {
+      0% { opacity: 0; transform: rotate(-4deg) translate3d(-110px, 8px, 0); }
+      100% { opacity: 1; transform: rotate(-4deg) translate3d(0, 0, 0); }
+    }
+    .p3-char-sheet {
+      position: absolute;
+      top: max(142px, 19vh);
+      left: 3.5vw;
+      width: min(56vw, 760px);
+      transform: rotate(-4deg);
+      transform-origin: left center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 25;
+      animation: scSheetIn 240ms var(--p3-ease) both;
+    }
+    .p3-char-top-strip {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 24px;
+      background: linear-gradient(95deg, rgba(6, 16, 62, 0.96), rgba(12, 32, 96, 0.94));
+      border: 1px solid var(--p3-cyan-border);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+      box-shadow: 10px 10px 0 rgba(3, 8, 26, 0.72);
+    }
+    .p3-lv-box {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      padding-right: 14px;
+      border-right: 2px solid var(--p3-cyan);
+    }
+    .p3-lv-lbl { font-family: var(--font-hud); font-size: 22px; color: var(--p3-cyan); }
+    .p3-lv-num { font-family: var(--font-display); font-size: 46px; line-height: 0.9; color: var(--p3-white); }
+    .p3-char-name { font-family: var(--font-display); font-size: clamp(28px, 3.2vw, 42px); letter-spacing: 1.5px; line-height: 0.95; }
+    .p3-char-title { font-family: var(--font-mono); font-size: 11px; letter-spacing: 1.4px; color: var(--p3-cyan-bright); margin-top: 3px; }
+
+    .p3-meters { display: flex; flex-direction: column; gap: 6px; min-width: 128px; }
+    .p3-meter-top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: var(--p3-cyan-pale); }
+    .p3-meter-bar { height: 6px; background: rgba(255,255,255,0.14); overflow: hidden; }
+    .p3-meter-fill { height: 100%; background: var(--p3-cyan); }
+    .p3-meter-fill.crimson { background: var(--p3-crimson-bright); }
+
+    .p3-white-band {
+      background: var(--p3-white);
+      color: #081232;
+      padding: 16px 26px;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+      box-shadow: 10px 10px 0 rgba(196, 0, 26, 0.86);
+    }
+    .p3-band-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid rgba(8, 18, 50, 0.12);
+    }
+    .p3-arcana { font-family: var(--font-hud); font-size: 24px; letter-spacing: 2px; color: #081232; }
+    .p3-pill-badge {
+      background: var(--p3-crimson-bright);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      padding: 3px 10px;
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+    }
+    .p3-meta-kv-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .p3-kv-k { font-family: var(--font-mono); font-size: 10px; color: rgba(8, 18, 50, 0.6); text-transform: uppercase; }
+    .p3-kv-v { font-family: var(--font-hud-condensed); font-weight: 700; font-size: 18px; color: #081232; }
+    .p3-bio-copy { font-size: 13.5px; line-height: 1.55; color: #16244f; }
+
+    .p3-skill-chips {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .p3-skill-chip {
+      background: rgba(7, 16, 58, 0.94);
+      border-left: 4px solid var(--p3-cyan);
+      padding: 10px 14px;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    }
+    .p3-skill-chip strong {
+      display: block;
+      font-family: var(--font-hud);
+      font-size: 19px;
+      letter-spacing: 1.5px;
+      color: var(--p3-white);
+    }
+    .p3-skill-chip span {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--p3-text-secondary);
+    }
+
+    .p3-role-stamp {
+      position: absolute;
+      right: 6vw;
+      bottom: 15vh;
+      z-index: 26;
+      padding: 6px 24px;
+      background: var(--p3-crimson-bright);
+      font-family: var(--font-display);
+      font-size: 32px;
+      letter-spacing: 3px;
+      color: var(--p3-white);
+      transform: rotate(-10deg);
+      clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.72);
+      pointer-events: none;
+    }
+
+    /* ── 3. DISCOGRAPHY QUEST BOARD (Adapted from SideProjPage) ── */
+    .qst-board {
+      position: absolute;
+      top: 12.5vh;
+      left: 3vw;
+      width: min(60vw, 800px);
+      max-height: 78vh;
+      background: linear-gradient(175deg, rgba(8, 17, 58, 0.95) 0%, rgba(4, 9, 32, 0.97) 100%);
+      clip-path: polygon(0 0, 97% 0, 100% 100%, 3% 100%);
+      box-shadow: inset 0 0 0 1px var(--p3-cyan-border), 14px 14px 0 rgba(2, 6, 20, 0.78);
+      padding: 20px 42px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .qst-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--p3-cyan-border);
+    }
+    .qst-watermark {
+      font-family: var(--font-hud);
+      font-size: 23px;
+      letter-spacing: 2px;
+      color: var(--p3-cyan);
+    }
+    .qst-tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .qst-tab-btn {
+      border: none;
+      cursor: pointer;
+      padding: 5px 13px;
+      background: rgba(60, 226, 255, 0.12);
+      color: var(--p3-cyan-pale);
+      font-family: var(--font-hud);
+      font-size: 17px;
+      letter-spacing: 1.5px;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      transition: all 160ms var(--p3-ease);
+    }
+    .qst-tab-btn.active {
+      background: var(--p3-white);
+      color: #071238;
+      border-bottom: 3px solid var(--p3-crimson-bright);
+    }
+
+    .qst-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 31vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .qst-row-outer { position: relative; }
+    .qst-row-slash {
+      position: absolute;
+      top: -3px;
+      left: 0;
+      width: 100%;
+      height: 54px;
+      background: var(--p3-crimson-bright);
+      clip-path: polygon(34% 0, 100% 0, calc(100% - 10px) 100%, calc(34% - 12px) 100%);
+      opacity: 0;
+      transform: translate3d(-12px, 0, 0);
+      transition: all 190ms var(--p3-ease);
+      pointer-events: none;
+    }
+    .qst-row-outer.active .qst-row-slash {
+      opacity: 1;
+      height: 62px;
+      transform: translate3d(5px, 0, 0);
+    }
+    .qst-row {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 54px;
+      border: none;
+      cursor: pointer;
+      overflow: hidden;
+      text-align: left;
+      background: rgba(13, 27, 84, 0.88);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+      transition: height 180ms var(--p3-ease);
+    }
+    .qst-row-outer.active .qst-row { height: 62px; }
+    .qst-row-fill {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #ffffff 0%, #ffffff 90%, var(--p3-cyan) 90%, var(--p3-cyan) 100%);
+      clip-path: polygon(14% 0, 100% 0, calc(100% - 14px) 100%, calc(14% + 22px) 100%);
+      transform: translate3d(104%, 0, 0);
+      transition: transform 230ms var(--p3-ease);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .qst-row-outer.active .qst-row-fill { transform: translate3d(0, 0, 0); }
+    .qst-row-np {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 88px;
+      height: 100%;
+      object-fit: cover;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+      z-index: 2;
+    }
+    .qst-row-content {
+      position: relative;
+      z-index: 3;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 12px;
+      padding: 0 22px 0 98px;
+    }
+    .qst-row-title {
+      font-family: var(--font-hud-condensed);
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--p3-white);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .qst-row-artist {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--p3-cyan-bright);
+    }
+    .qst-row-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 8px;
+      background: rgba(60, 226, 255, 0.18);
+      color: var(--p3-cyan-pale);
+    }
+    .qst-row-outer.active .qst-row-title { color: #071238; }
+    .qst-row-outer.active .qst-row-artist { color: var(--p3-crimson); font-weight: 700; }
+    .qst-row-outer.active .qst-row-tag { background: #071238; color: #fff; }
+
+    .qst-task-box {
+      background: rgba(4, 10, 36, 0.88);
+      border-left: 4px solid var(--p3-crimson-bright);
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .qst-task-label { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 1.4px; color: var(--p3-cyan); }
+    .qst-task-desc { font-size: 13px; color: var(--p3-text-secondary); line-height: 1.45; }
+    .qst-task-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+    .qst-action-btn {
+      border: none;
+      cursor: pointer;
+      padding: 8px 18px;
+      font-family: var(--font-hud);
+      font-size: 18px;
+      letter-spacing: 1.8px;
+      text-decoration: none;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      background: var(--p3-cyan);
+      color: #05102e;
+      transition: transform 160ms var(--p3-ease), background 160ms ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .qst-action-btn:hover { background: var(--p3-white); transform: translateY(-2px); }
+    .qst-action-btn.alt { background: var(--p3-crimson-bright); color: #fff; }
+    .qst-action-btn.alt:hover { background: var(--p3-white); color: var(--p3-crimson); }
+
+    /* ── 4. SOCIALS EQUIP BARS (Adapted from Socials.jsx) ── */
+    .eq-layout {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 10vh 4vw 6vh 0;
+    }
+    .eq-bars-col {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .eq-bar-outer {
+      position: relative;
+      transition: transform 280ms var(--p3-ease);
+    }
+    .eq-bar-red {
+      position: absolute;
+      top: -5px;
+      left: 0;
+      width: min(44vw, 540px);
+      height: 60px;
+      background: var(--p3-crimson-bright);
+      clip-path: polygon(42% 0, 100% 0, calc(100% - 10px) 100%, calc(42% - 10px) 100%);
+      opacity: 0;
+      transition: all 160ms var(--p3-ease);
+      pointer-events: none;
+    }
+    .eq-bar-outer.active .eq-bar-red { opacity: 1; height: 78px; }
+    .eq-bar {
+      position: relative;
+      width: min(44vw, 540px);
+      height: 60px;
+      background: rgba(8, 18, 64, 0.94);
+      border: none;
+      cursor: pointer;
+      overflow: hidden;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+      transition: height 180ms var(--p3-ease);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 26px 0 22px;
+      color: var(--p3-white);
+    }
+    .eq-bar-outer.active .eq-bar { height: 78px; }
+    .eq-bar-fill {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #ffffff 0%, #ffffff 74%, var(--p3-cyan) 74%, #0b2468 100%);
+      clip-path: polygon(16% 0, 100% 0, calc(100% - 14px) 100%, calc(16% + 80px) 100%);
+      transform: translate3d(102%, 0, 0);
+      transition: transform 240ms var(--p3-ease);
+      z-index: 0;
+    }
+    .eq-bar-outer.active .eq-bar-fill { transform: translate3d(0, 0, 0); }
+    .eq-role-tag {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-display);
+      font-size: 30px;
+      color: rgba(60, 226, 255, 0.4);
+      transform: rotate(-20deg);
+      width: 68px;
+      text-align: left;
+    }
+    .eq-main {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-left: 24px;
+    }
+    .eq-main svg { width: 22px; height: 22px; color: var(--p3-cyan); transition: color 160ms ease; }
+    .eq-label { font-family: var(--font-hud); font-size: 28px; letter-spacing: 2.5px; transition: color 160ms ease; }
+    .eq-bar-outer.active .eq-main svg,
+    .eq-bar-outer.active .eq-label { color: #061238; }
+    .eq-handle-tag {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--p3-cyan-pale);
+    }
+
+    .eq-inspect-card {
+      width: min(36vw, 430px);
+      background: rgba(6, 15, 56, 0.94);
+      border: 1px solid var(--p3-cyan-border);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+      box-shadow: 12px 12px 0 rgba(196, 0, 26, 0.8);
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ── 5. S.E.E.S. WALKMAN HUD (Exact from MusicPlayer.css) ── */
+    .p3m-dock {
+      position: fixed;
+      bottom: 24px;
+      right: 22px;
+      z-index: 20000;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      user-select: none;
+    }
+    .p3m-walkman-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    @keyframes p3m-sway {
+      0%, 100% { transform: rotate(-5.5deg); }
+      50% { transform: rotate(-2.2deg); }
+    }
+    .p3m-walkman {
+      position: relative;
+      width: 48px;
+      height: 150px;
+      transform: rotate(-4.5deg);
+      cursor: pointer;
+    }
+    .p3m-walkman.playing { animation: p3m-sway 3.4s ease-in-out infinite; }
+    .p3m-walkman-img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .p3m-oled {
+      position: absolute;
+      left: 31.5%;
+      top: 32.2%;
+      width: 45%;
+      height: 42.2%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 1px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .p3m-oled-txt {
+      font-family: var(--font-mono);
+      font-size: 6px;
+      font-weight: 700;
+      color: #021925;
+      line-height: 1;
+    }
+    .p3m-oled-eq {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 1.5px;
+      width: 100%;
+      height: 54%;
+    }
+    @keyframes eqB1 { 0%, 100% { transform: scaleY(0.24); } 50% { transform: scaleY(0.95); } }
+    @keyframes eqB2 { 0%, 100% { transform: scaleY(0.76); } 45% { transform: scaleY(0.2); } 85% { transform: scaleY(0.96); } }
+    @keyframes eqB3 { 0%, 100% { transform: scaleY(0.4); } 35% { transform: scaleY(1); } 75% { transform: scaleY(0.3); } }
+    .p3m-oled-col {
+      width: 3px;
+      height: 100%;
+      transform-origin: bottom center;
+      transform: scaleY(0.18);
+      background: repeating-linear-gradient(to top, #021b28 0 2.5px, transparent 2.5px 4.5px);
+    }
+    .p3m-oled.playing .c1 { animation: eqB1 0.56s steps(5) infinite; }
+    .p3m-oled.playing .c2 { animation: eqB2 0.48s steps(5) infinite; }
+    .p3m-oled.playing .c3 { animation: eqB3 0.64s steps(5) infinite; }
+    .p3m-oled.playing .c4 { animation: eqB2 0.52s steps(5) infinite; }
+    .p3m-oled.playing .c5 { animation: eqB1 0.6s steps(5) infinite; }
+
+    .p3m-hud-toggle {
+      padding: 3px 9px;
+      border: 1px solid var(--p3-cyan-border);
+      background: rgba(6, 15, 56, 0.9);
+      color: var(--p3-cyan-bright);
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 1px;
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+    }
+    .p3m-wing {
+      min-width: 268px;
+      padding: 11px 16px;
+      background: rgba(6, 16, 62, 0.95);
+      border: 1px solid var(--p3-cyan-border);
+      clip-path: polygon(14px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+      box-shadow: 6px 6px 0 var(--p3-crimson-bright);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: transform 220ms var(--p3-ease), opacity 180ms ease;
+    }
+    .p3m-wing.closed {
+      opacity: 0;
+      transform: translate3d(28px, 0, 0) scaleX(0.2);
+      pointer-events: none;
+    }
+    .p3m-ctrl-btn {
+      background: rgba(60, 226, 255, 0.14);
+      border: 1px solid var(--p3-cyan-border);
+      color: var(--p3-white);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+    .p3m-ctrl-btn:hover { background: var(--p3-cyan); color: #05102e; }
+
+    .p3-toast {
+      position: fixed;
+      top: 66px;
+      right: 22px;
+      z-index: 25000;
+      padding: 8px 16px;
+      background: var(--p3-white);
+      color: #071238;
+      border-left: 5px solid var(--p3-crimson-bright);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: all 180ms var(--p3-ease);
+    }
+    .p3-toast.show { opacity: 1; transform: translateY(0); }
+
+    .p3-credit {
+      position: fixed;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9000;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.36);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* ── MOBILE RESPONSIVE ADAPTATION ── */
+    @media (max-width: 820px) {
+      .p3-hero-portrait-wrap {
+        width: 100vw;
+        height: 62vh;
+        right: 0;
+        top: 0;
+      }
+      .p3-hero-portrait {
+        mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85) 30%, rgba(0,0,0,0.2) 75%, rgba(0,0,0,0) 100%);
+        -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85) 30%, rgba(0,0,0,0.2) 75%, rgba(0,0,0,0) 100%);
+      }
+      .p3-overlay { padding-left: 18px; align-items: flex-end; padding-bottom: 108px; }
+      .p3-menu { padding: 0; gap: 6px; }
+      .p3-label-base { font-size: 44px !important; }
+      .p3-skew-wrap { transform: none !important; }
+      .p3-name-tag { font-size: 46px; left: 16px; top: 14px; transform: rotate(10deg); }
+
+      .p3-status-nav { top: 68px; left: 14px; transform: none; }
+      .p3-status-nav-btn { font-size: 26px; }
+      .p3-char-sheet {
+        top: 114px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-height: calc(100dvh - 200px);
+        overflow-y: auto;
+        transform: none;
+      }
+      .p3-char-top-strip { grid-template-columns: auto 1fr; padding: 12px 14px; }
+      .p3-meters { display: none; }
+      .p3-meta-kv-grid { grid-template-columns: 1fr 1fr; }
+      .p3-skill-chips { grid-template-columns: 1fr; }
+      .p3-role-stamp { display: none; }
+
+      .qst-board {
+        top: 76px;
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-height: calc(100dvh - 165px);
+        clip-path: none;
+        padding: 14px 14px 16px;
+      }
+      .qst-row-content { padding: 0 12px 0 82px; }
+      .qst-row-np { width: 72px; }
+
+      .eq-layout {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 78px 12px 100px;
+        gap: 12px;
+        overflow-y: auto;
+      }
+      .eq-bar, .eq-bar-red { width: 100%; height: 52px; }
+      .eq-bar-outer.active .eq-bar, .eq-bar-outer.active .eq-bar-red { height: 60px; }
+      .eq-role-tag { display: none; }
+      .eq-main { padding-left: 4px; }
+      .eq-label { font-size: 22px; }
+      .eq-inspect-card { width: 100%; padding: 16px; }
+
+      .p3-hint { display: none; }
+      .p3m-dock { bottom: 14px; right: 12px; }
+      .p3m-walkman { width: 38px; height: 118px; }
+      .p3m-wing { min-width: 220px; }
+      .p3-credit { left: 12px; transform: none; font-size: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="p3-stage" data-screen="menu">
+    <canvas id="p3Canvas"></canvas>
+    <div class="p3-bg-ring" aria-hidden="true"></div>
+
+    <!-- Hancifer Electric-Blue Portrait -->
+    <div class="p3-hero-portrait-wrap">
+      <img src="/assets/profiles/hancifer-portrait.jpg" alt="Hancifer" class="p3-hero-portrait" />
+    </div>
+
+    <!-- 148ms 3-Cut Sakuga Impact Overlay -->
+    <div class="pt-impact" id="ptCut1"></div>
+    <div class="pt-impact" id="ptCut2"></div>
+    <div class="pt-impact" id="ptCut3"></div>
+
+    <!-- Top Utility Controls -->
+    <div class="p3-top-utility">
+      <button type="button" class="p3-util-btn p3-util-back" id="p3BackBtn" style="display:none">← MENU</button>
+      <a href="/" class="p3-util-btn">220V RECORDS ↗</a>
+      <button type="button" class="p3-util-btn" id="p3ShareBtn">SHARE</button>
+    </div>
+
+    <!-- ═══════════════ SCREEN 0: P3R MAIN MENU ═══════════════ -->
+    <section class="p3-screen active" id="scr-menu">
+      <div class="p3-overlay">
+        <div class="p3-name-tag" aria-hidden="true">
+          <span>HANCIFER</span>
+          <span>220V</span>
+        </div>
+
+        <div>
+          <nav class="p3-menu" id="p3MainMenu" aria-label="Hancifer Persona 3 Menu"></nav>
+          <div class="p3-menu-sub">TWO-TWENTY VOLT RECORDS • 4KSATRIA COLLECTIVE</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ SCREEN 1: ARTIST STATUS ═══════════════ -->
+    <section class="p3-screen" id="scr-status">
+      <div class="p3-page-title">STATUS</div>
+
+      <div class="p3-status-nav">
+        <button type="button" class="p3-status-nav-btn" id="stPrevBtn"><span class="p3-status-arrow">◄</span>LB</button>
+        <div class="p3-status-dots" id="stDots"></div>
+        <button type="button" class="p3-status-nav-btn" id="stNextBtn">RB<span class="p3-status-arrow">►</span></button>
+        <span class="p3-status-tab-tag" id="stTabTag">CHARACTER PROFILE</span>
+      </div>
+
+      <div class="p3-char-sheet" id="stSheetBody"></div>
+      <div class="p3-role-stamp">220V // 4KSATRIA</div>
+    </section>
+
+    <!-- ═══════════════ SCREEN 2: DISCOGRAPHY QUEST BOARD ═══════════════ -->
+    <section class="p3-screen" id="scr-discography">
+      <div class="p3-page-title">DISCOGRAPHY</div>
+      <div class="qst-board">
+        <div class="qst-header">
+          <div class="qst-watermark">CATALOG &amp; RELEASES</div>
+          <div class="qst-tabs" id="qstTabs"></div>
+        </div>
+        <div class="qst-list" id="qstList"></div>
+        <div class="qst-task-box" id="qstBrief"></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ SCREEN 3: 4KSATRIA & CREW ═══════════════ -->
+    <section class="p3-screen" id="scr-crew">
+      <div class="p3-page-title">4KSATRIA</div>
+      <div class="p3-char-sheet" style="top:max(115px,16vh)">
+        <div class="p3-char-top-strip">
+          <div class="p3-lv-box">
+            <span class="p3-lv-lbl">UNIT</span>
+            <span class="p3-lv-num">4K</span>
+          </div>
+          <div>
+            <div class="p3-char-name">4KSATRIA COLLECTIVE</div>
+            <div class="p3-char-title">CREW • COLLABORATIONS • TWO-TWENTY VOLT RECORDS</div>
+          </div>
+        </div>
+        <div class="p3-white-band">
+          <div class="p3-band-head">
+            <span class="p3-arcana">AFFILIATED ROSTER &amp; PRODUCTION</span>
+            <span class="p3-pill-badge">ACTIVE UNIT</span>
+          </div>
+          <p class="p3-bio-copy" style="margin-bottom:12px">
+            Hancifer operates both as a solo recording artist/producer under Two-Twenty Volt Records and alongside the 4Ksatria collective — handling executive production, songwriting, and vocal mix/mastering across releases.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button" class="qst-action-btn" id="crewGotoTracksBtn">VIEW 4KSATRIA RELEASES →</button>
+            <a href="https://220link.my.id/callingkamu" target="_blank" rel="noreferrer" class="qst-action-btn alt">STREAM CALLING KAMU ↗</a>
+          </div>
+        </div>
+        <div class="p3-skill-chips">
+          <div class="p3-skill-chip"><strong>4KSATRIA</strong><span>Collective Releases &amp; Joint Sessions</span></div>
+          <div class="p3-skill-chip"><strong>TWO-TWENTY VOLT RECORDS</strong><span>Official Label Imprint &amp; Global DSP</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ SCREEN 4: SOCIALS EQUIP BARS ═══════════════ -->
+    <section class="p3-screen" id="scr-socials">
+      <div class="p3-page-title">SOCIALS</div>
+      <div class="eq-layout">
+        <div class="eq-bars-col" id="eqBarsCol"></div>
+        <div class="eq-inspect-card" id="eqInspectCard"></div>
+      </div>
+    </section>
+
+    <!-- Keyboard Hint Bar -->
+    <div class="p3-hint" id="p3HintBar">
+      <div class="p3-hint-row"><span class="p3-hint-key">↑↓</span><span>SELECT</span></div>
+      <div class="p3-hint-row"><span class="p3-hint-key">↵</span><span>CONFIRM</span></div>
+      <div class="p3-hint-row"><span class="p3-hint-key">ESC</span><span>MENU</span></div>
+    </div>
+
+    <!-- S.E.E.S. WALKMAN FLOATING AUDIO HUD -->
+    <div class="p3m-dock">
+      <div class="p3m-wing" id="p3mWing">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0">
+            <img src="/assets/p3r/earcup.webp" alt="Audio" style="width:26px;height:26px;object-fit:contain" />
+            <div style="min-width:0">
+              <div style="font-family:var(--font-mono);font-size:9px;color:var(--p3-cyan);letter-spacing:1px">S.E.E.S. WALKMAN</div>
+              <div id="p3mTitle" style="font-family:var(--font-hud-condensed);font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:175px">SELECT TRACK</div>
+            </div>
+          </div>
+          <button type="button" class="p3m-ctrl-btn" id="p3mPlayBtn">▶</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+          <span id="p3mArtist" style="font-family:var(--font-mono);font-size:10px;color:var(--p3-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Hancifer / 4Ksatria</span>
+          <div style="display:flex;gap:4px">
+            <button type="button" class="p3m-ctrl-btn" id="p3mPrevBtn" title="Previous">⏮</button>
+            <button type="button" class="p3m-ctrl-btn" id="p3mNextBtn" title="Next">⏭</button>
+            <button type="button" class="p3m-ctrl-btn" id="p3mMuteBtn" title="Mute">🔊</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p3m-walkman-col">
+        <button type="button" class="p3m-hud-toggle" id="p3mToggleWing">HUD ▾</button>
+        <div class="p3m-walkman" id="p3mWalkman" title="Click to Play / Pause">
+          <img src="/assets/p3r/walkman.webp" alt="Walkman" class="p3m-walkman-img" />
+          <div class="p3m-oled" id="p3mOled">
+            <span class="p3m-oled-txt" id="p3mOledTxt">STBY</span>
+            <div class="p3m-oled-eq">
+              <span class="p3m-oled-col c1"></span>
+              <span class="p3m-oled-col c2"></span>
+              <span class="p3m-oled-col c3"></span>
+              <span class="p3m-oled-col c4"></span>
+              <span class="p3m-oled-col c5"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <audio id="p3mAudio" preload="metadata"></audio>
+    </div>
+
+    <div class="p3-toast" id="p3Toast">✓ COPIED TO CLIPBOARD</div>
+    <div class="p3-credit">HANCIFER CUSTOM EDITION • P3R UI BY ROHIT POUL (MIT) • © ATLUS / SEGA</div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const safeUrl = u => {
+        const s = String(u || '').trim();
+        if (!s) return '#';
+        if (/^https?:\/\//i.test(s) || s.startsWith('/')) return s;
+        return 'https://' + s;
+      };
+
+      /* ── 1. CACHED WEB AUDIO CLICK SFX (from useClickSound.js) ── */
+      let audioCtx = null;
+      let clickBuf = null;
+      function playClick(vol = 0.3) {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          if (!clickBuf) return;
+          const src = audioCtx.createBufferSource();
+          const g = audioCtx.createGain();
+          g.gain.value = vol;
+          src.buffer = clickBuf;
+          src.connect(g);
+          g.connect(audioCtx.destination);
+          src.start(0);
+        } catch {}
+      }
+      fetch('/assets/p3r/sfx-click.mp3')
+        .then(r => r.arrayBuffer())
+        .then(b => {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!audioCtx && Ctx) audioCtx = new Ctx();
+          return audioCtx ? audioCtx.decodeAudioData(b) : null;
+        })
+        .then(decoded => { clickBuf = decoded; })
+        .catch(() => {});
+
+      document.addEventListener('click', e => {
+        if (e.target.closest('button, a, [data-click-sfx]')) playClick(0.32);
+      }, true);
+
+      /* ── 2. LIVE TARTARUS WATER-CAUSTIC / CYAN SHARD CANVAS ── */
+      const cvs = document.getElementById('p3Canvas');
+      const ctx = cvs.getContext('2d');
+      let W = 0, H = 0;
+      const shards = Array.from({ length: 26 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 2 + Math.random() * 6,
+        vy: -0.00025 - Math.random() * 0.00055,
+        vx: (Math.random() - 0.5) * 0.00025,
+        a: 0.14 + Math.random() * 0.42,
+        rot: Math.random() * Math.PI * 2,
+      }));
+      function resizeCvs() {
+        W = cvs.width = window.innerWidth;
+        H = cvs.height = window.innerHeight;
+      }
+      resizeCvs();
+      window.addEventListener('resize', resizeCvs, { passive: true });
+      function drawBg(t) {
+        ctx.clearRect(0, 0, W, H);
+        // Subtle sweeping cyan light beams
+        const g = ctx.createLinearGradient(0, 0, W * 0.8, H);
+        g.addColorStop(0, 'rgba(60, 226, 255, 0.05)');
+        g.addColorStop(0.5, 'rgba(13, 35, 118, 0.02)');
+        g.addColorStop(1, 'rgba(224, 30, 55, 0.04)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        shards.forEach(s => {
+          s.x = (s.x + s.vx + 1) % 1;
+          s.y = (s.y + s.vy + 1) % 1;
+          s.rot += 0.012;
+          const px = s.x * W, py = s.y * H;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(s.rot);
+          ctx.fillStyle = `rgba(142, 245, 255, ${s.a * (0.65 + 0.35 * Math.sin(t * 0.002 + s.rot))})`;
+          ctx.beginPath();
+          ctx.moveTo(0, -s.r);
+          ctx.lineTo(s.r * 0.75, s.r);
+          ctx.lineTo(-s.r * 0.75, s.r);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+        requestAnimationFrame(drawBg);
+      }
+      requestAnimationFrame(drawBg);
+
+      /* ── 3. BOOT DATA FROM SERVER ── */
+      const BOOT = window.__PROFILE_DATA__ || {};
+      const ALL_TRACKS = Array.isArray(BOOT.tracks) && BOOT.tracks.length ? BOOT.tracks : [
+        { title: 'BLM ADA', artist: 'Hancifer', tag: 'HANCIFER', category: 'hancifer', year: '2026', url: 'https://open.spotify.com', cover: '/assets/logo-white.png', desc: 'High-energy Hip-Hop / Trap single by Hancifer under Two-Twenty Volt Records.' },
+        { title: 'Calling Kamu', artist: '4Ksatria, loch!', tag: '4KSATRIA', category: '4ksatria', year: '2026', url: 'https://220link.my.id/callingkamu', cover: '', audioUrl: '', desc: 'Official 4Ksatria single distributed via Two-Twenty Volt Records.' },
+      ];
+
+      /* ── 4. SCREEN ROUTER + 3-CUT SAKUGA TRANSITION ── */
+      const stage = document.getElementById('p3-stage');
+      const backBtn = document.getElementById('p3BackBtn');
+      let currentScreen = 'menu';
+
+      function triggerSakuga() {
+        const c1 = document.getElementById('ptCut1');
+        const c2 = document.getElementById('ptCut2');
+        const c3 = document.getElementById('ptCut3');
+        c1.className = 'pt-impact'; c2.className = 'pt-impact'; c3.className = 'pt-impact';
+        void c1.offsetWidth;
+        c1.classList.add('play-1');
+        c2.classList.add('play-2');
+        c3.classList.add('play-3');
+      }
+
+      function goScreen(scr, withSakuga = true) {
+        if (scr === currentScreen) return;
+        if (withSakuga && scr !== 'menu') triggerSakuga();
+        currentScreen = scr;
+        stage.dataset.screen = scr;
+        document.querySelectorAll('.p3-screen').forEach(el => {
+          el.classList.toggle('active', el.id === 'scr-' + scr);
+        });
+        backBtn.style.display = scr === 'menu' ? 'none' : 'inline-flex';
+      }
+      backBtn.addEventListener('click', () => goScreen('menu', false));
+
+      /* ── 5. P3R MAIN MENU (Exact Skewed Triangle Geometry) ── */
+      const MENU_ITEMS = [
+        { id: 'status', label: 'ARTIST STATUS', fontSize: 76, offsetX: 0, offsetY: 0, skew: -6, skewY: 8 },
+        { id: 'discography', label: 'DISCOGRAPHY', fontSize: 68, offsetX: 18, offsetY: 8, skew: -10, skewY: -7 },
+        { id: 'crew', label: '4KSATRIA', fontSize: 70, offsetX: 8, offsetY: 6, skew: -2, skewY: -3 },
+        { id: 'socials', label: 'SOCIALS', fontSize: 68, offsetX: 14, offsetY: 8, skew: -4, skewY: 6 },
+      ];
+      let menuActive = 0;
+      const menuEl = document.getElementById('p3MainMenu');
+
+      function renderMainMenu() {
+        menuEl.innerHTML = MENU_ITEMS.map((item, i) => {
+          const isActive = i === menuActive;
+          const estW = Math.round(item.label.length * item.fontSize * 0.58 + 84);
+          const estH = Math.round(item.fontSize * 0.94);
+          const clip = `polygon(0px 0px, ${estW}px ${Math.round(estH * 0.5)}px, 0px ${estH}px)`;
+          return `
+            <button type="button" class="p3-row ${isActive ? 'active' : ''}" data-m-idx="${i}" style="margin-left:${item.offsetX}px;margin-top:${item.offsetY}px">
+              <div class="p3-skew-wrap" style="transform:skewX(${item.skew}deg) skewY(${item.skewY}deg)">
+                <div class="p3-shadow-tri" style="width:${estW}px;height:${estH}px;clip-path:${clip}"></div>
+                <div class="p3-highlight" style="width:${estW}px;height:${estH}px;clip-path:${clip}"></div>
+                <div class="p3-label-wrap">
+                  <span class="p3-label-base p3-label-dark" style="font-size:${item.fontSize}px">${item.label}</span>
+                  <span class="p3-label-base p3-label-bright" style="font-size:${item.fontSize}px;clip-path:${clip}" aria-hidden="true">${item.label}</span>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+      renderMainMenu();
+
+      menuEl.addEventListener('pointerover', e => {
+        const btn = e.target.closest('[data-m-idx]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.mIdx);
+        if (idx !== menuActive) {
+          menuActive = idx;
+          menuEl.querySelectorAll('.p3-row').forEach((r, i) => r.classList.toggle('active', i === menuActive));
+          playClick(0.16);
+        }
+      });
+      menuEl.addEventListener('click', e => {
+        const btn = e.target.closest('[data-m-idx]');
+        if (!btn) return;
+        menuActive = Number(btn.dataset.mIdx);
+        goScreen(MENU_ITEMS[menuActive].id, true);
+      });
+
+      /* ── 6. SCREEN 1: ARTIST STATUS TABS ── */
+      const STATUS_TABS = [
+        {
+          tag: 'CHARACTER PROFILE',
+          render: () => `
+            <div class="p3-char-top-strip">
+              <div class="p3-lv-box"><span class="p3-lv-lbl">LV</span><span class="p3-lv-num">26</span></div>
+              <div>
+                <div class="p3-char-name">HANCIFER</div>
+                <div class="p3-char-title">RAPPER • PRODUCER • MIX / MASTER ENGINEER</div>
+              </div>
+              <div class="p3-meters">
+                <div>
+                  <div class="p3-meter-top"><span>OUTPUT</span><span>220V</span></div>
+                  <div class="p3-meter-bar"><div class="p3-meter-fill" style="width:100%"></div></div>
+                </div>
+                <div>
+                  <div class="p3-meter-top"><span>TEMPO</span><span>142 BPM</span></div>
+                  <div class="p3-meter-bar"><div class="p3-meter-fill crimson" style="width:88%"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="p3-white-band">
+              <div class="p3-band-head">
+                <span class="p3-arcana">ARCANA // TWO-TWENTY VOLT RECORDS</span>
+                <span class="p3-pill-badge">OFFICIAL ROSTER</span>
+              </div>
+              <div class="p3-meta-kv-grid">
+                <div><div class="p3-kv-k">HANDLE</div><div class="p3-kv-v">${esc(BOOT.handle || '@hancifermusic')}</div></div>
+                <div><div class="p3-kv-k">COLLECTIVE</div><div class="p3-kv-v">4Ksatria</div></div>
+                <div><div class="p3-kv-k">DIVISION</div><div class="p3-kv-v">Two-Twenty Volt</div></div>
+              </div>
+              <p class="p3-bio-copy">${esc(BOOT.bio || 'Independent rapper, producer, and audio engineer crafting dark high-voltage Hip-Hop, Trap, and experimental nocturnal sounds under Two-Twenty Volt Records & 4Ksatria.')}</p>
+            </div>
+          `,
+        },
+        {
+          tag: 'EQUIPPED SOUND & ROLES',
+          render: () => `
+            <div class="p3-skill-chips">
+              <div class="p3-skill-chip"><strong>HIP-HOP &amp; 808 PRODUCTION</strong><span>Aggressive low-end synthesis, nocturnal trap &amp; drum programming.</span></div>
+              <div class="p3-skill-chip"><strong>VOCAL RECORDING &amp; RAP</strong><span>Sharp cadence, layered ad-libs, and bilingual underground delivery.</span></div>
+              <div class="p3-skill-chip"><strong>MIX &amp; MASTERING ENGINEER</strong><span>Crisp commercial loudness, spatial stereo imaging &amp; vocal chains.</span></div>
+              <div class="p3-skill-chip"><strong>4KSATRIA &amp; A&amp;R DIRECTION</strong><span>Collaborative production &amp; sound curation at Two-Twenty Volt Records.</span></div>
+            </div>
+          `,
+        },
+      ];
+      let stIdx = 0;
+      function renderStatus() {
+        document.getElementById('stTabTag').textContent = STATUS_TABS[stIdx].tag;
+        document.getElementById('stDots').innerHTML = STATUS_TABS.map((_, i) => `<button type="button" class="p3-status-dot ${i === stIdx ? 'active' : ''}" data-st-dot="${i}"></button>`).join('');
+        document.getElementById('stSheetBody').innerHTML = STATUS_TABS[stIdx].render();
+      }
+      renderStatus();
+      document.getElementById('stPrevBtn').addEventListener('click', () => { stIdx = (stIdx - 1 + STATUS_TABS.length) % STATUS_TABS.length; renderStatus(); });
+      document.getElementById('stNextBtn').addEventListener('click', () => { stIdx = (stIdx + 1) % STATUS_TABS.length; renderStatus(); });
+      document.getElementById('stDots').addEventListener('click', e => {
+        const d = e.target.closest('[data-st-dot]');
+        if (d) { stIdx = Number(d.dataset.stDot); renderStatus(); }
+      });
+
+      /* ── 7. SCREEN 2: DISCOGRAPHY QUEST BOARD ── */
+      const DISC_TABS = [
+        { id: 'all', label: 'ALL' },
+        { id: 'hancifer', label: 'HANCIFER' },
+        { id: '4ksatria', label: '4KSATRIA' },
+        { id: 'mv', label: 'MIX / MV' },
+      ];
+      let discTabIdx = 0;
+      let discSelIdx = 0;
+
+      function getFilteredTracks() {
+        const cat = DISC_TABS[discTabIdx].id;
+        if (cat === 'all') return ALL_TRACKS;
+        return ALL_TRACKS.filter(t => (t.category || '').toLowerCase() === cat || (cat === '4ksatria' && String(t.artist + ' ' + t.tag).toLowerCase().includes('4ksatria')) || (cat === 'hancifer' && String(t.artist).toLowerCase().includes('hancifer') && (t.category || '') !== 'mv'));
+      }
+
+      function renderDiscography() {
+        document.getElementById('qstTabs').innerHTML = DISC_TABS.map((t, i) => `
+          <button type="button" class="qst-tab-btn ${i === discTabIdx ? 'active' : ''}" data-dtab="${i}">${t.label}</button>
+        `).join('');
+
+        const list = getFilteredTracks();
+        if (discSelIdx >= list.length) discSelIdx = 0;
+        const sel = list[discSelIdx] || ALL_TRACKS[0];
+
+        document.getElementById('qstList').innerHTML = list.length ? list.map((tr, i) => `
+          <div class="qst-row-outer ${i === discSelIdx ? 'active' : ''}">
+            <div class="qst-row-slash"></div>
+            <button type="button" class="qst-row" data-drow="${i}">
+              <img class="qst-row-np" src="${esc(tr.cover || '/assets/profiles/hancifer-portrait.jpg')}" alt="" />
+              <span class="qst-row-fill"></span>
+              <div class="qst-row-content">
+                <span class="qst-row-title">${esc(tr.title)}</span>
+                <span class="qst-row-artist">${esc(tr.artist)}</span>
+                <span class="qst-row-tag">${esc(tr.tag || 'RELEASE')}</span>
+              </div>
+            </button>
+          </div>
+        `).join('') : '<div style="padding:18px;font-family:var(--font-mono);font-size:12px;color:var(--p3-text-secondary)">No entries in this filter yet.</div>';
+
+        if (sel) {
+          document.getElementById('qstBrief').innerHTML = `
+            <div class="qst-task-label">RELEASE BRIEF // ${esc(sel.tag || 'CATALOG')} • ${esc(sel.year || '2026')}</div>
+            <div class="qst-task-desc"><strong>${esc(sel.artist)} — ${esc(sel.title)}</strong><br/>${esc(sel.desc || 'Official Two-Twenty Volt Records & 4Ksatria catalog entry.')}</div>
+            <div class="qst-task-actions">
+              ${sel.audioUrl ? `<button type="button" class="qst-action-btn" data-play-track-url="${esc(sel.audioUrl)}" data-play-track-title="${esc(sel.title)}" data-play-track-artist="${esc(sel.artist)}">▶ PLAY IN WALKMAN</button>` : ''}
+              ${sel.url ? `<a href="${esc(safeUrl(sel.url))}" target="_blank" rel="noreferrer" class="qst-action-btn alt">OPEN STREAM / LINK →</a>` : ''}
+            </div>
+          `;
+        }
+      }
+      renderDiscography();
+
+      document.getElementById('qstTabs').addEventListener('click', e => {
+        const b = e.target.closest('[data-dtab]');
+        if (!b) return;
+        discTabIdx = Number(b.dataset.dtab);
+        discSelIdx = 0;
+        renderDiscography();
+      });
+      document.getElementById('qstList').addEventListener('click', e => {
+        const r = e.target.closest('[data-drow]');
+        if (!r) return;
+        discSelIdx = Number(r.dataset.drow);
+        renderDiscography();
+      });
+      document.getElementById('crewGotoTracksBtn').addEventListener('click', () => {
+        discTabIdx = 2; // 4KSATRIA filter
+        discSelIdx = 0;
+        renderDiscography();
+        goScreen('discography', true);
+      });
+
+      /* ── 8. SCREEN 4: SOCIALS EQUIP BARS ── */
+      const SOCIAL_SVG = {
+        spotify: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm5.5 17.3a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 0 1-.33-1.46c4.58-1.05 8.5-.6 11.67 1.34.35.22.46.68.24 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.99-8.15-2.56-11.97-1.4a.94.94 0 1 1-.55-1.79c4.36-1.32 9.78-.68 13.5 1.6.44.27.58.85.31 1.28zm.13-3.4C15.22 8.34 8.84 8.12 5.14 9.25a1.12 1.12 0 1 1-.65-2.15c4.24-1.29 11.3-1.04 15.76 1.61a1.12 1.12 0 0 1-1.15 1.93z"/></svg>',
+        instagram: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2zm0 1.8A3.95 3.95 0 0 0 3.8 7.75v8.5A3.95 3.95 0 0 0 7.75 20.2h8.5a3.95 3.95 0 0 0 3.95-3.95v-8.5A3.95 3.95 0 0 0 16.25 3.8h-8.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 1.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z"/></svg>',
+        youtube: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.87.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg>',
+        tiktok: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.2V2h-3.4v13.7a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .8.1V9.4a6.3 6.3 0 1 0 5.5 6.3V8.9a8.2 8.2 0 0 0 4.8 1.5V7a4.8 4.8 0 0 1-1-.3z"/></svg>',
+        discord: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37A19.8 19.8 0 0 0 15.43 2.85a13.8 13.8 0 0 0-.61 1.25 18.3 18.3 0 0 0-5.49 0A12.6 12.6 0 0 0 8.71 2.85a19.7 19.7 0 0 0-4.89 1.52C.53 9.05-.32 13.58.1 18.06a19.9 19.9 0 0 0 5.99 3.03c.46-.63.87-1.3 1.23-1.99-.65-.25-1.27-.55-1.87-.89l.37-.29c3.93 1.79 8.18 1.79 12.06 0l.37.29c-.6.34-1.22.64-1.87.89.36.7.77 1.36 1.23 1.99a19.9 19.9 0 0 0 6-3.03c.5-5.18-.84-9.67-3.55-13.66z"/></svg>',
+        link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+      };
+
+      const SOCIAL_CHANNELS = (Array.isArray(BOOT.socials) && BOOT.socials.length ? BOOT.socials : [
+        { platform: 'instagram', label: 'INSTAGRAM', handle: '@hancifermusic', url: 'https://instagram.com/hancifermusic', desc: 'Official Instagram — behind-the-scenes studio sessions, snippets & announcements.' },
+        { platform: 'spotify', label: 'SPOTIFY', handle: 'Hancifer', url: 'https://open.spotify.com', desc: 'Stream official Hancifer & 4Ksatria releases on Spotify.' },
+        { platform: 'youtube', label: 'YOUTUBE', handle: 'Hancifer / 220V', url: 'https://www.youtube.com/watch?v=SxYGEKXQIsY', desc: 'Music videos, mix/master showcases, and Two-Twenty Volt Records premieres.' },
+        { platform: 'tiktok', label: 'TIKTOK', handle: '@hancifermusic', url: 'https://tiktok.com', desc: 'Short-form beat breakdowns, vocal mixes & previews.' },
+      ]);
+      let socIdx = 0;
+
+      function renderSocials() {
+        document.getElementById('eqBarsCol').innerHTML = SOCIAL_CHANNELS.map((s, i) => `
+          <div class="eq-bar-outer ${i === socIdx ? 'active' : ''}">
+            <div class="eq-bar-red"></div>
+            <button type="button" class="eq-bar" data-sbar="${i}">
+              <span class="eq-bar-fill"></span>
+              <span class="eq-role-tag">0${i + 1}</span>
+              <span class="eq-main">
+                ${SOCIAL_SVG[(s.platform || '').toLowerCase()] || SOCIAL_SVG.link}
+                <span class="eq-label">${esc((s.label || s.platform || 'LINK').toUpperCase())}</span>
+              </span>
+              <span class="eq-handle-tag">${esc(s.handle || '')}</span>
+            </button>
+          </div>
+        `).join('');
+
+        const cur = SOCIAL_CHANNELS[socIdx] || SOCIAL_CHANNELS[0];
+        document.getElementById('eqInspectCard').innerHTML = `
+          <div style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:1.5px;color:var(--p3-cyan)">DIRECT CHANNEL // 0${socIdx + 1}</div>
+          <div style="font-family:var(--font-display);font-size:34px;line-height:0.95">${esc((cur.label || cur.platform || 'LINK').toUpperCase())}</div>
+          <div style="font-family:var(--font-mono);font-size:12px;color:var(--p3-cyan-bright)">${esc(cur.handle || cur.url)}</div>
+          <p style="font-size:13px;line-height:1.5;color:var(--p3-text-secondary)">${esc(cur.desc || 'Connect directly with Hancifer on this platform.')}</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+            <a href="${esc(safeUrl(cur.url))}" target="_blank" rel="noreferrer" class="qst-action-btn">OPEN ${esc((cur.platform || 'LINK').toUpperCase())} ↗</a>
+            <button type="button" class="qst-action-btn alt" data-copy-str="${esc(safeUrl(cur.url))}">COPY URL</button>
+          </div>
+        `;
+      }
+      renderSocials();
+
+      document.getElementById('eqBarsCol').addEventListener('pointerover', e => {
+        const b = e.target.closest('[data-sbar]');
+        if (!b) return;
+        const i = Number(b.dataset.sbar);
+        if (i !== socIdx) { socIdx = i; renderSocials(); playClick(0.15); }
+      });
+      document.getElementById('eqBarsCol').addEventListener('click', e => {
+        const b = e.target.closest('[data-sbar]');
+        if (!b) return;
+        const i = Number(b.dataset.sbar);
+        if (i === socIdx) {
+          const cur = SOCIAL_CHANNELS[socIdx];
+          if (cur && cur.url) window.open(safeUrl(cur.url), '_blank', 'noopener');
+        } else {
+          socIdx = i;
+          renderSocials();
+        }
+      });
+
+      /* ── 9. S.E.E.S. WALKMAN AUDIO ENGINE ── */
+      const PLAYLIST = (Array.isArray(BOOT.walkmanTracks) && BOOT.walkmanTracks.length ? BOOT.walkmanTracks : ALL_TRACKS.filter(t => t.audioUrl));
+      const wmAudio = document.getElementById('p3mAudio');
+      const wmEl = document.getElementById('p3mWalkman');
+      const wmOled = document.getElementById('p3mOled');
+      const wmOledTxt = document.getElementById('p3mOledTxt');
+      const wmWing = document.getElementById('p3mWing');
+      const wmPlayBtn = document.getElementById('p3mPlayBtn');
+      let wmIdx = 0;
+
+      function syncWalkmanUI() {
+        const tr = PLAYLIST[wmIdx];
+        const playing = !wmAudio.paused && Boolean(wmAudio.src);
+        document.getElementById('p3mTitle').textContent = tr ? tr.title : 'NO PREVIEW LOADED';
+        document.getElementById('p3mArtist').textContent = tr ? tr.artist : 'Hancifer / 4Ksatria';
+        wmPlayBtn.textContent = playing ? '❚❚' : '▶';
+        wmEl.classList.toggle('playing', playing);
+        wmOled.classList.toggle('playing', playing);
+        wmOledTxt.textContent = playing ? 'PLAY' : 'PAUS';
+        document.getElementById('p3mMuteBtn').textContent = wmAudio.muted ? '🔇' : '🔊';
+      }
+
+      function loadWalkmanTrack(idx, autoPlay) {
+        if (!PLAYLIST.length) return;
+        wmIdx = (idx + PLAYLIST.length) % PLAYLIST.length;
+        wmAudio.src = PLAYLIST[wmIdx].audioUrl;
+        wmAudio.volume = 0.55;
+        if (autoPlay) wmAudio.play().catch(() => {});
+        syncWalkmanUI();
+      }
+      if (PLAYLIST.length) loadWalkmanTrack(0, false);
+
+      function toggleWalkmanPlay() {
+        if (!PLAYLIST.length) { showToast('NO AUDIO PREVIEW IN CATALOG YET'); return; }
+        if (!wmAudio.src) loadWalkmanTrack(0, true);
+        else if (wmAudio.paused) wmAudio.play().catch(() => {});
+        else wmAudio.pause();
+      }
+      wmEl.addEventListener('click', toggleWalkmanPlay);
+      wmPlayBtn.addEventListener('click', toggleWalkmanPlay);
+      document.getElementById('p3mPrevBtn').addEventListener('click', () => loadWalkmanTrack(wmIdx - 1, true));
+      document.getElementById('p3mNextBtn').addEventListener('click', () => loadWalkmanTrack(wmIdx + 1, true));
+      document.getElementById('p3mMuteBtn').addEventListener('click', () => { wmAudio.muted = !wmAudio.muted; syncWalkmanUI(); });
+      document.getElementById('p3mToggleWing').addEventListener('click', () => wmWing.classList.toggle('closed'));
+      wmAudio.addEventListener('play', syncWalkmanUI);
+      wmAudio.addEventListener('pause', syncWalkmanUI);
+      wmAudio.addEventListener('ended', () => loadWalkmanTrack(wmIdx + 1, true));
+
+      document.addEventListener('click', e => {
+        const pBtn = e.target.closest('[data-play-track-url]');
+        if (pBtn) {
+          const url = pBtn.dataset.playTrackUrl;
+          const found = PLAYLIST.findIndex(x => x.audioUrl === url);
+          if (found >= 0) loadWalkmanTrack(found, true);
+          else {
+            PLAYLIST.unshift({ title: pBtn.dataset.playTrackTitle, artist: pBtn.dataset.playTrackArtist, audioUrl: url });
+            loadWalkmanTrack(0, true);
+          }
+          wmWing.classList.remove('closed');
+        }
+        const cBtn = e.target.closest('[data-copy-str]');
+        if (cBtn) {
+          navigator.clipboard?.writeText(cBtn.dataset.copyStr).catch(() => {});
+          showToast('✓ URL COPIED');
+        }
+      });
+
+      /* ── 10. KEYBOARD NAVIGATION & SHARE TOAST ── */
+      const toast = document.getElementById('p3Toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2100);
+      }
+
+      document.getElementById('p3ShareBtn').addEventListener('click', async () => {
+        const u = window.location.href;
+        if (navigator.share) {
+          try { await navigator.share({ title: 'Hancifer — Two-Twenty Volt Records', text: 'Official Hancifer & 4Ksatria interactive profile.', url: u }); return; } catch {}
+        }
+        try { await navigator.clipboard.writeText(u); showToast('✓ LINK COPIED'); }
+        catch { showToast(u); }
+      });
+
+      window.addEventListener('keydown', e => {
+        if (currentScreen === 'menu') {
+          if (e.key === 'ArrowUp') { e.preventDefault(); menuActive = Math.max(0, menuActive - 1); renderMainMenu(); playClick(0.2); }
+          else if (e.key === 'ArrowDown') { e.preventDefault(); menuActive = Math.min(MENU_ITEMS.length - 1, menuActive + 1); renderMainMenu(); playClick(0.2); }
+          else if (e.key === 'Enter') { e.preventDefault(); playClick(0.32); goScreen(MENU_ITEMS[menuActive].id, true); }
+        } else {
+          if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); playClick(0.28); goScreen('menu', false); }
+          else if (currentScreen === 'status' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+            stIdx = (stIdx + (e.key === 'ArrowRight' ? 1 : -1) + STATUS_TABS.length) % STATUS_TABS.length;
+            renderStatus();
+            playClick(0.2);
+          } else if (currentScreen === 'discography') {
+            const list = getFilteredTracks();
+            if (e.key === 'ArrowUp') { discSelIdx = Math.max(0, discSelIdx - 1); renderDiscography(); playClick(0.18); }
+            else if (e.key === 'ArrowDown') { discSelIdx = Math.min(list.length - 1, discSelIdx + 1); renderDiscography(); playClick(0.18); }
+            else if (e.key === 'ArrowRight') { discTabIdx = (discTabIdx + 1) % DISC_TABS.length; discSelIdx = 0; renderDiscography(); playClick(0.2); }
+            else if (e.key === 'ArrowLeft') { discTabIdx = (discTabIdx - 1 + DISC_TABS.length) % DISC_TABS.length; discSelIdx = 0; renderDiscography(); playClick(0.2); }
+          } else if (currentScreen === 'socials') {
+            if (e.key === 'ArrowUp') { socIdx = Math.max(0, socIdx - 1); renderSocials(); playClick(0.18); }
+            else if (e.key === 'ArrowDown') { socIdx = Math.min(SOCIAL_CHANNELS.length - 1, socIdx + 1); renderSocials(); playClick(0.18); }
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

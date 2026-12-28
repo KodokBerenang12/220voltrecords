@@ -4687,10 +4687,12 @@
                 <div style="font-family:var(--font-display);font-size:1.45rem;line-height:1.05">${esc(p.displayName)}</div>
                 <div class="mono" style="color:var(--gray-500);font-size:0.62rem">${(p.socials || []).length} socials • ${(p.tracks || []).length} tracks</div>
               </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
                 <a href="/${esc(p.slug)}" target="_blank" rel="noreferrer" class="btn btn-outline btn-sm">VIEW ↗</a>
-                <button type="button" class="btn btn-outline btn-sm" data-prof-edit="${esc(p.id)}">EDIT</button>
-                <button type="button" class="btn btn-outline btn-sm" data-prof-del="${esc(p.id)}">HAPUS</button>
+                ${p.customLocked
+                  ? `<span class="status-pill approved" title="Managed directly in source code by developer">DEV CUSTOM (LOCKED)</span>`
+                  : `<button type="button" class="btn btn-outline btn-sm" data-prof-edit="${esc(p.id)}">EDIT</button>
+                     <button type="button" class="btn btn-outline btn-sm" data-prof-del="${esc(p.id)}">HAPUS</button>`}
               </div>
             </div>
           `).join('')
