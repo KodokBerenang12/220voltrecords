@@ -179,10 +179,7 @@
         <span class="brand-region">TWO-TWENTY VOLT<br/>RECORDS</span>
       </a>
 
-      <div class="nav-actions" style="margin-left:auto;display:flex;align-items:center;gap:10px">
-        <a href="#" id="apEditBtn" class="top-chip" style="display:none">EDIT PAGE ↗</a>
-        <button type="button" class="top-chip" id="apShareBtn" style="cursor:pointer">SHARE LINK</button>
-        <a href="/" class="top-chip">MAIN SITE ↗</a>
+      <div class="nav-actions" style="margin-left:auto;padding:0 10px">
         <div class="theme-switch-slot" title="Toggle Dark / Light Mode">
           <label class="uiv-theme-switch" aria-label="Toggle Dark / Light Mode">
             <input type="checkbox" id="themeSwitchInput" checked="checked" />
@@ -609,38 +606,6 @@
       audio.addEventListener('play', syncPlayIcons);
       audio.addEventListener('pause', syncPlayIcons);
       audio.addEventListener('ended', syncPlayIcons);
-
-      // Share link toast
-      const toast = document.getElementById('apToast');
-      let toastTimer = null;
-      function showToast(msg) {
-        toast.textContent = msg;
-        toast.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
-      }
-      document.getElementById('apShareBtn').addEventListener('click', async () => {
-        const shareUrl = window.location.href;
-        if (navigator.share) {
-          try { await navigator.share({ title: p.displayName, text: p.bio || p.displayName, url: shareUrl }); return; } catch {}
-        }
-        try { await navigator.clipboard.writeText(shareUrl); showToast('✓ LINK COPIED'); }
-        catch { showToast(shareUrl); }
-      });
-
-      // Show Edit button if owner or staff
-      fetch('/api/me', { credentials: 'include' }).then(r => r.json()).then(d => {
-        const u = d && d.user;
-        if (!u) return;
-        const isOwner = (p.ownerUserId && p.ownerUserId === u.id) || (!p.ownerUserId && (String(u.name || '').toLowerCase() === String(p.displayName || '').toLowerCase() || String(u.username || '').toLowerCase() === p.slug));
-        const isAdmin = u.role === 'admin';
-        const isDivMgr = u.role === 'division_manager' && (u.division || '') === (p.division || '');
-        if (isOwner || isAdmin || isDivMgr) {
-          const editBtn = document.getElementById('apEditBtn');
-          editBtn.href = isAdmin || isDivMgr ? '/admin' : '/artist-hub?tab=profile';
-          editBtn.style.display = 'inline-flex';
-        }
-      }).catch(() => {});
 
       setTimeout(() => loaderEl && loaderEl.classList.remove('is-active'), 280);
     })();
