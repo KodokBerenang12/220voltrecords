@@ -4689,10 +4689,10 @@
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
                 <a href="/${esc(p.slug)}" target="_blank" rel="noreferrer" class="btn btn-outline btn-sm">VIEW ↗</a>
+                <button type="button" class="btn btn-outline btn-sm" data-prof-edit="${esc(p.id)}">EDIT</button>
                 ${p.customLocked
-                  ? `<span class="status-pill approved" title="Managed directly in source code by developer">DEV CUSTOM (LOCKED)</span>`
-                  : `<button type="button" class="btn btn-outline btn-sm" data-prof-edit="${esc(p.id)}">EDIT</button>
-                     <button type="button" class="btn btn-outline btn-sm" data-prof-del="${esc(p.id)}">HAPUS</button>`}
+                  ? `<span class="status-pill approved" title="Theme & URL slug locked; content is editable">CUSTOM THEME</span>`
+                  : `<button type="button" class="btn btn-outline btn-sm" data-prof-del="${esc(p.id)}">HAPUS</button>`}
               </div>
             </div>
           `).join('')
@@ -4719,6 +4719,8 @@
         document.getElementById('cmsProfBannerUrl').value = p.banner || '';
         document.getElementById('cmsProfSocials').value = JSON.stringify(p.socials || [], null, 2);
         document.getElementById('cmsProfTracks').value = JSON.stringify(p.tracks || [], null, 2);
+        const wmEl = document.getElementById('cmsProfWalkman');
+        if (wmEl) wmEl.value = JSON.stringify(p.walkmanTracks || [], null, 2);
         document.getElementById('cmsProfCollabs').value = JSON.stringify(p.collaborators || [], null, 2);
         const divSel = document.getElementById('cmsProfDivision');
         if (divSel) { divSel.value = p.division || 'Two-Twenty Volt Records'; if (divSel._syncCombo) divSel._syncCombo(); }

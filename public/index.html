@@ -1493,8 +1493,12 @@
                     <textarea class="textarea mono" name="socials" id="cmsProfSocials" style="min-height:84px;font-size:0.72rem" placeholder='[{"platform":"spotify","label":"Spotify","url":"https://..."}]'></textarea>
                   </div>
                   <div class="field">
-                    <label>FEATURED TRACKS (JSON)</label>
+                    <label>FEATURED TRACKS / RELEASES (JSON WITH COVER ART)</label>
                     <textarea class="textarea mono" name="tracks" id="cmsProfTracks" style="min-height:94px;font-size:0.72rem" placeholder='[{"title":"Calling Kamu","artist":"4Ksatria, loch!","cover":"...","url":"...","tag":"4KSATRIA"}]'></textarea>
+                  </div>
+                  <div class="field">
+                    <label>WALKMAN PLAYLIST (JSON — TITLE, ARTIST, AUDIOURL)</label>
+                    <textarea class="textarea mono" name="walkmanTracks" id="cmsProfWalkman" style="min-height:74px;font-size:0.72rem" placeholder='[{"title":"Calling Kamu","artist":"4Ksatria","audioUrl":"/catalog-media/..."}]'></textarea>
                   </div>
                   <div class="field">
                     <label>CREW &amp; COLLABORATORS (JSON)</label>
@@ -2006,6 +2010,6 @@
   </div>
 
   <script src="/js/motion.js?v=15"></script>
-  <script src="/js/app.js?v=143"></script>
+  <script src="/js/app.js?v=144"></script>
 </body>
 </html>

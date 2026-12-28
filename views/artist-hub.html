@@ -259,6 +259,12 @@
             <div id="hpTracksList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px"></div>
 
             <div style="margin:20px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="mono" style="color:var(--white)">WALKMAN BGM PLAYLIST (AUDIO URLS)</div>
+              <button type="button" class="btn btn-outline btn-sm" id="hpAddWalkmanBtn">+ ADD WALKMAN TRACK</button>
+            </div>
+            <div id="hpWalkmanList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px"></div>
+
+            <div style="margin:20px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
               <div class="mono" style="color:var(--white)">CREW &amp; COLLABORATORS (E.G. 4KSATRIA)</div>
               <button type="button" class="btn btn-outline btn-sm" id="hpAddCollabBtn">+ ADD COLLAB</button>
             </div>
@@ -613,6 +619,7 @@
       // ---------------- MY PROFILE PAGE EDITOR ----------------
       let hpSocials = [];
       let hpTracks = [];
+      let hpWalkman = [];
       let hpCollabs = [];
       let hpCatalog = [];
       let hpCurrentSlug = '';
@@ -688,28 +695,40 @@
         }
       }
 
+      function renderHpWalkman() {
+        const box = document.getElementById('hpWalkmanList');
+        if (!box) return;
+        box.innerHTML = hpWalkman.length
+          ? hpWalkman.map((w, i) => `
+              <div style="display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:8px;align-items:center">
+                <input type="text" class="input" data-hpw-title="${i}" value="${esc(w.title || '')}" placeholder="Song Title" style="padding:8px 10px;font-size:0.8rem" />
+                <input type="text" class="input" data-hpw-artist="${i}" value="${esc(w.artist || '')}" placeholder="Artist" style="padding:8px 10px;font-size:0.8rem" />
+                <input type="text" class="input" data-hpw-audio="${i}" value="${esc(w.audioUrl || '')}" placeholder="MP3 / Audio URL (/catalog-media/... or https://...)" style="padding:8px 10px;font-size:0.78rem" />
+                <button type="button" class="btn btn-outline btn-sm" data-hpw-del="${i}">×</button>
+              </div>
+            `).join('')
+          : '<div class="mono" style="color:var(--gray-500);font-size:0.68rem">Using catalog audio previews by default. Click "+ ADD WALKMAN TRACK" to customize.</div>';
+      }
+
       async function loadMyProfile() {
         try {
           const d = await api('/api/my-profile');
-          if (d.customLocked && d.profile) {
-            hpCurrentSlug = d.profile.slug || '';
-            syncHpLiveButtons();
-            const qEdit = document.getElementById('hubQuickProfEdit');
-            if (qEdit) qEdit.style.display = 'none';
-            const formEl = document.getElementById('hubProfForm');
-            const alertEl = document.getElementById('hubProfAlert');
-            if (formEl) formEl.style.display = 'none';
-            if (alertEl) {
-              alertEl.className = 'alert-box show success';
-              alertEl.innerHTML = `★ <strong>DEVELOPER CUSTOM EDITION (LOCKED)</strong> — Your <strong>/${esc(hpCurrentSlug)}</strong> page is custom-crafted directly by the developer and protected from dashboard edits.`;
-            }
-            return;
-          }
           hpCatalog = d.catalogReleases || [];
           const pick = document.getElementById('hpCatalogPick');
           if (pick) {
             pick.innerHTML = '<option value="">+ Add from label releases...</option>' +
               hpCatalog.map(r => `<option value="${esc(r.id)}">${esc(r.artist)} — ${esc(r.title)}</option>`).join('');
+          }
+          const slugInp = document.getElementById('hpSlug');
+          const alertEl = document.getElementById('hubProfAlert');
+          if (d.customLocked) {
+            if (slugInp) { slugInp.readOnly = true; slugInp.style.opacity = '0.65'; }
+            if (alertEl) {
+              alertEl.className = 'alert-box show success';
+              alertEl.innerHTML = '★ <strong>CUSTOM P3R EDITION (/hancifer)</strong> — Theme &amp; URL slug are locked, while you can freely edit your Bio, Socials, Releases (with Cover Art), and Walkman Playlist below.';
+            }
+          } else {
+            if (slugInp) { slugInp.readOnly = false; slugInp.style.opacity = ''; }
           }
           const p = d.profile;
           if (p) {
@@ -723,14 +742,17 @@
             document.getElementById('hpBannerUrl').value = p.banner || '';
             hpSocials = Array.isArray(p.socials) ? p.socials.map(x => ({ ...x })) : [];
             hpTracks = Array.isArray(p.tracks) ? p.tracks.map(x => ({ ...x })) : [];
+            hpWalkman = Array.isArray(p.walkmanTracks) ? p.walkmanTracks.map(x => ({ ...x })) : [];
             hpCollabs = Array.isArray(p.collaborators) ? p.collaborators.map(x => ({ ...x })) : [];
           } else {
             hpSocials = [];
             hpTracks = [];
+            hpWalkman = [];
             hpCollabs = [];
           }
           renderHpSocials();
           renderHpTracks();
+          renderHpWalkman();
           renderHpCollabs();
           syncHpLiveButtons();
         } catch {}
@@ -782,6 +804,23 @@
         renderHpTracks();
       });
 
+      document.getElementById('hpAddWalkmanBtn').addEventListener('click', () => {
+        hpWalkman.push({ title: '', artist: 'Hancifer', audioUrl: '' });
+        renderHpWalkman();
+      });
+      document.getElementById('hpWalkmanList').addEventListener('input', e => {
+        const t = e.target;
+        if (t.dataset.hpwTitle !== undefined) hpWalkman[t.dataset.hpwTitle].title = t.value;
+        if (t.dataset.hpwArtist !== undefined) hpWalkman[t.dataset.hpwArtist].artist = t.value;
+        if (t.dataset.hpwAudio !== undefined) hpWalkman[t.dataset.hpwAudio].audioUrl = t.value;
+      });
+      document.getElementById('hpWalkmanList').addEventListener('click', e => {
+        const del = e.target.closest('[data-hpw-del]');
+        if (!del) return;
+        hpWalkman.splice(Number(del.dataset.hpwDel), 1);
+        renderHpWalkman();
+      });
+
       document.getElementById('hpAddCollabBtn').addEventListener('click', () => {
         hpCollabs.push({ name: '', role: '', url: '' });
         renderHpCollabs();
@@ -817,6 +856,7 @@
           const fd = new FormData(e.target);
           fd.set('socials', JSON.stringify(hpSocials));
           fd.set('tracks', JSON.stringify(hpTracks));
+          fd.set('walkmanTracks', JSON.stringify(hpWalkman));
           fd.set('collaborators', JSON.stringify(hpCollabs));
           const r = await fetch('/api/my-profile', { method: 'POST', credentials: 'same-origin', body: fd });
           const data = await r.json().catch(() => ({}));

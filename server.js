@@ -2363,6 +2363,7 @@ const CUSTOM_PROFILE_PAGES = {
 function buildCustomProfileData(slug) {
   const cfg = CUSTOM_PROFILE_PAGES[slug];
   if (!cfg) return null;
+  const saved = db.read('profiles', []).find(p => p && p.slug === slug) || null;
   const site = db.readSite();
   const rels = Array.isArray(site.releases) ? site.releases : [];
   const mvs = Array.isArray(site.musicVideos) ? site.musicVideos : [];
@@ -2400,22 +2401,39 @@ function buildCustomProfileData(slug) {
         year: '2026',
         desc: 'Featured Music Video / Mix & Master showcase.',
         tag: 'MIX / MV',
-        category: 'mv',
+        category: 'hancifer',
       };
     });
 
-  const walkmanTracks = [
-    ...relTracks.filter(t => t.audioUrl),
-    ...rels.filter(r => r.audioUrl && !relTracks.some(t => t.audioUrl === r.audioUrl)).map(r => ({
-      title: r.title,
-      artist: r.artist,
-      audioUrl: r.audioUrl,
-    })),
-  ];
+  const tracks = (saved && Array.isArray(saved.tracks) && saved.tracks.length)
+    ? saved.tracks
+    : [...relTracks, ...mvTracks];
+
+  const walkmanTracks = (saved && Array.isArray(saved.walkmanTracks) && saved.walkmanTracks.length)
+    ? saved.walkmanTracks
+    : [
+        ...relTracks.filter(t => t.audioUrl),
+        ...rels.filter(r => r.audioUrl && !relTracks.some(t => t.audioUrl === r.audioUrl)).map(r => ({
+          title: r.title,
+          artist: r.artist,
+          audioUrl: r.audioUrl,
+        })),
+      ];
 
   return {
     ...cfg,
-    tracks: [...relTracks, ...mvTracks],
+    ...(saved ? {
+      displayName: saved.displayName || cfg.displayName,
+      handle: saved.handle || cfg.handle,
+      role: saved.role || cfg.role,
+      bio: saved.bio || cfg.bio,
+      avatar: saved.avatar || cfg.avatar,
+      socials: Array.isArray(saved.socials) && saved.socials.length ? saved.socials : cfg.socials,
+    } : {}),
+    id: cfg.id,
+    slug: cfg.slug,
+    customLocked: true,
+    tracks,
     walkmanTracks,
   };
 }
@@ -2481,7 +2499,9 @@ async function buildSavedProfile(req, existing, opts) {
   const slug = cleanSlug(rawSlug);
   if (!slug || slug.length < 2) return { error: 'URL slug must be at least 2 characters (letters, numbers, dash, underscore).' };
   if (RESERVED_SLUGS.has(slug)) return { error: `URL "/${slug}" is reserved by the website. Please pick another slug.` };
-  if (CUSTOM_PROFILE_PAGES[slug]) return { error: `URL "/${slug}" is a custom developer-managed page and cannot be modified.` };
+  if (CUSTOM_PROFILE_PAGES[slug] && !opts.allowCustomSlug) {
+    return { error: `URL "/${slug}" is a custom developer-managed page and cannot be claimed.` };
+  }
 
   const profiles = db.read('profiles', []);
   const dup = profiles.find(p => p && p.slug === slug && (!existing || p.id !== existing.id));
@@ -2526,8 +2546,19 @@ async function buildSavedProfile(req, existing, opts) {
       cover: t && t.cover ? normalizeCatalogUrl(clean(t.cover, 500), 'img') : '',
       url: safeLinkUrl(t && t.url),
       tag: clean(t && t.tag, 40),
+      year: clean(t && t.year, 16) || '2026',
+      category: clean(t && t.category, 32),
+      desc: clean(t && t.desc, 300),
     }))
     .filter(t => t.title);
+
+  const walkmanTracks = parseJsonArray(fields.walkmanTracks, 24)
+    .map(w => ({
+      title: clean(w && w.title, 120),
+      artist: clean(w && w.artist, 120),
+      audioUrl: w && w.audioUrl ? normalizeCatalogUrl(clean(w.audioUrl, 500), 'aud') : '',
+    }))
+    .filter(w => w.title && w.audioUrl);
 
   const collaborators = parseJsonArray(fields.collaborators, 16)
     .map(c => ({
@@ -2552,6 +2583,7 @@ async function buildSavedProfile(req, existing, opts) {
     banner,
     socials,
     tracks,
+    walkmanTracks,
     collaborators,
     updatedAt: new Date().toISOString(),
   };
@@ -2566,30 +2598,40 @@ async function buildSavedProfile(req, existing, opts) {
 api['GET /api/my-profile'] = async (req, res, user) => {
   if (!user) return json(res, 401, { error: 'Please sign in first.' });
   const customMatch = findCustomProfileForUser(user);
-  if (customMatch) {
-    return json(res, 200, { profile: buildCustomProfileData(customMatch.slug), customLocked: true, catalogReleases: [] });
-  }
-  const profiles = db.read('profiles', []).filter(p => p && !CUSTOM_PROFILE_PAGES[p.slug]);
-  const profile = findProfileForUser(profiles, user);
   const site = db.readSite();
   const catalogReleases = (site.releases || []).map(r => ({
     id: r.id,
     title: r.title,
     artist: r.artist,
     cover: r.cover,
+    audioUrl: r.audioUrl || '',
     url: r.smartLinkUrl || r.spotify || r.appleMusic || r.youtube || '',
     type: r.type || 'SINGLE',
   }));
+  if (customMatch) {
+    return json(res, 200, { profile: buildCustomProfileData(customMatch.slug), customLocked: true, catalogReleases });
+  }
+  const profiles = db.read('profiles', []).filter(p => p && !CUSTOM_PROFILE_PAGES[p.slug]);
+  const profile = findProfileForUser(profiles, user);
   json(res, 200, { profile, customLocked: false, catalogReleases });
 };
 
 api['POST /api/my-profile'] = async (req, res, user) => {
   if (!user) return json(res, 401, { error: 'Please sign in first.' });
-  if (findCustomProfileForUser(user)) {
-    return json(res, 403, { error: 'Your page is a custom developer-managed edition and cannot be edited from Artist Hub.' });
+  const customMatch = findCustomProfileForUser(user);
+  const profiles = db.read('profiles', []);
+  if (customMatch) {
+    const existing = profiles.find(p => p && p.slug === customMatch.slug) || { id: customMatch.id, slug: customMatch.slug };
+    const out = await buildSavedProfile(req, existing, {
+      ownerUserId: user.id,
+      division: customMatch.division,
+      allowCustomSlug: true,
+    });
+    if (out.error) return json(res, 400, { error: out.error });
+    return json(res, 200, { ok: true, profile: buildCustomProfileData(customMatch.slug) });
   }
-  const profiles = db.read('profiles', []).filter(p => p && !CUSTOM_PROFILE_PAGES[p.slug]);
-  const existing = findProfileForUser(profiles, user);
+  const regularProfiles = profiles.filter(p => p && !CUSTOM_PROFILE_PAGES[p.slug]);
+  const existing = findProfileForUser(regularProfiles, user);
   const out = await buildSavedProfile(req, existing, {
     ownerUserId: user.id,
     division: user.role === 'admin' ? undefined : (user.division || 'Two-Twenty Volt Records'),
@@ -2619,18 +2661,21 @@ api['POST /api/admin/profiles'] = requireStaff(async (req, res, me) => {
   const parsed = buf ? parseMultipart(buf, ct) : { fields: await readJson(clonedReq), files: {} };
   const targetId = clean(parsed.fields.id, 60);
   const profiles = db.read('profiles', []);
-  const existing = targetId ? profiles.find(p => p && p.id === targetId) : null;
+  const customById = Object.values(CUSTOM_PROFILE_PAGES).find(c => c.id === targetId);
+  const existing = customById
+    ? (profiles.find(p => p && p.slug === customById.slug) || { id: customById.id, slug: customById.slug, division: customById.division })
+    : (targetId ? profiles.find(p => p && p.id === targetId) : null);
   if (me.role === 'division_manager' && existing && normalizeDivision(existing.division) !== normalizeDivision(me.division)) {
     return json(res, 403, { error: 'You can only edit profile pages in your own division.' });
   }
   // Re-build inline using already parsed fields/files
   const f = (k, max = 1000) => clean(parsed.fields[k], max);
-  const rawSlug = f('slug', 60) || (existing ? existing.slug : '');
+  const rawSlug = customById ? customById.slug : (f('slug', 60) || (existing ? existing.slug : ''));
   const slug = cleanSlug(rawSlug);
   if (!slug || slug.length < 2) return json(res, 400, { error: 'URL slug must be at least 2 characters.' });
   if (RESERVED_SLUGS.has(slug)) return json(res, 400, { error: `URL "/${slug}" is reserved by the website.` });
-  if (CUSTOM_PROFILE_PAGES[slug] || Object.values(CUSTOM_PROFILE_PAGES).some(c => c.id === targetId)) {
-    return json(res, 403, { error: `URL "/${slug}" is a custom developer-managed page and cannot be modified from Admin Console.` });
+  if (CUSTOM_PROFILE_PAGES[slug] && !customById) {
+    return json(res, 403, { error: `URL "/${slug}" is a custom page. Edit it via its existing entry.` });
   }
   const dup = profiles.find(p => p && p.slug === slug && (!existing || p.id !== existing.id));
   if (dup) return json(res, 400, { error: `URL "/${slug}" is already taken.` });
@@ -2661,8 +2706,20 @@ api['POST /api/admin/profiles'] = requireStaff(async (req, res, me) => {
     .map(s => ({ platform: clean(s && s.platform, 32).toLowerCase() || 'link', label: clean(s && s.label, 60) || 'Link', url: safeLinkUrl(s && s.url) }))
     .filter(s => s.url);
   const tracks = parseJsonArray(parsed.fields.tracks, 24)
-    .map(t => ({ title: clean(t && t.title, 120), artist: clean(t && t.artist, 120), cover: t && t.cover ? normalizeCatalogUrl(clean(t.cover, 500), 'img') : '', url: safeLinkUrl(t && t.url), tag: clean(t && t.tag, 40) }))
+    .map(t => ({
+      title: clean(t && t.title, 120),
+      artist: clean(t && t.artist, 120),
+      cover: t && t.cover ? normalizeCatalogUrl(clean(t.cover, 500), 'img') : '',
+      url: safeLinkUrl(t && t.url),
+      tag: clean(t && t.tag, 40),
+      year: clean(t && t.year, 16) || '2026',
+      category: clean(t && t.category, 32),
+      desc: clean(t && t.desc, 300),
+    }))
     .filter(t => t.title);
+  const walkmanTracks = parseJsonArray(parsed.fields.walkmanTracks, 24)
+    .map(w => ({ title: clean(w && w.title, 120), artist: clean(w && w.artist, 120), audioUrl: w && w.audioUrl ? normalizeCatalogUrl(clean(w.audioUrl, 500), 'aud') : '' }))
+    .filter(w => w.title && w.audioUrl);
   const collaborators = parseJsonArray(parsed.fields.collaborators, 16)
     .map(c => ({ name: clean(c && c.name, 80), role: clean(c && c.role, 80), url: safeLinkUrl(c && c.url) }))
     .filter(c => c.name);
@@ -2681,6 +2738,7 @@ api['POST /api/admin/profiles'] = requireStaff(async (req, res, me) => {
     banner,
     socials,
     tracks,
+    walkmanTracks,
     collaborators,
     updatedAt: new Date().toISOString(),
   };
