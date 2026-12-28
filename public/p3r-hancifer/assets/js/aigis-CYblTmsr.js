@@ -1,0 +1,1 @@
+var e=`/p3r-hancifer/assets/images/aigis-BWd7R2Wq.webp`;export{e as t};

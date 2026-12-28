@@ -247,6 +247,14 @@
             </div>
             <div id="hpSocialsList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px"></div>
 
+            <div style="margin:20px 0 10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,0.03)">
+              <div class="mono" style="color:var(--white);font-size:0.68rem;margin-bottom:8px">AUTO-IMPORT FROM SPOTIFY / 220LINK (AUTO COVER ART, TITLE &amp; WALKMAN AUDIO)</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <input type="url" class="input" id="hpSpotifyAutoUrl" placeholder="Paste https://open.spotify.com/track/... or https://220link.my.id/..." style="flex:1;min-width:220px;padding:8px 12px;font-size:0.8rem" />
+                <button type="button" class="btn btn-primary btn-sm" id="hpSpotifyAutoBtn">AUTO-FETCH ↗</button>
+              </div>
+            </div>
+
             <div style="margin:20px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
               <div class="mono" style="color:var(--white)">FEATURED TRACKS &amp; RELEASES</div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -652,8 +660,21 @@
                 <input type="text" class="input" data-hpt-artist="${i}" value="${esc(t.artist || '')}" placeholder="Artist (e.g. 4Ksatria, Hancifer)" style="padding:7px 10px;font-size:0.8rem" />
                 <button type="button" class="btn btn-outline btn-sm" data-hpt-del="${i}">×</button>
                 <input type="url" class="input" data-hpt-url="${i}" value="${esc(t.url || '')}" placeholder="Stream / Smart Link URL" style="padding:7px 10px;font-size:0.78rem" />
-                <input type="text" class="input" data-hpt-tag="${i}" value="${esc(t.tag || '')}" placeholder="Tag (e.g. 4KSATRIA / SINGLE)" style="padding:7px 10px;font-size:0.78rem" />
-                <input type="text" class="input" data-hpt-cover="${i}" value="${esc(t.cover || '')}" placeholder="Cover URL" style="padding:7px 10px;font-size:0.74rem;grid-column:1 / -1" />
+                <div style="display:flex;gap:6px">
+                  <select class="input" data-hpt-cat="${i}" style="padding:7px 8px;font-size:0.74rem">
+                    <option value="hancifer" ${(t.category || '') !== '4ksatria' ? 'selected' : ''}>HANCIFER</option>
+                    <option value="4ksatria" ${(t.category || '') === '4ksatria' ? 'selected' : ''}>4KSATRIA</option>
+                  </select>
+                  <input type="text" class="input" data-hpt-year="${i}" value="${esc(t.year || '2026')}" placeholder="Year" style="width:74px;padding:7px 8px;font-size:0.74rem" />
+                </div>
+                <input type="text" class="input" data-hpt-tag="${i}" value="${esc(t.tag || '')}" placeholder="Tag" style="padding:7px 10px;font-size:0.74rem" />
+                <div style="grid-column:1 / -1;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <input type="text" class="input" data-hpt-cover="${i}" value="${esc(t.cover || '')}" placeholder="Cover Art URL (https://... or /catalog-media/...)" style="flex:1;min-width:180px;padding:7px 10px;font-size:0.74rem" />
+                  <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0">
+                    UPLOAD COVER
+                    <input type="file" accept=".jpg,.jpeg,.png,.webp" data-hpt-up="${i}" style="display:none" />
+                  </label>
+                </div>
               </div>
             `).join('')
           : '<div class="mono" style="color:var(--gray-500);font-size:0.68rem">No featured tracks yet.</div>';
@@ -700,14 +721,20 @@
         if (!box) return;
         box.innerHTML = hpWalkman.length
           ? hpWalkman.map((w, i) => `
-              <div style="display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:8px;align-items:center">
+              <div class="admin-card" style="padding:10px 12px;margin-bottom:0;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center">
                 <input type="text" class="input" data-hpw-title="${i}" value="${esc(w.title || '')}" placeholder="Song Title" style="padding:8px 10px;font-size:0.8rem" />
                 <input type="text" class="input" data-hpw-artist="${i}" value="${esc(w.artist || '')}" placeholder="Artist" style="padding:8px 10px;font-size:0.8rem" />
-                <input type="text" class="input" data-hpw-audio="${i}" value="${esc(w.audioUrl || '')}" placeholder="MP3 / Audio URL (/catalog-media/... or https://...)" style="padding:8px 10px;font-size:0.78rem" />
                 <button type="button" class="btn btn-outline btn-sm" data-hpw-del="${i}">×</button>
+                <div style="grid-column:1 / -1;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <input type="text" class="input" data-hpw-audio="${i}" value="${esc(w.audioUrl || '')}" placeholder="MP3 / Audio URL (/catalog-media/... or https://...)" style="flex:1;min-width:180px;padding:7px 10px;font-size:0.76rem" />
+                  <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0">
+                    UPLOAD AUDIO
+                    <input type="file" accept=".mp3,.wav,.flac,.m4a,.aac,.ogg" data-hpw-up="${i}" style="display:none" />
+                  </label>
+                </div>
               </div>
             `).join('')
-          : '<div class="mono" style="color:var(--gray-500);font-size:0.68rem">Using catalog audio previews by default. Click "+ ADD WALKMAN TRACK" to customize.</div>';
+          : '<div class="mono" style="color:var(--gray-500);font-size:0.68rem">Using catalog audio previews by default. Click "+ ADD WALKMAN TRACK" or use Spotify Auto-Fetch.</div>';
       }
 
       async function loadMyProfile() {
@@ -717,7 +744,7 @@
           const pick = document.getElementById('hpCatalogPick');
           if (pick) {
             pick.innerHTML = '<option value="">+ Add from label releases...</option>' +
-              hpCatalog.map(r => `<option value="${esc(r.id)}">${esc(r.artist)} — ${esc(r.title)}</option>`).join('');
+              hpCatalog.map(r => `<option value="${esc(r.id)}">${esc(r.artist)} - ${esc(r.title)}</option>`).join('');
           }
           const slugInp = document.getElementById('hpSlug');
           const alertEl = document.getElementById('hubProfAlert');
@@ -725,7 +752,7 @@
             if (slugInp) { slugInp.readOnly = true; slugInp.style.opacity = '0.65'; }
             if (alertEl) {
               alertEl.className = 'alert-box show success';
-              alertEl.innerHTML = '★ <strong>CUSTOM P3R EDITION (/hancifer)</strong> — Theme &amp; URL slug are locked, while you can freely edit your Bio, Socials, Releases (with Cover Art), and Walkman Playlist below.';
+              alertEl.innerHTML = '★ <strong>CUSTOM P3R EDITION (/hancifer)</strong>: Theme &amp; URL slug are locked, while you can freely edit your Bio, Socials, Releases (with Cover Art), and Walkman Playlist below.';
             }
           } else {
             if (slugInp) { slugInp.readOnly = false; slugInp.style.opacity = ''; }
@@ -795,13 +822,99 @@
         if (t.dataset.hptArtist !== undefined) hpTracks[t.dataset.hptArtist].artist = t.value;
         if (t.dataset.hptUrl !== undefined) hpTracks[t.dataset.hptUrl].url = t.value;
         if (t.dataset.hptTag !== undefined) hpTracks[t.dataset.hptTag].tag = t.value;
+        if (t.dataset.hptYear !== undefined) hpTracks[t.dataset.hptYear].year = t.value;
         if (t.dataset.hptCover !== undefined) hpTracks[t.dataset.hptCover].cover = t.value;
+      });
+      document.getElementById('hpTracksList').addEventListener('change', e => {
+        if (e.target.dataset.hptCat !== undefined) hpTracks[e.target.dataset.hptCat].category = e.target.value;
       });
       document.getElementById('hpTracksList').addEventListener('click', e => {
         const del = e.target.closest('[data-hpt-del]');
         if (!del) return;
         hpTracks.splice(Number(del.dataset.hptDel), 1);
         renderHpTracks();
+      });
+
+      async function uploadHpMedia(file, kind) {
+        const fd = new FormData();
+        fd.append('kind', kind);
+        fd.append('file', file);
+        const r = await fetch('/api/profile/upload-media', { method: 'POST', credentials: 'same-origin', body: fd });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || 'Upload failed.');
+        return d.url;
+      }
+
+      document.getElementById('hpSpotifyAutoBtn').addEventListener('click', async () => {
+        const inp = document.getElementById('hpSpotifyAutoUrl');
+        const btn = document.getElementById('hpSpotifyAutoBtn');
+        const al = document.getElementById('hubProfAlert');
+        const url = (inp.value || '').trim();
+        if (!url) return;
+        btn.disabled = true;
+        btn.textContent = 'FETCHING...';
+        try {
+          const d = await api('/api/profile/fetch-spotify', { url });
+          hpTracks.unshift({
+            title: d.title || 'New Track',
+            artist: d.artist || 'Hancifer',
+            cover: d.coverUrl || '',
+            url: d.url || url,
+            tag: 'SPOTIFY',
+            category: String(d.artist || '').toLowerCase().includes('4ksatria') ? '4ksatria' : 'hancifer',
+            year: String(new Date().getFullYear()),
+          });
+          renderHpTracks();
+          if (d.audioUrl) {
+            hpWalkman.unshift({ title: d.title || 'New Track', artist: d.artist || 'Hancifer', audioUrl: d.audioUrl });
+            renderHpWalkman();
+          }
+          inp.value = '';
+          if (al) {
+            al.className = 'alert-box show success';
+            al.textContent = d.audioUrl
+              ? `✓ Added "${d.title}" + Cover Art + Walkman Audio Preview! Click SAVE PROFILE PAGE to publish.`
+              : `✓ Added "${d.title}" + Cover Art to Releases! (Spotify didn't provide a 30s preview; you can upload MP3 in Walkman below.)`;
+          }
+        } catch (err) {
+          if (al) { al.className = 'alert-box show error'; al.textContent = err.message; }
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'AUTO-FETCH ↗';
+        }
+      });
+
+      document.getElementById('hpTracksList').addEventListener('change', async e => {
+        const idx = e.target.dataset.hptUp;
+        if (idx === undefined || !e.target.files || !e.target.files[0]) return;
+        const lbl = e.target.closest('label');
+        const orig = lbl ? lbl.firstChild.textContent : '';
+        if (lbl) lbl.firstChild.textContent = 'UPLOADING... ';
+        try {
+          const url = await uploadHpMedia(e.target.files[0], 'img');
+          hpTracks[idx].cover = url;
+          renderHpTracks();
+        } catch (err) {
+          alert(err.message);
+          if (lbl) lbl.firstChild.textContent = orig;
+        }
+      });
+
+      document.getElementById('hpWalkmanList').addEventListener('change', async e => {
+        const idx = e.target.dataset.hpwUp;
+        if (idx === undefined || !e.target.files || !e.target.files[0]) return;
+        const lbl = e.target.closest('label');
+        const orig = lbl ? lbl.firstChild.textContent : '';
+        if (lbl) lbl.firstChild.textContent = 'UPLOADING... ';
+        try {
+          const url = await uploadHpMedia(e.target.files[0], 'aud');
+          hpWalkman[idx].audioUrl = url;
+          if (!hpWalkman[idx].title) hpWalkman[idx].title = e.target.files[0].name.replace(/\.[^.]+$/, '');
+          renderHpWalkman();
+        } catch (err) {
+          alert(err.message);
+          if (lbl) lbl.firstChild.textContent = orig;
+        }
       });
 
       document.getElementById('hpAddWalkmanBtn').addEventListener('click', () => {

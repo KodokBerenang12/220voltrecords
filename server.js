@@ -576,7 +576,16 @@ api['GET /api/site'] = async (req, res) => {
     }));
     if (changed) db.write('site', site);
   }
-  json(res, 200, site);
+  const dbProfiles = db.read('profiles', []);
+  const allProfiles = [...Object.values(CUSTOM_PROFILE_PAGES), ...dbProfiles];
+  const enrichedArtists = (site.artists || []).map(a => {
+    const aName = String(a.name || '').trim().toLowerCase();
+    const prof = allProfiles.find(p =>
+      p && ((p.artistId && p.artistId === a.id) || (aName && String(p.displayName || '').trim().toLowerCase() === aName))
+    );
+    return prof && prof.slug ? { ...a, profileSlug: prof.slug } : a;
+  });
+  json(res, 200, { ...site, artists: enrichedArtists });
 };
 
 // Authentication
@@ -930,7 +939,7 @@ async function sendEmail(toEmail, subject, text) {
 }
 
 async function sendResetEmail(toEmail, resetUrl) {
-  const subject = 'Reset Your Password — Two-Twenty Volt Records';
+  const subject = 'Reset Your Password | Two-Twenty Volt Records';
   const text = `We received a password reset request for your Two-Twenty Volt Records account.\n\nReset your password here:\n${resetUrl}\n\nThis link expires in 30 minutes. If you did not request this, you can safely ignore this email.`;
   return sendEmail(toEmail, subject, text);
 }
@@ -1705,9 +1714,9 @@ api['POST /api/admin/releases/update'] = requireAdmin(async (req, res) => {
     const relTitle = r.releaseTitle || r.title || 'Untitled';
     const relArtist = r.primaryArtist || r.artist || 'Artist';
     if (recipient) {
-      const subject = `Release Status Update: ${relTitle} — ${String(r.status).toUpperCase()}`;
+      const subject = `Release Status Update: ${relTitle} (${String(r.status).toUpperCase()})`;
       const noteLine = r.adminNote ? `\n\nAdmin Note:\n${r.adminNote}` : '';
-      const text = `Hello ${relArtist},\n\nThe status of your release "${relTitle}" has been updated to: ${String(r.status).toUpperCase()}.${noteLine}\n\n— Two-Twenty Volt Records`;
+      const text = `Hello ${relArtist},\n\nThe status of your release "${relTitle}" has been updated to: ${String(r.status).toUpperCase()}.${noteLine}\n\nTwo-Twenty Volt Records`;
       await sendEmail(recipient, subject, text).catch(err => console.error('Status email error:', err.message));
     }
   }
@@ -2348,11 +2357,11 @@ const CUSTOM_PROFILE_PAGES = {
     handle: '@hancifermusic',
     division: 'Two-Twenty Volt Records',
     role: 'Rapper / Producer / Mix & Master Engineer',
-    bio: 'Official interactive Persona 3 Reload profile, music catalog & links for Hancifer — Two-Twenty Volt Records & 4Ksatria.',
+    bio: 'Official interactive Persona 3 Reload profile, music catalog & links for Hancifer | Two-Twenty Volt Records & 4Ksatria.',
     avatar: '/assets/profiles/hancifer-portrait.jpg',
     customLocked: true,
     socials: [
-      { platform: 'instagram', label: 'INSTAGRAM', handle: '@hancifermusic', url: 'https://instagram.com/hancifermusic', desc: 'Official Instagram — studio sessions, snippets & release updates.' },
+      { platform: 'instagram', label: 'INSTAGRAM', handle: '@hancifermusic', url: 'https://instagram.com/hancifermusic', desc: 'Official Instagram: studio sessions, snippets & release updates.' },
       { platform: 'spotify', label: 'SPOTIFY', handle: 'Hancifer', url: 'https://open.spotify.com', desc: 'Stream official Hancifer & 4Ksatria releases on Spotify.' },
       { platform: 'youtube', label: 'YOUTUBE', handle: 'Hancifer / 220V', url: 'https://www.youtube.com/watch?v=SxYGEKXQIsY', desc: 'Music videos, mix/master showcases & Two-Twenty Volt Records premieres.' },
       { platform: 'tiktok', label: 'TIKTOK', handle: '@hancifermusic', url: 'https://tiktok.com', desc: 'Short-form beat breakdowns, vocal mixes & previews.' },
@@ -2360,7 +2369,83 @@ const CUSTOM_PROFILE_PAGES = {
   },
 };
 
-function buildCustomProfileData(slug) {
+const FOURK_PLAYLIST_ID = '6G6sl07tHBcHeaKGWujRW6';
+const FOURK_PLAYLIST_URL = 'https://open.spotify.com/playlist/6G6sl07tHBcHeaKGWujRW6';
+const DEFAULT_4K_TRACKS = [
+  { id: '4zoZC9LSOJEV8hVGU7gAgG', title: 'Cuma Kamu', artist: 'valenlmao', url: 'https://open.spotify.com/track/4zoZC9LSOJEV8hVGU7gAgG', cover: 'https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e025e65b277a7c56b5edb0defe8', previewUrl: 'https://p.scdn.co/mp3-preview/5221881813b263988251236bafa426c3d7cab694', year: '2026' },
+  { id: '7rLYl9l8n5ORLhfCUlCMtG', title: 'For You', artist: 'valenlmao, Hancifer, Zethara Amoura', url: 'https://open.spotify.com/track/7rLYl9l8n5ORLhfCUlCMtG', cover: 'https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e026ff217e7f425d99690aa17b1', previewUrl: 'https://p.scdn.co/mp3-preview/1e3540f553675ba75401bef93e767d4a11ed9a01', year: '2026' },
+  { id: '3tiZbxK4RhFJrvbAoZ3cTK', title: 'GA BIASA', artist: '4Ksatria', url: 'https://open.spotify.com/track/3tiZbxK4RhFJrvbAoZ3cTK', cover: 'https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02f1287001bec79c3b91719c56', previewUrl: 'https://p.scdn.co/mp3-preview/0753c7891ef570303d27379c8391a3b87ae4374b', year: '2026' },
+  { id: '1ya3T3rZe82DTwPApf0klw', title: 'Rindu', artist: '4Ksatria, Nusantara Batu', url: 'https://open.spotify.com/track/1ya3T3rZe82DTwPApf0klw', cover: 'https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02e265116fa631e372cf037219', previewUrl: 'https://p.scdn.co/mp3-preview/39656cd1b55c85590006a9179557a94106bc2a8a', year: '2026' },
+  { id: '2CkRiHnzp3T5VokscV1rHh', title: 'Fall Apart (Jatuh Lagi)', artist: 'Saint House, valenlmao, Hancifer, D4NI5', url: 'https://open.spotify.com/track/2CkRiHnzp3T5VokscV1rHh', cover: 'https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e025057ad0f484db761978c2f90', previewUrl: 'https://p.scdn.co/mp3-preview/fd49ed2df88afc3389deabc3598ef20f09ca7593', year: '2026' },
+  { id: '6yUQn86oniNg45CsWVJvoa', title: 'Calling Kamu', artist: '4Ksatria, loch!', url: 'https://open.spotify.com/track/6yUQn86oniNg45CsWVJvoa', cover: 'https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e022fc9a40f78ed1114660830dd', previewUrl: 'https://p.scdn.co/mp3-preview/62259b866aa85a0a13dfe9d20436d933492a07ed', year: '2026' },
+  { id: '7G1jhDIrCOp3BkSUHPFDHt', title: "I'm Stuck - Extended Mix", artist: 'HQThree, 4Ksatria, LuminiX', url: 'https://open.spotify.com/track/7G1jhDIrCOp3BkSUHPFDHt', cover: 'https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e028d25bb47fba241e7bd508888', previewUrl: 'https://p.scdn.co/mp3-preview/47f98c10ec116fd9e54dda9cf016572b1a15f10b', year: '2026' },
+];
+let spPlaylistCache = { exp: 0, data: null };
+
+async function fetchSpotifyTrackCover(trackUrl, trackId) {
+  const seeded = DEFAULT_4K_TRACKS.find(x => x.id === trackId);
+  if (seeded && seeded.cover) return seeded.cover;
+  try {
+    const r = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(trackUrl)}`, {
+      signal: AbortSignal.timeout(2500),
+    });
+    if (r.ok) {
+      const o = await r.json();
+      if (o && o.thumbnail_url) return o.thumbnail_url;
+    }
+  } catch {}
+  return '';
+}
+
+async function fetch4KsatriaPlaylist() {
+  const now = Date.now();
+  if (spPlaylistCache.data && now < spPlaylistCache.exp) return spPlaylistCache.data;
+  try {
+    const r = await fetch(`https://open.spotify.com/embed/playlist/${FOURK_PLAYLIST_ID}`, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+      signal: AbortSignal.timeout(4500),
+    });
+    if (r.ok) {
+      const html = await r.text();
+      const m = /id=["']?__NEXT_DATA__["']?[^>]*>([\s\S]*?)<\/script>/.exec(html);
+      const j = m ? JSON.parse(m[1]) : null;
+      const ent = j && j.props && j.props.pageProps && j.props.pageProps.state && j.props.pageProps.state.data && j.props.pageProps.state.data.entity;
+      const list = Array.isArray(ent && ent.trackList) ? ent.trackList : [];
+      if (list.length > 0) {
+        const tracks = await Promise.all(list.map(async (t, idx) => {
+          const uriParts = String(t.uri || '').split(':');
+          const trackId = uriParts[2] || '';
+          const trackUrl = trackId ? `https://open.spotify.com/track/${trackId}` : FOURK_PLAYLIST_URL;
+          const cover = trackId ? await fetchSpotifyTrackCover(trackUrl, trackId) : '';
+          return {
+            id: trackId || `4k_${idx}`,
+            title: String(t.title || 'Untitled').trim(),
+            artist: String(t.subtitle || '4Ksatria').replace(/\u00a0/g, ' ').trim(),
+            url: trackUrl,
+            cover,
+            previewUrl: (t.audioPreview && t.audioPreview.url) || '',
+            year: '2026',
+          };
+        }));
+        const data = {
+          name: (ent && ent.name) || '4Ksatria #JJCORE',
+          url: FOURK_PLAYLIST_URL,
+          tracks,
+        };
+        spPlaylistCache = { exp: now + 2 * 60 * 1000, data };
+        return data;
+      }
+    }
+  } catch {}
+  return spPlaylistCache.data || { name: '4Ksatria #JJCORE', url: FOURK_PLAYLIST_URL, tracks: DEFAULT_4K_TRACKS };
+}
+
+api['GET /api/4ksatria-playlist'] = async (req, res) => {
+  const pl = await fetch4KsatriaPlaylist();
+  json(res, 200, pl);
+};
+
+function buildCustomProfileData(slug, crewPlaylist = null) {
   const cfg = CUSTOM_PROFILE_PAGES[slug];
   if (!cfg) return null;
   const saved = db.read('profiles', []).find(p => p && p.slug === slug) || null;
@@ -2429,12 +2514,14 @@ function buildCustomProfileData(slug) {
       bio: saved.bio || cfg.bio,
       avatar: saved.avatar || cfg.avatar,
       socials: Array.isArray(saved.socials) && saved.socials.length ? saved.socials : cfg.socials,
+      collaborators: Array.isArray(saved.collaborators) ? saved.collaborators : [],
     } : {}),
     id: cfg.id,
     slug: cfg.slug,
     customLocked: true,
     tracks,
     walkmanTracks,
+    crewPlaylist: crewPlaylist || spPlaylistCache.data || { name: '4Ksatria #JJCORE', url: FOURK_PLAYLIST_URL, tracks: DEFAULT_4K_TRACKS },
   };
 }
 
@@ -2638,6 +2725,120 @@ api['POST /api/my-profile'] = async (req, res, user) => {
   });
   if (out.error) return json(res, 400, { error: out.error });
   json(res, 200, { ok: true, profile: out.profile });
+};
+
+api['POST /api/profile/upload-media'] = async (req, res, user) => {
+  if (!user) return json(res, 401, { error: 'Please sign in first.' });
+  const buf = await readBody(req, MAX_CMS_BYTES);
+  const { fields, files } = parseMultipart(buf, req.headers['content-type']);
+  const kind = clean(fields.kind, 10) === 'img' ? 'img' : 'aud';
+  const media = await resolveUploadedMedia({
+    field: 'file', files, fields, kind, prefix: `prof_${kind}_${newId()}`, isCatalog: true,
+  });
+  if (!media || !media.ok) {
+    return json(res, 400, {
+      error: kind === 'img'
+        ? 'Invalid image file. Use JPG, PNG, or WEBP.'
+        : 'Invalid audio file. Use MP3, WAV, FLAC, M4A, AAC, or OGG.',
+    });
+  }
+  json(res, 200, { ok: true, url: media.ref });
+};
+
+api['POST /api/profile/fetch-spotify'] = async (req, res, user) => {
+  if (!user) return json(res, 401, { error: 'Please sign in first.' });
+  const { url } = await readJson(req);
+  const raw = String(url || '').trim();
+  let parsed;
+  try { parsed = new URL(raw); } catch { return json(res, 400, { error: 'Enter a valid Spotify or 220link URL.' }); }
+
+  let title = '';
+  let artist = '';
+  let coverUrl = '';
+  let audioUrl = '';
+  const targetUrl = parsed.toString();
+
+  // 1. Spotify Track / Album URL
+  const spMatch = /open\.spotify\.com\/(track|album)\/([A-Za-z0-9]+)/i.exec(targetUrl);
+  if (spMatch) {
+    const kind = spMatch[1].toLowerCase();
+    const spId = spMatch[2];
+    try {
+      const oeRes = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(`https://open.spotify.com/${kind}/${spId}`)}`);
+      if (oeRes.ok) {
+        const oe = await oeRes.json();
+        if (oe.title) title = String(oe.title).trim();
+        if (oe.thumbnail_url) coverUrl = String(oe.thumbnail_url).trim();
+      }
+    } catch {}
+    try {
+      const emRes = await fetch(`https://open.spotify.com/embed/${kind}/${spId}`, {
+        headers: { 'User-Agent': 'Mozilla/5.0' },
+      });
+      if (emRes.ok) {
+        const emHtml = await emRes.text();
+        const pm = /"audioPreview":\{"url":"([^"]+)"\}/.exec(emHtml) || /"preview_url":"([^"]+)"/.exec(emHtml);
+        if (pm) audioUrl = pm[1].replace(/\\u002F/g, '/');
+        const subM = /"subtitle":"([^"]+)"/.exec(emHtml);
+        if (subM && !artist) artist = subM[1].replace(/\\u0026/g, '&').trim();
+        const ttlM = /"title":"([^"]+)"/.exec(emHtml);
+        if (ttlM && !title) title = ttlM[1].replace(/\\u0026/g, '&').trim();
+      }
+    } catch {}
+    if (!title && !coverUrl && !audioUrl) {
+      return json(res, 404, { error: 'Could not fetch track details from that Spotify link.' });
+    }
+    return json(res, 200, { ok: true, title: title || 'Spotify Track', artist, coverUrl, audioUrl, url: targetUrl });
+  }
+
+  // 2. 220link.my.id URL
+  if (/^(www\.)?220link\.my\.id$/i.test(parsed.hostname)) {
+    try {
+      const resp = await fetch(targetUrl, { headers: { 'User-Agent': 'TwoTwentyVoltRecords/2.0' } });
+      if (!resp.ok) return json(res, 502, { error: `Failed to fetch 220link (HTTP ${resp.status}).` });
+      const html = await resp.text();
+      const pickMeta = prop => {
+        const m = new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]+content=["']([^"']+)["']`, 'i').exec(html)
+          || new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${prop}["']`, 'i').exec(html);
+        return m ? m[1].replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim() : '';
+      };
+      const rawTitle = pickMeta('og:title');
+      const sp = /^(.+?)\s*[-–—|•]\s*(.+)$/.exec(rawTitle);
+      title = sp ? sp[1].trim() : rawTitle;
+      artist = sp ? sp[2].trim() : '';
+      coverUrl = pickMeta('og:image');
+      const urls = Array.from(html.matchAll(/https?:\/\/[^\s"'<>\\)]+/gi), m => m[0].replace(/&amp;/g, '&'));
+      const spLink = urls.find(u => /open\.spotify\.com\/(track|album)/i.test(u)) || '';
+      const amLink = urls.find(u => /music\.apple\.com/i.test(u)) || '';
+      if (amLink) {
+        const amId = /[?&]i=(\d+)/.exec(amLink) || /\/(\d{6,})(?:\?|$)/.exec(amLink);
+        if (amId) {
+          const itRes = await fetch(`https://itunes.apple.com/lookup?id=${amId[1]}`);
+          if (itRes.ok) {
+            const itJson = await itRes.json();
+            const hit = (itJson.results || []).find(x => x.previewUrl);
+            if (hit) audioUrl = hit.previewUrl;
+          }
+        }
+      }
+      if (!audioUrl && spLink) {
+        const m2 = /open\.spotify\.com\/(track|album)\/([A-Za-z0-9]+)/i.exec(spLink);
+        if (m2) {
+          const emRes = await fetch(`https://open.spotify.com/embed/${m2[1]}/${m2[2]}`, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+          if (emRes.ok) {
+            const emHtml = await emRes.text();
+            const pm = /"audioPreview":\{"url":"([^"]+)"\}/.exec(emHtml) || /"preview_url":"([^"]+)"/.exec(emHtml);
+            if (pm) audioUrl = pm[1].replace(/\\u002F/g, '/');
+          }
+        }
+      }
+      return json(res, 200, { ok: true, title: title || 'Release', artist, coverUrl, audioUrl, url: targetUrl });
+    } catch {
+      return json(res, 502, { error: 'Failed to fetch from 220link.my.id.' });
+    }
+  }
+
+  return json(res, 400, { error: 'Only Spotify (open.spotify.com/track/...) or 220link.my.id URLs are supported.' });
 };
 
 api['GET /api/admin/profiles'] = requireStaff(async (req, res, me) => {
@@ -2848,8 +3049,9 @@ const handleRequest = async (req, res) => {
       const slug = cleanSlug(rawSeg);
       if (slug && !RESERVED_SLUGS.has(slug)) {
         const isCustom = Boolean(CUSTOM_PROFILE_PAGES[slug]);
+        const crewPl = isCustom ? await fetch4KsatriaPlaylist().catch(() => null) : null;
         const profile = isCustom
-          ? buildCustomProfileData(slug)
+          ? buildCustomProfileData(slug, crewPl)
           : db.read('profiles', []).find(p => p && p.slug === slug);
         if (profile) {
           const tplPath = slug === 'hancifer'
@@ -2863,7 +3065,7 @@ const handleRequest = async (req, res) => {
             const pageUrl = `${origin}/${profile.slug}`;
             const ogImgRaw = profile.avatar || profile.banner || '/assets/logo-white.png';
             const ogImg = /^https?:\/\//i.test(ogImgRaw) ? ogImgRaw : `${origin}${ogImgRaw.startsWith('/') ? '' : '/'}${ogImgRaw}`;
-            const ogTitle = `${profile.displayName} — Two-Twenty Volt Records`;
+            const ogTitle = `${profile.displayName} • Two-Twenty Volt Records`;
             const ogDesc = (profile.bio || `${profile.role || 'Artist'} • ${profile.division || 'Two-Twenty Volt Records'}`).slice(0, 220);
             const metaTags = [
               `<title>${escAttr(ogTitle)}</title>`,

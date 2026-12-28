@@ -1,7 +1,7 @@
 [
   {
     "id": "prof_hancifer",
-    "bio": "Hancifer on Spotify (Spotify Artist Profile).",
+    "bio": "Cuma orang biasa yang suka bikin lagu",
     "role": "Artist / Producer",
     "slug": "hancifer",
     "avatar": "/catalog-media/gdrive-img:12Z3TaD0ZSvuORwLgk0HFLUWUpYXL9nzx",
@@ -20,26 +20,27 @@
         "platform": "instagram"
       },
       {
-        "url": "https://youtube.com",
+        "url": "https://youtube.com/@hancifer",
         "label": "YouTube",
         "platform": "youtube"
       },
       {
-        "url": "https://tiktok.com",
+        "url": "https://tiktok.com/@hancifermusic",
         "label": "TikTok",
         "platform": "tiktok"
       }
     ],
     "artistId": "art_d28c6df4cad0dc18",
     "division": "Two-Twenty Volt Records",
-    "updatedAt": "2026-12-28T03:12:07.891Z",
+    "updatedAt": "2026-12-28T04:44:46.714Z",
     "displayName": "Hancifer",
-    "ownerUserId": "",
-    "collaborators": [
+    "ownerUserId": "537e266115e53bf9",
+    "collaborators": [],
+    "walkmanTracks": [
       {
-        "url": "",
-        "name": "4Ksatria",
-        "role": "Collective / Crew"
+        "title": "Fall Apart (Jatuh Lagi)",
+        "artist": "valenlmao, Hancifer, D4NI5",
+        "audioUrl": "https://videotourl.com/audio/1798433030730-d7e9d82d-ddb6-4447-8bdb-d497e0d92263.mp3"
       }
     ]
   }

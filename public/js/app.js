@@ -548,7 +548,9 @@
     if (artistTrigger) {
       e.preventDefault();
       const art = SITE.artists.find(x => x.id === artistTrigger.dataset.openArtist);
-      if (art && art.spotify && /^https?:\/\//i.test(art.spotify)) {
+      if (art && art.profileSlug) {
+        window.location.href = `/${encodeURIComponent(art.profileSlug)}`;
+      } else if (art && art.spotify && /^https?:\/\//i.test(art.spotify)) {
         window.open(art.spotify, '_blank', 'noopener,noreferrer');
       } else {
         openArtistModal(artistTrigger.dataset.openArtist);
@@ -772,7 +774,6 @@
             <h3 class="artist-name" style="margin-top:10px">${esc(a.name)}</h3>
             <div class="artist-role" style="margin-top:4px;display:flex;justify-content:space-between;align-items:center">
               <span>${esc(a.role)}</span>
-              <span class="mono" style="color:#000;font-weight:800">SPOTIFY ↗</span>
             </div>
           </div>
         </div>
@@ -2964,7 +2965,7 @@
           </div>
         </div>
         <div class="mono" id="aprofileNewNote_${idx}" style="display:none;font-size:0.64rem;color:var(--white);padding:8px 10px;border:1px solid var(--line);border-radius:8px">
-          ✓ NEW ARTIST — Profil Spotify &amp; Apple Music baru akan dibuat otomatis saat rilis.
+          ✓ NEW ARTIST: Profil Spotify &amp; Apple Music baru akan dibuat otomatis saat rilis.
         </div>
       </div>
     `).join('');
