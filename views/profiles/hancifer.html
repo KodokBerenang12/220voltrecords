@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!--__OG_META__-->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=210" />
+  <!--__PROFILE_BOOT__-->
+  <style>
+    :root {
+      --bg: #03060d;
+      --bg-2: #060c1a;
+      --blue: #2d6bff;
+      --blue-bright: #6ca4ff;
+      --blue-deep: #0b2668;
+      --ice: #e8f1ff;
+      --muted: rgba(188, 212, 255, 0.58);
+      --line: rgba(110, 165, 255, 0.2);
+      --line-strong: rgba(130, 185, 255, 0.42);
+      --glass: rgba(8, 16, 36, 0.62);
+      --glass-hi: rgba(18, 38, 86, 0.55);
+      --sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ice);
+      font-family: var(--sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle film grain + scanline atmosphere */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.055;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(160, 205, 255, 0.45) 0 1px, transparent 1px 3px),
+        radial-gradient(rgba(160, 205, 255, 0.55) 0.5px, transparent 0.5px);
+      background-size: 100% 3px, 4px 4px;
+    }
+
+    .hc-page {
+      position: relative;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 76% 18%, rgba(45, 107, 255, 0.28), transparent 44%),
+        radial-gradient(circle at 18% 72%, rgba(28, 78, 216, 0.16), transparent 42%),
+        linear-gradient(180deg, #03060d 0%, #050b18 55%, #02040a 100%);
+    }
+
+    /* Outer thin editorial frame */
+    .hc-frame {
+      position: relative;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 20px 64px;
+    }
+
+    /* ---------- Top Utility Nav ---------- */
+    .hc-topbar {
+      position: sticky;
+      top: 14px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 12px 9px 16px;
+      border-radius: 999px;
+      background: rgba(5, 11, 26, 0.7);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--line);
+      box-shadow: inset 0 1px 0 rgba(160, 205, 255, 0.14), 0 12px 32px rgba(0, 0, 0, 0.55);
+      margin-bottom: 18px;
+      animation: hcFade 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .hc-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--ice);
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .hc-dots {
+      display: inline-flex;
+      gap: 5px;
+    }
+    .hc-dots i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 10px rgba(74, 140, 255, 0.85);
+      display: block;
+    }
+    .hc-dots i:nth-child(2) { opacity: 0.6; }
+    .hc-dots i:nth-child(3) { opacity: 0.3; }
+
+    .hc-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hc-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(45, 107, 255, 0.1);
+      color: var(--ice);
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .hc-pill-btn:hover {
+      background: rgba(45, 107, 255, 0.28);
+      border-color: var(--line-strong);
+      box-shadow: 0 0 18px rgba(45, 107, 255, 0.35);
+      transform: translateY(-1px);
+    }
+
+    /* ---------- Hero Poster Canvas (Inspired by Y2K Soft Club) ---------- */
+    .hc-poster {
+      position: relative;
+      min-height: 610px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 72% 40%, rgba(45, 107, 255, 0.22), transparent 52%),
+        linear-gradient(135deg, #050a16 0%, #03060e 58%, #071330 100%);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(160, 205, 255, 0.16);
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      margin-bottom: 22px;
+      animation: hcFade 0.75s 0.06s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Portrait layer bleeding cleanly across right half */
+    .hc-portrait-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .hc-portrait {
+      position: absolute;
+      top: -6%;
+      right: -2%;
+      width: 62%;
+      height: 112%;
+      object-fit: cover;
+      object-position: center 22%;
+      filter: contrast(1.08) saturate(1.18) brightness(0.94);
+      mask-image: linear-gradient(to left, rgba(0,0,0,1) 46%, rgba(0,0,0,0.45) 74%, rgba(0,0,0,0) 100%);
+      -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 46%, rgba(0,0,0,0.45) 74%, rgba(0,0,0,0) 100%);
+    }
+
+    /* Subtle cobalt light leak overlay */
+    .hc-portrait-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(3, 6, 13, 0.98) 0%, rgba(3, 6, 13, 0.8) 38%, rgba(3, 6, 13, 0.12) 68%, rgba(3, 6, 13, 0.35) 100%),
+        linear-gradient(180deg, rgba(3, 6, 13, 0.15) 0%, transparent 32%, rgba(3, 6, 13, 0.62) 100%),
+        radial-gradient(circle at 66% 42%, rgba(74, 140, 255, 0.2), transparent 50%);
+    }
+
+    /* Thin hairline drafting grid */
+    .hc-hud-grid {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(110, 165, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(110, 165, 255, 0.06) 1px, transparent 1px);
+      background-size: 96px 96px;
+      mask-image: radial-gradient(ellipse at 32% 45%, rgba(0,0,0,0.9), transparent 78%);
+      -webkit-mask-image: radial-gradient(ellipse at 32% 45%, rgba(0,0,0,0.9), transparent 78%);
+    }
+
+    /* Dot matrix cluster */
+    .hc-dot-matrix {
+      position: absolute;
+      left: 24%;
+      bottom: 13%;
+      width: 112px;
+      height: 112px;
+      z-index: 2;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(108, 164, 255, 0.48) 1.5px, transparent 1.5px);
+      background-size: 12px 12px;
+      opacity: 0.65;
+    }
+
+    /* Crosshair reticle SVG */
+    .hc-reticle {
+      position: absolute;
+      top: 40px;
+      left: 24%;
+      width: 88px;
+      height: 88px;
+      z-index: 4;
+      pointer-events: none;
+      color: var(--blue-bright);
+      opacity: 0.85;
+      transition: transform 0.2s ease-out;
+      filter: drop-shadow(0 0 12px rgba(45, 107, 255, 0.65));
+    }
+
+    .hc-poster-left {
+      position: relative;
+      z-index: 5;
+      padding: 30px 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .hc-meta-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .hc-barcode {
+      display: flex;
+      gap: 2px;
+      height: 18px;
+      margin-top: 8px;
+      opacity: 0.85;
+    }
+    .hc-barcode span {
+      background: var(--blue-bright);
+      height: 100%;
+      display: block;
+    }
+
+    .hc-timer {
+      text-align: right;
+      color: var(--ice);
+    }
+    .hc-timer small {
+      display: block;
+      color: var(--blue-bright);
+      font-size: 0.56rem;
+      margin-top: 2px;
+    }
+
+    /* Main stacked poster headline */
+    .hc-headline-wrap {
+      margin: 22px 0 8px;
+    }
+
+    .hc-headline {
+      margin: 0;
+      font-family: var(--sans);
+      font-weight: 600;
+      letter-spacing: -0.045em;
+      line-height: 0.88;
+      font-size: clamp(3.3rem, 7.2vw, 5.9rem);
+    }
+
+    .hc-headline .line-blue {
+      display: block;
+      background: linear-gradient(135deg, #a6c9ff 0%, #4d8eff 36%, #2157e0 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 26px rgba(45, 107, 255, 0.45));
+    }
+
+    .hc-headline-subrow {
+      display: flex;
+      align-items: flex-end;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .hc-headline .line-light {
+      font-weight: 300;
+      font-size: clamp(2.1rem, 4.4vw, 3.35rem);
+      letter-spacing: -0.03em;
+      color: var(--ice);
+      line-height: 0.95;
+    }
+
+    .hc-side-spec {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      line-height: 1.45;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+      border-left: 1px solid var(--line-strong);
+      padding-left: 10px;
+      padding-bottom: 2px;
+    }
+
+    .hc-bio-line {
+      margin: 14px 0 0;
+      max-width: 390px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: rgba(218, 232, 255, 0.78);
+    }
+
+    /* Bottom-left mini card + Spinning CD Disc */
+    .hc-lower-left {
+      display: flex;
+      align-items: flex-end;
+      gap: 18px;
+      margin-top: auto;
+      position: relative;
+    }
+
+    .hc-mini-eye-card {
+      position: relative;
+      width: 156px;
+      height: 120px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      background: #060d1f;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      flex-shrink: 0;
+    }
+    .hc-mini-eye-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 28%;
+      filter: contrast(1.18) saturate(1.25);
+    }
+    .hc-mini-eye-card::after {
+      content: "@HANCIFER";
+      position: absolute;
+      bottom: 6px;
+      left: 8px;
+      font-family: var(--mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.12em;
+      color: var(--ice);
+      background: rgba(3, 6, 15, 0.72);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+    }
+
+    /* Interactive Chrome-Blue CD Disc */
+    .hc-disc-stage {
+      position: relative;
+      width: 186px;
+      height: 186px;
+      flex-shrink: 0;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.25s ease-out;
+      margin-bottom: -14px;
+    }
+
+    .hc-disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      position: relative;
+      background:
+        radial-gradient(circle at center,
+          transparent 0 14%,
+          rgba(120, 175, 255, 0.5) 14.5% 15.5%,
+          rgba(10, 22, 54, 0.85) 16% 24%,
+          rgba(195, 222, 255, 0.75) 24.5% 25.5%,
+          transparent 26%),
+        conic-gradient(
+          from 20deg,
+          #0a1a3d 0deg,
+          #5c9aff 36deg,
+          #eef6ff 66deg,
+          #163a8f 104deg,
+          #09142c 152deg,
+          #4b8bff 192deg,
+          #dcebff 228deg,
+          #133075 268deg,
+          #0a1a3d 312deg,
+          #7ab1ff 340deg,
+          #0a1a3d 360deg
+        );
+      box-shadow:
+        inset 0 0 28px rgba(3, 8, 22, 0.65),
+        inset 0 0 0 1px rgba(210, 232, 255, 0.55),
+        0 0 42px rgba(45, 107, 255, 0.35),
+        0 18px 40px rgba(0, 0, 0, 0.7);
+      animation: hcSpin 14s linear infinite;
+    }
+
+    .hc-disc.paused {
+      animation-play-state: paused;
+    }
+
+    .hc-disc-flare {
+      position: absolute;
+      top: 10%;
+      left: 52%;
+      width: 58px;
+      height: 58px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      filter: drop-shadow(0 0 14px rgba(155, 208, 255, 0.95));
+      animation: hcPulse 3.2s ease-in-out infinite;
+    }
+
+    .hc-disc-hint {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--mono);
+      font-size: 0.52rem;
+      letter-spacing: 0.14em;
+      color: var(--ice);
+      background: rgba(3, 8, 22, 0.72);
+      border: 1px solid var(--line);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    /* Footer line inside poster */
+    .hc-poster-foot {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px solid rgba(110, 165, 255, 0.14);
+    }
+
+    .hc-globe {
+      width: 30px;
+      height: 18px;
+      color: var(--blue-bright);
+      flex-shrink: 0;
+    }
+
+    /* Right side bottom 3-square aesthetic strip */
+    .hc-poster-right {
+      position: relative;
+      z-index: 5;
+      padding: 30px 28px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      gap: 14px;
+    }
+
+    .hc-thumb-strip {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .hc-thumb {
+      width: 82px;
+      height: 82px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      background: #061028;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+      display: block;
+      text-decoration: none;
+    }
+    .hc-thumb:hover {
+      transform: translateY(-4px) scale(1.04);
+      border-color: var(--ice);
+    }
+    .hc-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hc-right-caption {
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* ---------- Lower Content Grid (Socials + Tracks + 4Ksatria) ---------- */
+    .hc-content-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 18px;
+      animation: hcFade 0.8s 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .hc-panel {
+      border-radius: 22px;
+      padding: 20px;
+      background: var(--glass);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--line);
+      box-shadow: inset 0 1px 0 rgba(160, 205, 255, 0.12), 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .hc-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(110, 165, 255, 0.14);
+    }
+
+    .hc-sec-label {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+    }
+
+    .hc-sec-idx {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      color: var(--muted);
+    }
+
+    .hc-socials {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .hc-social-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(110, 165, 255, 0.18);
+      background: linear-gradient(180deg, rgba(45, 107, 255, 0.1), rgba(10, 22, 52, 0.45));
+      color: var(--ice);
+      text-decoration: none;
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+    }
+    .hc-social-link:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-strong);
+      background: linear-gradient(180deg, rgba(45, 107, 255, 0.26), rgba(14, 34, 82, 0.62));
+      box-shadow: 0 0 22px rgba(45, 107, 255, 0.24);
+    }
+
+    .hc-social-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .hc-social-ico {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(45, 107, 255, 0.2);
+      border: 1px solid rgba(130, 185, 255, 0.28);
+      color: var(--ice);
+    }
+    .hc-social-ico svg { width: 17px; height: 17px; }
+    .hc-social-name { font-weight: 600; font-size: 0.94rem; }
+    .hc-arrow { font-family: var(--mono); color: var(--blue-bright); font-size: 0.85rem; }
+
+    .hc-tracks {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hc-track {
+      display: grid;
+      grid-template-columns: 64px 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 14px 10px 10px;
+      border-radius: 15px;
+      border: 1px solid rgba(110, 165, 255, 0.18);
+      background: linear-gradient(180deg, rgba(16, 36, 82, 0.42), rgba(6, 13, 30, 0.6));
+      color: var(--ice);
+      text-decoration: none;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .hc-track:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-strong);
+      box-shadow: 0 0 24px rgba(45, 107, 255, 0.24);
+    }
+
+    .hc-track img,
+    .hc-track-ph {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(130, 185, 255, 0.24);
+      background: #081229;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--blue-bright);
+    }
+
+    .hc-track-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(45, 107, 255, 0.22);
+      border: 1px solid rgba(110, 165, 255, 0.34);
+      color: #a9cbff;
+      margin-bottom: 4px;
+    }
+    .hc-track-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hc-track-artist {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hc-crew-strip {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 15px;
+      border: 1px solid rgba(110, 165, 255, 0.24);
+      background: linear-gradient(90deg, rgba(45, 107, 255, 0.18), rgba(6, 13, 30, 0.55));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ice);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .hc-crew-strip:hover {
+      transform: translateY(-2px);
+      border-color: var(--ice);
+    }
+
+    .hc-footer {
+      margin-top: 26px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .hc-footer a { color: var(--blue-bright); text-decoration: none; }
+
+    .hc-toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: rgba(8, 22, 56, 0.92);
+      border: 1px solid var(--line-strong);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      color: var(--ice);
+      transition: all 0.22s ease;
+    }
+    .hc-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @keyframes hcSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes hcPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.85; }
+      50% { transform: translate(-50%, -50%) scale(1.16); opacity: 1; }
+    }
+    @keyframes hcFade {
+      from { opacity: 0; transform: translate3d(0, 14px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    /* ---------- Mobile Optimization ---------- */
+    @media (max-width: 860px) {
+      .hc-frame { padding: 12px 12px 48px; }
+      .hc-poster {
+        grid-template-columns: 1fr;
+        min-height: 0;
+      }
+      .hc-portrait {
+        top: 0;
+        right: 0;
+        width: 100%;
+        height: 62%;
+        object-position: center 20%;
+        mask-image: linear-gradient(to bottom, rgba(0,0,0,0.95) 35%, rgba(0,0,0,0.28) 72%, rgba(0,0,0,0) 100%);
+        -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.95) 35%, rgba(0,0,0,0.28) 72%, rgba(0,0,0,0) 100%);
+      }
+      .hc-portrait-wrap::after {
+        background: linear-gradient(180deg, rgba(3,6,13,0.12) 0%, rgba(3,6,13,0.48) 38%, rgba(3,6,13,0.96) 62%, #03060d 100%);
+      }
+      .hc-reticle {
+        top: 64px;
+        left: auto;
+        right: 16px;
+        width: 58px;
+        height: 58px;
+      }
+      .hc-dot-matrix { display: none; }
+      .hc-poster-left { padding: 20px 18px 18px; }
+      .hc-headline-wrap { margin-top: 165px; }
+      .hc-lower-left { align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+      .hc-mini-eye-card { width: 124px; height: 96px; }
+      .hc-disc-stage { width: 132px; height: 132px; margin-bottom: 0; }
+      .hc-poster-right { padding: 0 18px 20px; align-items: flex-start; }
+      .hc-thumb { width: 72px; height: 72px; }
+      .hc-right-caption { text-align: left; }
+      .hc-content-grid { grid-template-columns: 1fr; }
+      .hc-brand-text { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hc-page">
+    <div class="hc-frame">
+      <!-- Top Liquid Glass Utility Bar -->
+      <header class="hc-topbar">
+        <a href="/" class="hc-brand">
+          <span class="hc-dots"><i></i><i></i><i></i></span>
+          <span class="hc-brand-text">TWO-TWENTY VOLT RECORDS</span>
+        </a>
+        <div class="hc-top-actions">
+          <a href="/" class="hc-pill-btn">← 220V</a>
+          <button type="button" class="hc-pill-btn" id="hcShareBtn">SHARE LINK</button>
+        </div>
+      </header>
+
+      <!-- Y2K Cyber-Editorial Poster Hero -->
+      <section class="hc-poster" id="hcPoster">
+        <div class="hc-portrait-wrap">
+          <img src="/assets/profiles/hancifer-portrait.jpg" alt="Hancifer" class="hc-portrait" />
+        </div>
+        <div class="hc-hud-grid"></div>
+        <div class="hc-dot-matrix"></div>
+
+        <svg class="hc-reticle" id="hcReticle" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2">
+          <circle cx="50" cy="50" r="34" stroke-dasharray="3 3" />
+          <line x1="50" y1="2" x2="50" y2="98" />
+          <line x1="2" y1="50" x2="98" y2="50" />
+          <path d="M50 28 C52 44 56 48 72 50 C56 52 52 56 50 72 C48 56 44 52 28 50 C44 48 48 44 50 28 Z" fill="currentColor" stroke="none" />
+        </svg>
+
+        <div class="hc-poster-left">
+          <div class="hc-meta-row">
+            <div>
+              <div>220V RECORDS ™ • SPECIAL EDITION</div>
+              <div class="hc-barcode" aria-hidden="true">
+                <span style="width:2px"></span><span style="width:1px"></span><span style="width:3px"></span>
+                <span style="width:1px"></span><span style="width:2px"></span><span style="width:4px"></span>
+                <span style="width:1px"></span><span style="width:2px"></span><span style="width:1px"></span>
+                <span style="width:3px"></span><span style="width:2px"></span><span style="width:1px"></span>
+                <span style="width:3px"></span><span style="width:1px"></span><span style="width:2px"></span>
+              </div>
+            </div>
+            <div class="hc-timer">
+              <span>► 00:02:45</span>
+              <small>BLUE STATE / 4KSATRIA</small>
+            </div>
+          </div>
+
+          <div class="hc-headline-wrap">
+            <h1 class="hc-headline">
+              <span class="line-blue">hancifer</span>
+              <span class="line-blue" style="font-weight:500">sound</span>
+            </h1>
+            <div class="hc-headline-subrow">
+              <span class="line-light">of the soul</span>
+              <div class="hc-side-spec">
+                HIP-HOP / PROD<br/>
+                220V • 4KSATRIA<br/>
+                001
+              </div>
+            </div>
+            <p class="hc-bio-line" id="hcBioText">
+              Official artist profile, music catalog &amp; links for Hancifer. Producer, songwriter &amp; recording artist at Two-Twenty Volt Records &amp; 4Ksatria.
+            </p>
+          </div>
+
+          <div class="hc-lower-left">
+            <div class="hc-mini-eye-card">
+              <img src="/assets/profiles/hancifer-portrait.jpg" alt="Hancifer detail" />
+            </div>
+
+            <div class="hc-disc-stage" id="hcDiscStage" title="Click to pause / spin">
+              <div class="hc-disc" id="hcDisc"></div>
+              <svg class="hc-disc-flare" viewBox="0 0 64 64" fill="#eef6ff">
+                <path d="M32 0 C34 24 40 30 64 32 C40 34 34 40 32 64 C30 40 24 34 0 32 C24 30 30 24 32 0 Z" />
+              </svg>
+              <span class="hc-disc-hint" id="hcDiscHint">SPINNING</span>
+            </div>
+          </div>
+
+          <div class="hc-poster-foot">
+            <svg class="hc-globe" viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.2">
+              <ellipse cx="20" cy="12" rx="18" ry="10" />
+              <ellipse cx="20" cy="12" rx="9" ry="10" />
+              <line x1="2" y1="12" x2="38" y2="12" />
+              <line x1="20" y1="2" x2="20" y2="22" />
+            </svg>
+            <span>► 001</span>
+            <span>NOCTURNAL / EXPERIMENTAL / TIMELESS</span>
+          </div>
+        </div>
+
+        <div class="hc-poster-right">
+          <div class="hc-thumb-strip" id="hcThumbStrip"></div>
+          <div class="hc-right-caption">
+            // FEATURED VISUALS &amp; RELEASES<br/>
+            TWO-TWENTY VOLT RECORDS × 4KSATRIA
+          </div>
+        </div>
+      </section>
+
+      <!-- Social Links + Featured Tracks & 4Ksatria -->
+      <div class="hc-content-grid">
+        <section class="hc-panel">
+          <div class="hc-sec-head">
+            <span class="hc-sec-label">SOCIALS &amp; LINKS</span>
+            <span class="hc-sec-idx">01</span>
+          </div>
+          <div class="hc-socials" id="hcSocials"></div>
+        </section>
+
+        <section class="hc-panel">
+          <div class="hc-sec-head">
+            <span class="hc-sec-label">MUSIC &amp; 4KSATRIA</span>
+            <span class="hc-sec-idx">02</span>
+          </div>
+          <div class="hc-tracks" id="hcTracks"></div>
+          <a href="https://open.spotify.com/track/6yUQn86oniNg45CsWVJvoa" target="_blank" rel="noreferrer" class="hc-crew-strip" id="hcCrewStrip">
+            <div>
+              <div style="font-family:var(--mono);font-size:0.58rem;letter-spacing:0.14em;color:var(--blue-bright)">COLLECTIVE / CREW</div>
+              <div style="font-size:1.05rem;font-weight:700">4Ksatria</div>
+            </div>
+            <span class="hc-arrow">↗</span>
+          </a>
+        </section>
+      </div>
+
+      <footer class="hc-footer">
+        <a href="/">220VOLTRECORDS.ASIA</a> • CUSTOM ARTIST EDITION • HANCIFER
+      </footer>
+    </div>
+  </div>
+
+  <div class="hc-toast" id="hcToast">✓ LINK COPIED</div>
+
+  <script>
+    (function () {
+      const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const safeUrl = u => {
+        const s = String(u || '').trim();
+        if (!s) return '#';
+        if (/^https?:\/\//i.test(s) || s.startsWith('/')) return s;
+        return 'https://' + s;
+      };
+
+      const ICONS = {
+        spotify: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.33-1.46c4.58-1.05 8.5-.6 11.66 1.34a.75.75 0 0 1 .25 1.03zm1.23-2.74a.94.94 0 0 1-1.29.31c-3.23-1.99-8.15-2.56-11.97-1.4a.94.94 0 0 1-.55-1.8c4.37-1.33 9.79-.68 13.5 1.6a.94.94 0 0 1 .31 1.29zm.1-2.85C14.06 8.51 7.68 8.3 3.98 9.42a1.12 1.12 0 1 1-.65-2.15c4.24-1.29 11.3-1.04 15.75 1.6a1.12 1.12 0 1 1-1.15 1.94z"/></svg>',
+        instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+        youtube: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>',
+        tiktok: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.2V2h-3.4v13.7a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .8.1V9.4a6.3 6.3 0 1 0 5.5 6.3V8.9a8.2 8.2 0 0 0 4.8 1.5V7a4.8 4.8 0 0 1-1-.3z"/></svg>',
+        discord: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.5c1.7.4 2.5 1 3.3 1.7a12.7 12.7 0 0 0-13 0c.8-.7 1.6-1.3 3.3-1.7L8.6 3a19.8 19.8 0 0 0-4.9 1.4C.5 9-.3 13.6.1 18.1a20 20 0 0 0 6 3l1.2-2a12 12 0 0 1-1.9-.9l.5-.4a14 14 0 0 0 12.2 0l.5.4a12 12 0 0 1-1.9.9l1.2 2a20 20 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7zM8.5 15.3c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2zm7 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2z"/></svg>',
+        link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+      };
+
+      const data = window.__PROFILE_DATA__ || {};
+      const socials = Array.isArray(data.socials) && data.socials.length ? data.socials : [
+        { platform: 'spotify', label: 'Spotify — Hancifer', url: 'https://open.spotify.com' },
+        { platform: 'instagram', label: 'Instagram (@hancifermusic)', url: 'https://instagram.com/hancifermusic' },
+        { platform: 'youtube', label: 'YouTube', url: 'https://youtube.com' },
+        { platform: 'tiktok', label: 'TikTok', url: 'https://tiktok.com' },
+      ];
+      const tracks = Array.isArray(data.tracks) ? data.tracks : [];
+
+      document.getElementById('hcSocials').innerHTML = socials.map(s => `
+        <a href="${esc(safeUrl(s.url))}" target="_blank" rel="noreferrer" class="hc-social-link">
+          <div class="hc-social-left">
+            <span class="hc-social-ico">${ICONS[(s.platform || '').toLowerCase()] || ICONS.link}</span>
+            <span class="hc-social-name">${esc(s.label || s.platform || 'Link')}</span>
+          </div>
+          <span class="hc-arrow">↗</span>
+        </a>
+      `).join('');
+
+      document.getElementById('hcTracks').innerHTML = tracks.length
+        ? tracks.map(t => `
+            <a href="${esc(safeUrl(t.url))}" target="_blank" rel="noreferrer" class="hc-track">
+              ${t.cover ? `<img src="${esc(t.cover)}" alt="${esc(t.title)}" loading="lazy" />` : `<div class="hc-track-ph">♫</div>`}
+              <div style="min-width:0">
+                ${t.tag ? `<span class="hc-track-tag">${esc(t.tag)}</span>` : ''}
+                <div class="hc-track-title">${esc(t.title)}</div>
+                <div class="hc-track-artist">${esc(t.artist || 'Hancifer')}</div>
+              </div>
+              <span class="hc-arrow">↗</span>
+            </a>
+          `).join('')
+        : '<div style="font-family:var(--mono);font-size:0.74rem;color:var(--muted)">New music coming soon.</div>';
+
+      // Populate bottom-right 3-square aesthetic strip with track covers + portrait fallback
+      const stripItems = tracks.filter(t => t.cover).slice(0, 3);
+      while (stripItems.length < 3) {
+        stripItems.push({ cover: '/assets/profiles/hancifer-portrait.jpg', title: 'Hancifer', url: '/' });
+      }
+      document.getElementById('hcThumbStrip').innerHTML = stripItems.map(it => `
+        <a href="${esc(safeUrl(it.url || '/'))}" ${it.url && it.url !== '/' ? 'target="_blank" rel="noreferrer"' : ''} class="hc-thumb" title="${esc(it.title || 'Visual')}">
+          <img src="${esc(it.cover)}" alt="${esc(it.title || 'Visual')}" loading="lazy" />
+        </a>
+      `).join('');
+
+      // Interactive CD disc toggle
+      const disc = document.getElementById('hcDisc');
+      const hint = document.getElementById('hcDiscHint');
+      document.getElementById('hcDiscStage').addEventListener('click', () => {
+        const paused = disc.classList.toggle('paused');
+        hint.textContent = paused ? 'PAUSED' : 'SPINNING';
+      });
+
+      // Gentle desktop parallax for reticle & disc
+      const poster = document.getElementById('hcPoster');
+      const reticle = document.getElementById('hcReticle');
+      const discStage = document.getElementById('hcDiscStage');
+      if (poster && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        poster.addEventListener('mousemove', e => {
+          const r = poster.getBoundingClientRect();
+          const dx = (e.clientX - r.left) / r.width - 0.5;
+          const dy = (e.clientY - r.top) / r.height - 0.5;
+          reticle.style.transform = `translate3d(${dx * 16}px, ${dy * 12}px, 0) rotate(${dx * 12}deg)`;
+          discStage.style.transform = `translate3d(${dx * -10}px, ${dy * -8}px, 0)`;
+        });
+        poster.addEventListener('mouseleave', () => {
+          reticle.style.transform = '';
+          discStage.style.transform = '';
+        });
+      }
+
+      // Share button
+      const toast = document.getElementById('hcToast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+      }
+      document.getElementById('hcShareBtn').addEventListener('click', async () => {
+        const shareUrl = window.location.href;
+        if (navigator.share) {
+          try { await navigator.share({ title: 'Hancifer — Two-Twenty Volt Records', text: 'Official Hancifer profile & 4Ksatria tracks.', url: shareUrl }); return; } catch {}
+        }
+        try { await navigator.clipboard.writeText(shareUrl); showToast('✓ LINK COPIED'); }
+        catch { showToast(shareUrl); }
+      });
+    })();
+  </script>
+</body>
+</html>
