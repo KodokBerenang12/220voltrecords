@@ -2387,82 +2387,18 @@ function findProfileForUser(profiles, user) {
   return found || null;
 }
 
-// Developer-managed "Special Treatment" custom profile pages (locked from Artist/Admin editing)
-const CUSTOM_PROFILE_PAGES = {
-  hancifer: {
-    id: 'custom_hancifer',
-    slug: 'hancifer',
-    artistId: 'art1',
-    displayName: 'Hancifer',
-    handle: '@hancifermusic',
-    division: 'Two-Twenty Volt Records',
-    role: 'Rapper / Producer / Songwriter',
-    bio: 'Official artist profile, music & social links for Hancifer. Two-Twenty Volt Records & 4Ksatria.',
-    avatar: '/assets/profiles/hancifer-portrait.jpg',
-    file: path.join(ROOT, 'views', 'profiles', 'hancifer.html'),
-    locked: true,
-    socials: [
-      { platform: 'spotify', label: 'Spotify — Hancifer', url: 'https://open.spotify.com' },
-      { platform: 'instagram', label: 'Instagram (@hancifermusic)', url: 'https://instagram.com/hancifermusic' },
-      { platform: 'youtube', label: 'YouTube', url: 'https://youtube.com' },
-      { platform: 'tiktok', label: 'TikTok', url: 'https://tiktok.com' },
-    ],
-  },
-};
-
-function buildCustomProfileData(slug) {
-  const cfg = CUSTOM_PROFILE_PAGES[slug];
-  if (!cfg) return null;
-  const site = db.readSite();
-  const rels = Array.isArray(site.releases) ? site.releases : [];
-  const tracks = rels
-    .filter(r => {
-      const a = String(r.artist || '').toLowerCase();
-      return a.includes('hancifer') || a.includes('4ksatria') || (cfg.artistId && r.artistId === cfg.artistId);
-    })
-    .map(r => {
-      const isCrew = String(r.artist || '').toLowerCase().includes('4ksatria');
-      return {
-        title: r.title,
-        artist: r.artist,
-        cover: r.cover || '',
-        url: r.smartLinkUrl || r.spotify || r.appleMusic || r.youtube || '',
-        tag: isCrew ? '4KSATRIA' : (r.type || 'RELEASE'),
-      };
-    });
-  return {
-    ...cfg,
-    tracks,
-  };
-}
-
 // Public: list lightweight artist profile links so main website can link to /:slug
 api['GET /api/profiles'] = async (req, res) => {
-  const customList = Object.values(CUSTOM_PROFILE_PAGES).map(p => ({
+  const profiles = db.read('profiles', []).map(p => ({
     id: p.id,
     slug: p.slug,
     artistId: p.artistId || '',
-    displayName: p.displayName,
+    displayName: p.displayName || p.slug,
     handle: p.handle || '',
-    division: p.division,
-    avatar: p.avatar,
-    custom: true,
-    locked: true,
+    division: p.division || 'Two-Twenty Volt Records',
+    avatar: p.avatar || '',
   }));
-  const customSlugs = new Set(customList.map(c => c.slug));
-  const dbList = db.read('profiles', [])
-    .filter(p => p && !customSlugs.has(p.slug))
-    .map(p => ({
-      id: p.id,
-      slug: p.slug,
-      artistId: p.artistId || '',
-      displayName: p.displayName || p.slug,
-      handle: p.handle || '',
-      division: p.division || 'Two-Twenty Volt Records',
-      avatar: p.avatar || '',
-      custom: false,
-    }));
-  json(res, 200, { profiles: [...customList, ...dbList] });
+  json(res, 200, { profiles });
 };
 
 api['GET /api/profile'] = async (req, res) => {
@@ -2489,7 +2425,6 @@ async function buildSavedProfile(req, existing, opts) {
   const slug = cleanSlug(rawSlug);
   if (!slug || slug.length < 2) return { error: 'URL slug must be at least 2 characters (letters, numbers, dash, underscore).' };
   if (RESERVED_SLUGS.has(slug)) return { error: `URL "/${slug}" is reserved by the website. Please pick another slug.` };
-  if (CUSTOM_PROFILE_PAGES[slug]) return { error: `URL "/${slug}" is a custom developer-managed page and cannot be edited here.` };
 
   const profiles = db.read('profiles', []);
   const dup = profiles.find(p => p && p.slug === slug && (!existing || p.id !== existing.id));
@@ -2591,9 +2526,6 @@ api['POST /api/my-profile'] = async (req, res, user) => {
   if (!user) return json(res, 401, { error: 'Please sign in first.' });
   const profiles = db.read('profiles', []);
   const existing = findProfileForUser(profiles, user);
-  if (existing && CUSTOM_PROFILE_PAGES[existing.slug]) {
-    return json(res, 403, { error: 'This artist page is a custom developer-managed page and cannot be edited from the dashboard.' });
-  }
   const out = await buildSavedProfile(req, existing, {
     ownerUserId: user.id,
     division: user.role === 'admin' ? undefined : (user.division || 'Two-Twenty Volt Records'),
@@ -2628,7 +2560,6 @@ api['POST /api/admin/profiles'] = requireStaff(async (req, res, me) => {
   const slug = cleanSlug(rawSlug);
   if (!slug || slug.length < 2) return json(res, 400, { error: 'URL slug must be at least 2 characters.' });
   if (RESERVED_SLUGS.has(slug)) return json(res, 400, { error: `URL "/${slug}" is reserved by the website.` });
-  if (CUSTOM_PROFILE_PAGES[slug]) return json(res, 403, { error: `URL "/${slug}" is a custom developer-managed page and cannot be edited from the dashboard.` });
   const dup = profiles.find(p => p && p.slug === slug && (!existing || p.id !== existing.id));
   if (dup) return json(res, 400, { error: `URL "/${slug}" is already taken.` });
 
@@ -2690,9 +2621,6 @@ api['POST /api/admin/profiles'] = requireStaff(async (req, res, me) => {
 
 api['POST /api/admin/profiles/delete'] = requireStaff(async (req, res, me) => {
   const { id } = await readJson(req);
-  if (Object.values(CUSTOM_PROFILE_PAGES).some(c => c.id === id)) {
-    return json(res, 403, { error: 'Custom developer-managed profile pages cannot be deleted.' });
-  }
   let profiles = db.read('profiles', []);
   const target = profiles.find(p => p && p.id === id);
   if (!target) return json(res, 404, { error: 'Profile not found.' });
@@ -2786,12 +2714,9 @@ const handleRequest = async (req, res) => {
     if (rawSeg && !rawSeg.includes('/') && !/\.[a-z0-9]{1,8}$/i.test(rawSeg)) {
       const slug = cleanSlug(rawSeg);
       if (slug && !RESERVED_SLUGS.has(slug)) {
-        const customCfg = CUSTOM_PROFILE_PAGES[slug];
-        const profile = customCfg ? buildCustomProfileData(slug) : db.read('profiles', []).find(p => p && p.slug === slug);
+        const profile = db.read('profiles', []).find(p => p && p.slug === slug);
         if (profile) {
-          const tplPath = customCfg
-            ? (customCfg.slug === 'hancifer' ? path.join(ROOT, 'views', 'profiles', 'hancifer.html') : customCfg.file)
-            : path.join(ROOT, 'views', 'profile.html');
+          const tplPath = path.join(ROOT, 'views', 'profile.html');
           if (fs.existsSync(tplPath)) {
             let html = fs.readFileSync(tplPath, 'utf8');
             const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() || (req.socket.encrypted ? 'https' : 'http');

@@ -447,9 +447,25 @@
     }
 
     @keyframes profFadeUp {
-      from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+      from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.985); }
       to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
+
+    .prof-social-btn,
+    .prof-track-card,
+    .prof-collab-card {
+      animation: profFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .prof-socials > *:nth-child(1) { animation-delay: 0.08s; }
+    .prof-socials > *:nth-child(2) { animation-delay: 0.14s; }
+    .prof-socials > *:nth-child(3) { animation-delay: 0.20s; }
+    .prof-socials > *:nth-child(4) { animation-delay: 0.26s; }
+    .prof-socials > *:nth-child(5) { animation-delay: 0.32s; }
+    .prof-tracks > *:nth-child(1) { animation-delay: 0.16s; }
+    .prof-tracks > *:nth-child(2) { animation-delay: 0.22s; }
+    .prof-tracks > *:nth-child(3) { animation-delay: 0.28s; }
+    .prof-collabs > *:nth-child(1) { animation-delay: 0.24s; }
+    .prof-collabs > *:nth-child(2) { animation-delay: 0.30s; }
 
     @media (max-width: 480px) {
       .prof-wrap { padding: 12px 12px 44px; gap: 13px; }
@@ -642,5 +658,6 @@
       }).catch(() => {});
     })();
   </script>
+  <script src="/js/motion.js?v=15"></script>
 </body>
 </html>
