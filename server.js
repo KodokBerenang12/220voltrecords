@@ -2399,7 +2399,7 @@ const CUSTOM_PROFILE_PAGES = {
     role: 'Rapper / Producer / Songwriter',
     bio: 'Official artist profile, music & social links for Hancifer. Two-Twenty Volt Records & 4Ksatria.',
     avatar: '/assets/profiles/hancifer-portrait.jpg',
-    file: path.join('views', 'profiles', 'hancifer.html'),
+    file: path.join(ROOT, 'views', 'profiles', 'hancifer.html'),
     locked: true,
     socials: [
       { platform: 'spotify', label: 'Spotify — Hancifer', url: 'https://open.spotify.com' },
@@ -2789,7 +2789,9 @@ const handleRequest = async (req, res) => {
         const customCfg = CUSTOM_PROFILE_PAGES[slug];
         const profile = customCfg ? buildCustomProfileData(slug) : db.read('profiles', []).find(p => p && p.slug === slug);
         if (profile) {
-          const tplPath = customCfg ? path.join(ROOT, customCfg.file) : path.join(ROOT, 'views', 'profile.html');
+          const tplPath = customCfg
+            ? (customCfg.slug === 'hancifer' ? path.join(ROOT, 'views', 'profiles', 'hancifer.html') : customCfg.file)
+            : path.join(ROOT, 'views', 'profile.html');
           if (fs.existsSync(tplPath)) {
             let html = fs.readFileSync(tplPath, 'utf8');
             const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() || (req.socket.encrypted ? 'https' : 'http');
