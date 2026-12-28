@@ -1,0 +1,1 @@
+var e=`/p3r-hancifer/assets/images/badge-new-Blw8KWR1.webp`,t=`data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAAAQCACdASo4ACMAPoU6lUelI6IhNVn4AKAQiUAYt1ZsFADfa4j0qdjxG6e/5YwUjFezYubDkP4DC/4SoXcIRq+jy059xSQaAOIAAP73cqaJMHhrWqN//uDiDhzIA/oVDBzPGE9sPW/L3/LsobHJY/aLM6XMK7inqf/4WyUzB7OflSkfPDTCN2vWEOm1GLUBxGD9ylQe8yS0zHeG2v99Rm+GG8h0YTsy8mOsAFCLo32Asb+D828CwAAA`;export{e as n,t};
