@@ -2359,6 +2359,7 @@ const CUSTOM_PROFILE_PAGES = {
     role: 'Rapper / Producer / Mix & Master Engineer',
     bio: 'Official interactive Persona 3 Reload profile, music catalog & links for Hancifer | Two-Twenty Volt Records & 4Ksatria.',
     avatar: '/assets/profiles/hancifer-portrait.jpg',
+    ogImage: '/assets/profiles/hancifer-og.jpg',
     customLocked: true,
     socials: [
       { platform: 'instagram', label: 'INSTAGRAM', handle: '@hancifermusic', url: 'https://instagram.com/hancifermusic', desc: 'Official Instagram: studio sessions, snippets & release updates.' },
@@ -3063,7 +3064,7 @@ const handleRequest = async (req, res) => {
             const host = String(req.headers['x-forwarded-host'] || req.headers.host || '220voltrecords.asia').split(',')[0].trim();
             const origin = `${proto}://${host}`;
             const pageUrl = `${origin}/${profile.slug}`;
-            const ogImgRaw = profile.avatar || profile.banner || '/assets/logo-white.png';
+            const ogImgRaw = profile.ogImage || profile.avatar || profile.banner || '/assets/logo-white.png';
             const ogImg = /^https?:\/\//i.test(ogImgRaw) ? ogImgRaw : `${origin}${ogImgRaw.startsWith('/') ? '' : '/'}${ogImgRaw}`;
             const ogTitle = `${profile.displayName} • Two-Twenty Volt Records`;
             const ogDesc = (profile.bio || `${profile.role || 'Artist'} • ${profile.division || 'Two-Twenty Volt Records'}`).slice(0, 220);
@@ -3076,7 +3077,9 @@ const handleRequest = async (req, res) => {
               `<meta property="og:description" content="${escAttr(ogDesc)}" />`,
               `<meta property="og:url" content="${escAttr(pageUrl)}" />`,
               `<meta property="og:image" content="${escAttr(ogImg)}" />`,
-              `<meta name="twitter:card" content="summary_large_image" />`,
+              `<meta property="og:image:width" content="576" />`,
+              `<meta property="og:image:height" content="576" />`,
+              `<meta name="twitter:card" content="summary" />`,
               `<meta name="twitter:title" content="${escAttr(ogTitle)}" />`,
               `<meta name="twitter:description" content="${escAttr(ogDesc)}" />`,
               `<meta name="twitter:image" content="${escAttr(ogImg)}" />`,
